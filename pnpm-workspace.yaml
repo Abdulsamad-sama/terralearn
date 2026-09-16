@@ -1,0 +1,6 @@
+allowBuilds:
+  core-js: true
+  esbuild: true
+  msgpackr-extract: false
+  unrs-resolver: true
+  workerd: false
