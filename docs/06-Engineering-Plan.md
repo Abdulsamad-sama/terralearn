@@ -36,6 +36,7 @@ Build in vertical slices. Each phase should produce a testable increment. The pu
 
 ---
 
+
 ## Phase 1 — Repository and Web Foundation
 **Goal:** Establish a production-quality frontend shell.
 

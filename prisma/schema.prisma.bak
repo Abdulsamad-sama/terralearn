@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum ContentStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+// ---------------------------------------------------------------------------
+// Core Editorial Models
+// ---------------------------------------------------------------------------
+
+/// Video/story content — the primary editorial unit on TerraLearn.
+model Content {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String?
+  description    String?
+  thumbnailUrl   String?
+  videoUrl       String?
+  transcript     String?
+  captionsUrl    String?
+  durationSeconds Int?
+  ageMin         Int?
+  ageMax         Int?
+  status         ContentStatus @default(DRAFT)
+  publishedAt    DateTime?
+  featured       Boolean       @default(false)
+  seoTitle       String?
+  seoDescription String?
+  topics         Topic[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status])
+  @@index([featured])
+  @@index([publishedAt])
+}
+
+/// A category or theme that content can be tagged with.
+model Topic {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  contents    Content[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+/// A member of the TerraLearn team, displayed on the About page.
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  roleTitle String?
+  bio       String?
+  photoUrl  String?
+  socialUrl String?
+  sortOrder Int      @default(0)
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}
+
+/// A CMS-managed static page (e.g. About, Impact, Privacy Policy).
+model Page {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  body           String?
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
