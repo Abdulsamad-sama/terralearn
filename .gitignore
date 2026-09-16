@@ -36,6 +36,11 @@ pnpm-debug.log*
 
 # agent files
 .agent
+.claude
+.cursor
+.devin
+.env.local
+
 
 # project assets (not tracked)
 /TerraLearn_Assets

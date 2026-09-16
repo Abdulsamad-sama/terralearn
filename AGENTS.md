@@ -573,6 +573,8 @@ A feature is complete only when:
 Keep these documents coordinated:
 
 - `AGENTS.md` — engineering and AI-agent rules
+
+from /home/tomio/Documents/repo/Terralearn/terralearn/docs
 - `01-PRD.md` — product requirements
 - `02-TDD.md` — technical architecture
 - `03-App-Flow.md` — user/application flows
