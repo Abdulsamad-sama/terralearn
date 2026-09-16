@@ -10,7 +10,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     const published = await publishContent(id);
     return NextResponse.json(published);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to publish' }, { status: 500 });
   }
 }
@@ -20,7 +20,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     const { id } = await context.params;
     const unpublished = await unpublishContent(id);
     return NextResponse.json(unpublished);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to unpublish' }, { status: 500 });
   }
 }

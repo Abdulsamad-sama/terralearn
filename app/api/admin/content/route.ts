@@ -6,7 +6,7 @@ export async function GET() {
   try {
     const contents = await getAllContent();
     return NextResponse.json(contents);
-  } catch (error) {
+  } catch (_error) {
     return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 });
   }
 }
@@ -17,7 +17,8 @@ export async function POST(request: Request) {
     const validatedData = contentSchema.parse(json);
     const content = await createContent(validatedData);
     return NextResponse.json(content, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: errorMessage }, { status: 400 });
   }
 }

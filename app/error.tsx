@@ -24,7 +24,7 @@ export default function Error({
           </div>
           <h1 className="text-4xl font-bold mb-4">Something went wrong</h1>
           <p className="text-muted mb-8 text-lg">
-            We've encountered an unexpected error. Please try again.
+            We&apos;ve encountered an unexpected error. Please try again.
           </p>
           <button
             onClick={() => reset()}

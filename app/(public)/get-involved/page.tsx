@@ -66,7 +66,7 @@ export default function GetInvolvedPage() {
               <div className="flex-1">
                 <h3 className="text-2xl font-bold mb-4">For Parents & Supporters</h3>
                 <p className="text-muted leading-relaxed mb-6">
-                  Want to support our mission or follow our progress? Join our community newsletter to stay updated on what we're building.
+                  Want to support our mission or follow our progress? Join our community newsletter to stay updated on what we&apos;re building.
                 </p>
               </div>
               <form className="flex flex-col sm:flex-row gap-3">

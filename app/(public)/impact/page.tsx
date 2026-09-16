@@ -17,7 +17,7 @@ export default function ImpactPage() {
             Measuring what matters.
           </h1>
           <p className="text-xl md:text-2xl text-[#d5e5de] leading-relaxed mb-8 max-w-2xl">
-            TerraLearn's mission is to make environmental and developmental education engaging, accessible, and relevant to young people across Africa.
+            TerraLearn&apos;s mission is to make environmental and developmental education engaging, accessible, and relevant to young people across Africa.
           </p>
           <div className="h-1 w-20 bg-green rounded-full" />
         </Container>
@@ -27,7 +27,7 @@ export default function ImpactPage() {
         <Container>
           <SectionHeader
             title="Our Vision for Impact"
-            description="We are building a platform that transforms how young people engage with the world's most important challenges."
+            description="We are building a platform that transforms how young people engage with the world&apos;s most important challenges."
           />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-12">
             <div>

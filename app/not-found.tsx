@@ -11,7 +11,7 @@ export default function NotFound() {
           </div>
           <h1 className="text-4xl font-bold mb-4">Page not found</h1>
           <p className="text-muted mb-8 text-lg">
-            Sorry, we couldn't find the page you're looking for. It might have been moved or doesn't exist.
+            Sorry, we couldn&apos;t find the page you&apos;re looking for. It might have been moved or doesn&apos;t exist.
           </p>
           <Link href="/" className="inline-flex px-6 py-3.5 rounded-full font-extrabold bg-green text-white hover:bg-green/90 transition-colors">
             Return to home

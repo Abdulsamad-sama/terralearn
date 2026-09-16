@@ -21,8 +21,8 @@ export async function GET(request: NextRequest, context: RouteContext) {
     }
 
     return NextResponse.json(content);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch' }, { status: 500 });
+  } catch (_error) {
+    return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 });
   }
 }
 
@@ -34,8 +34,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const updated = await updateContent(id, validatedData);
     return NextResponse.json(updated);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Bad Request' }, { status: 400 });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: errorMessage }, { status: 400 });
   }
 }
 

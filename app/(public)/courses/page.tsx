@@ -26,7 +26,7 @@ export default function CoursesPage() {
           <div className="bg-ink text-white rounded-[32px] p-8 md:p-16 text-center">
             <h2 className="text-3xl md:text-4xl font-black mb-6">Join the waitlist.</h2>
             <p className="text-xl text-[#d5e5de] mb-10">
-              We are finalizing our first courses. Drop your email below and we'll notify you the moment enrollment opens.
+              We are finalizing our first courses. Drop your email below and we&apos;ll notify you the moment enrollment opens.
             </p>
             <form className="max-w-md mx-auto flex flex-col gap-3">
               <input 

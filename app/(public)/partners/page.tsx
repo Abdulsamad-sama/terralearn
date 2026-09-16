@@ -52,7 +52,7 @@ export default function PartnersPage() {
             <div className="bg-card border border-line rounded-[24px] p-8 md:p-10">
               <h3 className="text-2xl font-bold mb-4">NGOs & Foundations</h3>
               <p className="text-muted leading-relaxed mb-6">
-                Partner with us to co-create content, fund specific educational initiatives, or distribute TerraLearn's resources to underserved communities.
+                Partner with us to co-create content, fund specific educational initiatives, or distribute TerraLearn&apos;s resources to underserved communities.
               </p>
               <ul className="space-y-3 mb-8 text-ink font-medium">
                 <li className="flex items-start gap-3">
@@ -74,7 +74,7 @@ export default function PartnersPage() {
         <Container className="max-w-3xl text-center">
           <h2 className="text-3xl md:text-5xl font-black mb-6">Ready to collaborate?</h2>
           <p className="text-xl text-[#d5e5de] mb-10 max-w-2xl mx-auto">
-            Whether you want to use our content, help us create new stories, or support our mission, we'd love to hear from you.
+            Whether you want to use our content, help us create new stories, or support our mission, we&apos;d love to hear from you.
           </p>
           <a href="mailto:hello@terralearn.org" className="inline-flex px-8 py-4 rounded-full font-extrabold bg-white text-ink hover:bg-gray-100 transition-colors">
             Contact our partnerships team

@@ -94,7 +94,7 @@ export default async function AboutPage() {
           ) : (
             <div className="text-center py-20 bg-card border border-line rounded-[30px]">
               <h2 className="text-2xl font-bold mb-2">Team profiles coming soon</h2>
-              <p className="text-muted">We're updating our team directory.</p>
+              <p className="text-muted">We&apos;re updating our team directory.</p>
             </div>
           )}
         </Container>
