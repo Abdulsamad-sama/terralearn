@@ -14,10 +14,11 @@ export default function Header() {
     <>
       <Link href="/explore" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Explore</Link>
       <Link href="/courses" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Courses</Link>
+      <Link href="/impact" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Impact</Link>
       <Link href="/about" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">About</Link>
       <Link href="/partners" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Schools & Partners</Link>
-      <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0">
-        Join the community
+      <Link href="/get-involved" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0">
+        Get Involved
       </Link>
     </>
   )
@@ -37,11 +38,13 @@ export default function Header() {
         {/* Mobile Navigation */}
         <div className="md:hidden">
           <Sheet>
-            <SheetTrigger asChild>
-              <button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu">
-                <Menu size={24} />
-              </button>
-            </SheetTrigger>
+            <SheetTrigger
+              render={
+                <button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu">
+                  <Menu size={24} />
+                </button>
+              }
+            />
             <SheetContent side="right" className="bg-paper border-l-line w-[300px] sm:w-[400px]">
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <nav className="flex flex-col gap-6 mt-8">

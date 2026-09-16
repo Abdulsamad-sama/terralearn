@@ -19,10 +19,12 @@ export default function Footer() {
             <Link href="/explore" className="text-sm hover:text-green transition-colors">Explore</Link>
             <Link href="/courses" className="text-sm hover:text-green transition-colors">Courses</Link>
             <Link href="/about" className="text-sm hover:text-green transition-colors">About</Link>
+            <Link href="/impact" className="text-sm hover:text-green transition-colors">Impact</Link>
           </div>
           <div className="flex flex-col gap-3">
             <strong className="text-ink font-bold">Get Involved</strong>
             <Link href="/partners" className="text-sm hover:text-green transition-colors">Schools & Partners</Link>
+            <Link href="/get-involved" className="text-sm hover:text-green transition-colors">Get Involved</Link>
             <Link href="/contact" className="text-sm hover:text-green transition-colors">Contact</Link>
           </div>
           <div className="flex flex-col gap-3">

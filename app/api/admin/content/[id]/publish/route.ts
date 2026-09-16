@@ -1,18 +1,24 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { publishContent, unpublishContent } from '@/lib/repositories/content.repository';
 
-export async function POST(request: Request, { params }: { params: { id: string } }) {
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function POST(request: NextRequest, context: RouteContext) {
   try {
-    const published = await publishContent(params.id);
+    const { id } = await context.params;
+    const published = await publishContent(id);
     return NextResponse.json(published);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to publish' }, { status: 500 });
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, context: RouteContext) {
   try {
-    const unpublished = await unpublishContent(params.id);
+    const { id } = await context.params;
+    const unpublished = await unpublishContent(id);
     return NextResponse.json(unpublished);
   } catch (error) {
     return NextResponse.json({ error: 'Failed to unpublish' }, { status: 500 });
