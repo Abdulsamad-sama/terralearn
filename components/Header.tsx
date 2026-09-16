@@ -45,7 +45,7 @@ export default function Header() {
                 </button>
               }
             />
-            <SheetContent side="right" className="bg-paper border-l-line w-[300px] sm:w-[400px]">
+            <SheetContent side="right" className="bg-paper border-l-line w-[300px] sm:w-[400px] p-10">
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <nav className="flex flex-col gap-6 mt-8">
                 <NavLinks />

@@ -34,7 +34,7 @@ export default function CoursesPage() {
                 aria-label="Email address" 
                 placeholder="Your email address" 
                 required 
-                className="w-full p-4 border border-[#cbd9d0] rounded-full text-ink outline-none text-center" 
+                className="w-full p-4 border border-[#cbd9d0] rounded-full text-ink bg-white outline-none text-center" 
               />
               <button 
                 type="submit" 
