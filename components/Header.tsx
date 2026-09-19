@@ -25,9 +25,9 @@ const NavLinks = () => (
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
-      <Container className="h-19 flex items-center justify-between gap-6">
+      <Container className="py-4 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="TerraLearn" width={240} height={64} className="h-12 md:h-14 w-auto" priority />
+          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-16 md:h-20 w-auto" priority />
         </Link>
         
         {/* Desktop Navigation */}
