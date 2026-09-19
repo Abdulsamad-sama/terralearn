@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Menu } from 'lucide-react'
 import {
   Sheet,
@@ -26,8 +27,8 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
       <Container className="h-19 flex items-center justify-between gap-6">
-        <Link href="/" className="text-2xl font-black tracking-tighter">
-          Terra<span className="text-green">Learn</span>
+        <Link href="/" className="flex items-center">
+          <Image src="/brand-logo.svg" alt="TerraLearn" width={150} height={40} className="h-8 w-auto" priority />
         </Link>
         
         {/* Desktop Navigation */}

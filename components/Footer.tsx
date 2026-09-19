@@ -1,5 +1,6 @@
 import React from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Container } from "@/components/ui/Container"
 
 export default function Footer() {
@@ -7,8 +8,8 @@ export default function Footer() {
     <footer className="py-12 border-t border-line text-muted bg-white mt-12">
       <Container className="flex flex-col md:flex-row justify-between gap-10">
         <div className="max-w-xs">
-          <Link href="/" className="text-2xl font-black tracking-tighter text-ink block mb-2">
-            Terra<span className="text-green">Learn</span>
+          <Link href="/" className="flex items-center block mb-4">
+            <Image src="/brand-logo.svg" alt="TerraLearn" width={150} height={40} className="h-8 w-auto" />
           </Link>
           <p className="text-sm">Environmental and developmental education through storytelling.</p>
         </div>

@@ -118,7 +118,7 @@ export default async function Home() {
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] my-4 font-bold">Courses will go live soon.</h2>
             <p className="text-[#d5e5de] mb-6 max-w-[800px]">TerraLearn is preparing future programs for young people and partner organizations. Join the waitlist to hear when enrollment opens.</p>
             <form className="max-w-md">
-              <input type="email" aria-label="Email address" placeholder="Your email address" required className="w-full p-[15px_16px] border border-[#cbd9d0] rounded-[13px] my-2.5 text-ink outline-none" />
+              <input type="email" aria-label="Email address" placeholder="Your email address" required className="w-full p-[15px_16px] border border-[#cbd9d0] rounded-[13px] my-2.5 text-ink bg-white outline-none" />
               <button type="submit" className="inline-flex px-5 py-3.5 rounded-full font-extrabold bg-accent text-ink mt-2">
                 Join the waitlist
               </button>
@@ -178,7 +178,7 @@ export default async function Home() {
           />
           <div className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
             <form className="flex flex-col sm:flex-row gap-3 max-w-lg">
-              <input type="email" aria-label="Email address" placeholder="Email address" required className="flex-1 p-[15px_16px] border border-[#cbd9d0] rounded-[13px] text-ink outline-none" />
+              <input type="email" aria-label="Email address" placeholder="Email address" required className="flex-1 p-[15px_16px] border border-[#cbd9d0] rounded-[13px] text-ink bg-white outline-none" />
               <button type="submit" className="inline-flex px-5 py-3.5 rounded-full font-extrabold bg-green text-white justify-center items-center shrink-0">
                 Subscribe
               </button>
