@@ -9,7 +9,7 @@ export default function Footer() {
       <Container className="flex flex-col md:flex-row justify-between gap-10">
         <div className="max-w-xs">
           <Link href="/" className="flex items-center block mb-4">
-            <Image src="/logo-transparent.png" alt="TerraLearn" width={150} height={40} className="h-8 w-auto" />
+            <Image src="/logo-transparent.png" alt="TerraLearn" width={240} height={64} className="h-12 md:h-14 w-auto" />
           </Link>
           <p className="text-sm">Environmental and developmental education through storytelling.</p>
         </div>

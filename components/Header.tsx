@@ -27,7 +27,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
       <Container className="h-19 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="TerraLearn" width={150} height={40} className="h-8 w-auto" priority />
+          <Image src="/logo-transparent.png" alt="TerraLearn" width={240} height={64} className="h-12 md:h-14 w-auto" priority />
         </Link>
         
         {/* Desktop Navigation */}
