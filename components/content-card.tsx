@@ -34,8 +34,8 @@ export function ContentCard({ content }: ContentCardProps) {
   const metadata = [duration, ageRange].filter(Boolean).join(' · ');
 
   return (
-    <article className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px] flex flex-col h-full">
-      <Link href={`/explore/${content.slug}`} className="block aspect-[16/10] rounded-2xl bg-[#dceadf] mb-[18px] relative overflow-hidden group">
+    <article className="bg-card border border-line rounded-(--radius-tl) p-5.5 flex flex-col h-full">
+      <Link href={`/explore/${content.slug}`} className="block aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 relative overflow-hidden group">
         {content.thumbnailUrl ? (
           <Image
             src={content.thumbnailUrl}

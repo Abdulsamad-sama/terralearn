@@ -41,7 +41,7 @@ export default function Header() {
             <SheetTrigger render={<button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu" />}>
               <Menu size={24} />
             </SheetTrigger>
-            <SheetContent side="right" className="bg-paper border-l-line w-[300px] sm:w-[400px] p-10">
+            <SheetContent side="right" className="bg-paper border-l-line w-75 sm:w-100 p-10">
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <nav className="flex flex-col gap-6 mt-8">
                 <NavLinks />

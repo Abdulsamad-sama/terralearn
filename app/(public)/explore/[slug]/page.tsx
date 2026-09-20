@@ -84,7 +84,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       </div>
 
       <Container className="max-w-4xl -mt-8 relative z-10">
-        <div className="aspect-[16/9] bg-black rounded-[24px] overflow-hidden shadow-2xl mb-12 relative">
+        <div className="aspect-video bg-black rounded-[24px] overflow-hidden shadow-2xl mb-12 relative">
           {content.videoUrl ? (
             <video
               src={content.videoUrl}
@@ -100,7 +100,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
               <div className="absolute inset-0 grid place-items-center">
                 <div className="text-center">
                   <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                    <div className="w-0 h-0 border-t-8 border-b-8 border-l-[14px] border-y-transparent border-l-white ml-1" />
+                    <div className="w-0 h-0 border-t-8 border-b-8 border-l-14 border-y-transparent border-l-white ml-1" />
                   </div>
                   <p className="font-bold text-white">Video unavailable</p>
                 </div>
