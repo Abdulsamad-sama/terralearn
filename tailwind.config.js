@@ -1,9 +1,9 @@
 /** @type {import('tailwindcss').Config} */
-export default {
+const config = {
   content: [],
   theme: {
     extend: {},
   },
   plugins: [],
 }
-
+export default config;

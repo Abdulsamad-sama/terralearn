@@ -1,7 +1,5 @@
 import { prisma } from '@/lib/prisma';
 import { ContentInput } from '@/lib/validations/content';
-import { ContentStatus } from '@prisma/client';
-
 export async function getPublishedContent(filters?: { topicSlug?: string; featured?: boolean }) {
   return prisma.content.findMany({
     where: {

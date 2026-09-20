@@ -6,7 +6,7 @@ export async function GET() {
   try {
     const contents = await getAllContent();
     return NextResponse.json(contents);
-  } catch (_error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 });
   }
 }

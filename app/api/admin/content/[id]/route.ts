@@ -21,7 +21,7 @@ export async function GET(request: NextRequest, context: RouteContext) {
     }
 
     return NextResponse.json(content);
-  } catch (_error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch content' }, { status: 500 });
   }
 }
@@ -46,7 +46,7 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     await deleteContent(id);
 
     return new NextResponse(null, { status: 204 });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to delete' }, { status: 500 });
   }
 }

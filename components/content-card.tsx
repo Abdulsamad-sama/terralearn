@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Topic } from '@prisma/client';
 
 interface ContentCardProps {
@@ -36,10 +37,11 @@ export function ContentCard({ content }: ContentCardProps) {
     <article className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px] flex flex-col h-full">
       <Link href={`/explore/${content.slug}`} className="block aspect-[16/10] rounded-2xl bg-[#dceadf] mb-[18px] relative overflow-hidden group">
         {content.thumbnailUrl ? (
-          <img
+          <Image
             src={content.thumbnailUrl}
             alt={content.title}
-            className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+            fill
+            className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
           <div className="w-full h-full grid place-items-center font-black text-green/50">VIDEO</div>

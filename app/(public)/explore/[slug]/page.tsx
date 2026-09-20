@@ -4,6 +4,7 @@ import { getContentBySlug, getPublishedContent } from '@/lib/repositories/conten
 import { constructMetadata } from '@/lib/seo';
 import { ContentCard } from '@/components/content-card';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
 
 interface ContentDetailPageProps {
@@ -94,7 +95,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
           ) : (
             <>
               {content.thumbnailUrl && (
-                <img src={content.thumbnailUrl} alt={content.title} className="w-full h-full object-cover opacity-50" />
+                <Image src={content.thumbnailUrl} alt={content.title} fill className="object-cover opacity-50" />
               )}
               <div className="absolute inset-0 grid place-items-center">
                 <div className="text-center">

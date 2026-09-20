@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import Image from "next/image";
 import { constructMetadata } from "@/lib/seo";
 import { getPublishedTeamMembers } from "@/lib/repositories/team.repository";
 import { SectionHeader } from "@/components/section-header";
@@ -72,10 +73,11 @@ export default async function AboutPage() {
                 <div key={member.id} className="group">
                   <div className="aspect-square bg-card rounded-[24px] mb-4 overflow-hidden border border-line relative">
                     {member.photoUrl ? (
-                      <img
+                      <Image
                         src={member.photoUrl}
                         alt={member.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-line/50 text-muted font-bold text-4xl">

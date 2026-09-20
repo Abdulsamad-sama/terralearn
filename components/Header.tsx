@@ -38,10 +38,8 @@ export default function Header() {
         {/* Mobile Navigation */}
         <div className="md:hidden">
           <Sheet>
-            <SheetTrigger asChild>
-              <button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu">
-                <Menu size={24} />
-              </button>
+            <SheetTrigger render={<button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu" />}>
+              <Menu size={24} />
             </SheetTrigger>
             <SheetContent side="right" className="bg-paper border-l-line w-[300px] sm:w-[400px] p-10">
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
