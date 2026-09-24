@@ -4,9 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { 
   newsletterSchema, 
   waitlistSchema, 
+  simpleWaitlistSchema,
   inquirySchema, 
   NewsletterInput, 
-  WaitlistInput, 
+  WaitlistInput,
+  SimpleWaitlistInput,
   InquiryInput 
 } from "@/lib/validations/conversion";
 import { 
@@ -77,6 +79,41 @@ export async function joinWaitlist(data: WaitlistInput) {
 
     // Send confirmation email
     await sendWaitlistConfirmation(entry.email, entry.name);
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        return { success: false, error: "You are already on the waitlist!" };
+      }
+    }
+    return { success: false, error: "Something went wrong. Please try again." };
+  }
+}
+
+export async function joinWaitlistSimple(data: SimpleWaitlistInput) {
+  const result = simpleWaitlistSchema.safeParse(data);
+
+  if (!result.success) {
+    return { success: false, error: "Please enter a valid email address." };
+  }
+
+  const headerStore = await headers();
+  const ip = headerStore.get("x-forwarded-for") ?? "127.0.0.1";
+  if (!checkRateLimit(ip, 3, 60000)) {
+    return { success: false, error: "Too many requests. Please try again later." };
+  }
+
+  try {
+    const entry = await prisma.waitlistEntry.create({
+      data: {
+        name: "",
+        email: result.data.email,
+        role: "OTHER",
+      },
+    });
+
+    await sendWaitlistConfirmation(entry.email, "there");
 
     return { success: true };
   } catch (error) {

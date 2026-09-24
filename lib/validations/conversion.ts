@@ -17,6 +17,12 @@ export const waitlistSchema = z.object({
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>;
 
+export const simpleWaitlistSchema = z.object({
+  email: z.string().email("Please enter a valid email address."),
+});
+
+export type SimpleWaitlistInput = z.infer<typeof simpleWaitlistSchema>;
+
 export const inquirySchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email("Please enter a valid email address."),
