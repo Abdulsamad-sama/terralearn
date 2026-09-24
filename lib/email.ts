@@ -1,20 +1,30 @@
 import { Resend } from "resend";
 
-// Initialize Resend with the API key from environment variables.
-// If RESEND_API_KEY is missing, we'll log a warning and fall back to mocking.
+/**
+ * Reads a required environment variable and throws clearly if it is missing.
+ * This makes startup errors obvious rather than silently sending broken emails.
+ */
+function getRequiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`${name} environment variable is not configured`);
+  }
+  return value;
+}
+
+// Initialize Resend lazily so missing keys fail at call-time, not at import-time.
+// In development without a key the mock path below is used instead.
 const apiKey = process.env.RESEND_API_KEY;
 const resend = apiKey ? new Resend(apiKey) : null;
 
-// The sender email for all TerraLearn correspondence
-const SENDER_EMAIL = "hello@terralearn.org"; // Ensure this domain is verified in Resend
-
 interface EmailOptions {
   to: string | string[];
+  replyTo?: string;
   subject: string;
   html: string;
 }
 
-export async function sendEmail({ to, subject, html }: EmailOptions) {
+export async function sendEmail({ to, replyTo, subject, html }: EmailOptions) {
   if (!resend) {
     console.warn("[Email Mock] Sending email to:", to);
     console.warn("[Email Mock] Subject:", subject);
@@ -22,22 +32,25 @@ export async function sendEmail({ to, subject, html }: EmailOptions) {
     return { success: true, mocked: true };
   }
 
-  try {
-    const data = await resend.emails.send({
-      from: `TerraLearn <${SENDER_EMAIL}>`,
-      to,
-      subject,
-      html,
-    });
-    
-    return { success: true, data };
-  } catch (error) {
-    console.error("Failed to send email:", error);
+  const { data, error } = await resend.emails.send({
+    from: getRequiredEnv("EMAIL_FROM"),
+    to,
+    ...(replyTo ? { replyTo } : {}),
+    subject,
+    html,
+  });
+
+  if (error) {
+    console.error("Failed to send email via Resend:", error);
     return { success: false, error };
   }
+
+  return { success: true, data };
 }
 
-// Specific email templates
+// ---------------------------------------------------------------------------
+// Email templates
+// ---------------------------------------------------------------------------
 
 export async function sendNewsletterConfirmation(email: string) {
   return sendEmail({
@@ -52,21 +65,36 @@ export async function sendNewsletterConfirmation(email: string) {
 }
 
 export async function sendWaitlistConfirmation(email: string, name: string) {
+  const greeting = name && name.trim() ? `Hi ${name}` : "Hi there";
   return sendEmail({
     to: email,
     subject: "You're on the TerraLearn Waitlist!",
     html: `
-      <h1>Hi ${name},</h1>
-      <p>Thank you for joining the waitlist for TerraLearn courses. We will let you know as soon as enrollment opens for your role.</p>
+      <h1>${greeting},</h1>
+      <p>Thank you for joining the waitlist for TerraLearn courses. We will let you know as soon as enrollment opens.</p>
       <p>Best,<br/>The TerraLearn Team</p>
     `,
   });
 }
 
-export async function sendInquiryNotification(name: string, email: string, organization: string, message: string) {
-  // Send to the internal team (we'll send it to the same sender email or an admin email)
+/**
+ * Sends an internal notification when a partner/school submits an inquiry.
+ *
+ * - `from`    → EMAIL_FROM env var  (verified Resend sender domain)
+ * - `to`      → INQUIRY_EMAIL env var  (internal team inbox)
+ * - `replyTo` → the visitor's own email so clicking Reply goes to them
+ */
+export async function sendInquiryNotification(
+  name: string,
+  email: string,
+  organization: string,
+  message: string
+) {
+  const to = getRequiredEnv("INQUIRY_EMAIL");
+
   return sendEmail({
-    to: SENDER_EMAIL, 
+    to,
+    replyTo: email,
     subject: `New Partner Inquiry from ${organization}`,
     html: `
       <h2>New Inquiry Received</h2>
