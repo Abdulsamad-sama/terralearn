@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlist } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
-import posthog from "posthog-js";
 
 export function WaitlistForm() {
   const [success, setSuccess] = useState(false);
@@ -28,16 +27,18 @@ export function WaitlistForm() {
     setError(null);
     setSuccess(false);
 
-    const result = await joinWaitlist(data);
+    try {
+      const result = await joinWaitlist(data);
 
-    if (result.success) {
-      setSuccess(true);
-      reset();
-      
-      // Analytics tracking
-      posthog.capture("waitlist_joined", { role: data.role });
-    } else {
-      setError(result.error || "Something went wrong.");
+      if (result.success) {
+        setSuccess(true);
+        reset();
+      } else {
+        setError(result.error || "Something went wrong.");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Failed to submit.");
     }
   };
 
@@ -54,7 +55,7 @@ export function WaitlistForm() {
     <form 
       onSubmit={(e) => {
         e.preventDefault();
-        handleSubmit(onSubmit)(e);
+        handleSubmit(onSubmit)(e).catch(console.error);
       }} 
       className="w-full max-w-lg bg-surface p-8 rounded-[30px] border border-line shadow-sm"
     >

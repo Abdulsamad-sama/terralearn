@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { newsletterSchema, NewsletterInput } from "@/lib/validations/conversion";
 import { subscribeToNewsletter } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
-import posthog from "posthog-js";
 
 interface NewsletterFormProps {
   source?: string;
@@ -32,16 +31,18 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
     setError(null);
     setSuccess(false);
 
-    const result = await subscribeToNewsletter(data);
+    try {
+      const result = await subscribeToNewsletter(data);
 
-    if (result.success) {
-      setSuccess(true);
-      reset();
-      
-      // Analytics tracking
-      posthog.capture("newsletter_subscribed", { source });
-    } else {
-      setError(result.error || "Something went wrong.");
+      if (result.success) {
+        setSuccess(true);
+        reset();
+      } else {
+        setError(result.error || "Something went wrong.");
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Failed to subscribe.");
     }
   };
 
@@ -58,7 +59,7 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
     <form 
       onSubmit={(e) => {
         e.preventDefault();
-        handleSubmit(onSubmit)(e);
+        handleSubmit(onSubmit)(e).catch(console.error);
       }} 
       className="w-full max-w-md"
     >
