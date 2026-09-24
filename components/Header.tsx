@@ -27,9 +27,9 @@ export default function Header() {
     <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
       <Container className="py-4 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-16 md:h-20 w-auto" priority />
+          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-24 md:h-32 w-auto" priority />
         </Link>
-        
+
         {/* Desktop Navigation */}
         <nav className="hidden md:flex gap-6 items-center">
           <NavLinks />

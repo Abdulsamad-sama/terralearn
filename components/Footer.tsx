@@ -2,16 +2,21 @@ import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Container } from "@/components/ui/Container"
+import { NewsletterForm } from "@/components/newsletter-form"
 
 export default function Footer() {
   return (
     <footer className="py-12 border-t border-line text-muted bg-white mt-12">
-      <Container className="flex flex-col md:flex-row justify-between gap-10">
-        <div className="max-w-xs">
+      <Container className="flex flex-col lg:flex-row justify-between gap-10">
+        <div className="max-w-md">
           <Link href="/" className="flex items-center block mb-4">
             <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-16 md:h-20 w-auto" />
           </Link>
-          <p className="text-sm">Environmental and developmental education through storytelling.</p>
+          <p className="text-sm mb-6">Environmental and developmental education through storytelling.</p>
+          <div className="mb-4">
+            <p className="text-sm font-bold text-ink mb-2">Subscribe to our newsletter</p>
+            <NewsletterForm source="footer" />
+          </div>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-10 md:gap-16">
@@ -41,8 +46,8 @@ export default function Footer() {
       <Container className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row justify-between gap-4 text-xs">
         <p>© {new Date().getFullYear()} TerraLearn. All rights reserved.</p>
         <div className="flex gap-4">
-          <Link href="#" className="hover:text-green transition-colors">Privacy Policy</Link>
-          <Link href="#" className="hover:text-green transition-colors">Terms of Service</Link>
+          <Link href="/privacy" className="hover:text-green transition-colors">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-green transition-colors">Terms of Service</Link>
         </div>
       </Container>
     </footer>

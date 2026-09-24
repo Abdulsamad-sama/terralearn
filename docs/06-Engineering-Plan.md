@@ -170,6 +170,7 @@ Build in vertical slices. Each phase should produce a testable increment. The pu
 - Accessibility audit.
 - Security review.
 - Performance optimization.
+- privacy & terms of service
 - SEO audit.
 - Error monitoring.
 - Backups.

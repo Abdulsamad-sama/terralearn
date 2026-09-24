@@ -92,3 +92,35 @@ model Page {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------
+// Conversion and Communication Models
+// ---------------------------------------------------------------------------
+
+/// Newsletter subscriber
+model Subscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String?
+  createdAt DateTime @default(now())
+}
+
+/// Course Waitlist entry
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String
+  createdAt DateTime @default(now())
+}
+
+/// School/partner inquiry
+model Inquiry {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  organization String
+  message      String
+  status       String   @default("PENDING")
+  createdAt    DateTime @default(now())
+}
