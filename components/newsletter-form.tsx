@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { newsletterSchema, NewsletterInput } from "@/lib/validations/conversion";
 import { subscribeToNewsletter } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
+import { usePostHog } from "posthog-js/react";
 
 interface NewsletterFormProps {
   source?: string;
@@ -14,6 +15,7 @@ interface NewsletterFormProps {
 export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const posthog = usePostHog();
 
   const {
     register,
@@ -37,12 +39,13 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
       if (result.success) {
         setSuccess(true);
         reset();
+        posthog?.capture("newsletter_subscribed", { source });
       } else {
         setError(result.error || "Something went wrong.");
       }
     } catch (err) {
       console.error(err);
-      setError("Failed to subscribe.");
+      setError("Failed to subscribe. Please try again.");
     }
   };
 
@@ -56,11 +59,8 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
   }
 
   return (
-    <form 
-      onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit(onSubmit)(e).catch(console.error);
-      }} 
+    <form
+      onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-md"
     >
       <div className="flex flex-col sm:flex-row gap-2">
@@ -82,18 +82,18 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-30"
+          className="bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
         >
           {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Subscribe"}
         </button>
       </div>
-      
+
       {errors.email && (
         <p id="newsletter-error" className="text-red-500 text-sm mt-2">
           {errors.email.message}
         </p>
       )}
-      
+
       {error && (
         <p className="text-red-500 text-sm mt-2 bg-red-50 p-2 rounded-lg border border-red-100">
           {error}
