@@ -2,6 +2,7 @@ import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
 import { SectionHeader } from "@/components/section-header";
 import Link from "next/link";
+import { NewsletterForm } from "@/components/newsletter-form";
 
 export const metadata = constructMetadata({
   title: "Get Involved",
@@ -69,12 +70,7 @@ export default function GetInvolvedPage() {
                   Want to support our mission or follow our progress? Join our community newsletter to stay updated on what we&apos;re building.
                 </p>
               </div>
-              <form className="flex flex-col sm:flex-row gap-3">
-                <input type="email" aria-label="Email address" placeholder="Your email address" required className="flex-1 p-[12px_16px] border border-[#cbd9d0] rounded-full text-ink outline-none" />
-                <button type="submit" className="inline-flex px-6 py-3 rounded-full font-bold bg-green text-white justify-center items-center shrink-0 hover:bg-green/90 transition-colors">
-                  Subscribe
-                </button>
-              </form>
+              <NewsletterForm source="get_involved_page" />
             </div>
 
             <div className="bg-card border border-line rounded-[24px] p-8 flex flex-col h-full">
