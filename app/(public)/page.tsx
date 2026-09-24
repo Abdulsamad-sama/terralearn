@@ -14,14 +14,14 @@ export default async function Home() {
 
   return (
     <main>
-      <section className="pt-[50px] lg:pt-[76px] pb-[42px]">
+      <section className="pt-12.5 lg:pt-19 pb-10.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto grid grid-cols-1 lg:grid-cols-[1.08fr_0.92fr] gap-12 items-center">
           <div>
             <div className="font-black text-green uppercase tracking-[0.12em] text-xs">Environmental education · Storytelling · Africa</div>
-            <h1 className="text-[clamp(48px,7vw,82px)] leading-[0.98] tracking-[-0.055em] mt-4 mb-6 max-w-[780px] font-bold">
+            <h1 className="text-[clamp(48px,7vw,82px)] leading-[0.98] tracking-[-0.055em] mt-4 mb-6 max-w-195 font-bold">
               Big ideas. Told through stories.
             </h1>
-            <p className="text-[19px] text-muted max-w-[610px]">
+            <p className="text-[19px] text-muted max-w-152.5">
               TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.
             </p>
             <div className="flex gap-3 flex-wrap mt-7">
@@ -33,13 +33,13 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <div className="min-h-[350px] lg:min-h-[470px] rounded-[34px] bg-gradient-to-br from-[#d9ead9] to-[#f4d78d] relative overflow-hidden p-6 flex items-end">
-            <div className="absolute w-[270px] h-[270px] -right-[70px] -top-[60px] bg-white/40 rounded-full" />
-            <div className="absolute w-[180px] h-[180px] -left-[50px] bottom-[70px] bg-white/40 rounded-full" />
+          <div className="min-h-87.5 lg:min-h-117.5 rounded-[34px] bg-linear-to-br from-[#d9ead9] to-[#f4d78d] relative overflow-hidden p-6 flex items-end">
+            <div className="absolute w-67.5 h-67.5 -right-17.5 -top-15 bg-white/40 rounded-full" />
+            <div className="absolute w-45 h-45 -left-12.5 bottom-17.5 bg-white/40 rounded-full" />
             
             {featuredContent ? (
               <div className="relative z-10 bg-white rounded-[22px] p-5 w-[min(390px,100%)] shadow-[0_18px_50px_rgba(20,59,50,0.14)]">
-                <div className="w-[54px] h-[54px] rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
+                <div className="w-13.5 h-13.5 rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
                 <div className="text-xs font-black text-green uppercase tracking-[0.08em]">Featured story</div>
                 <h2 className="text-[22px] font-bold my-1 line-clamp-1">{featuredContent.title}</h2>
                 <p className="text-muted mb-4 line-clamp-2">{featuredContent.excerpt || 'Watch our latest featured content.'}</p>
@@ -49,7 +49,7 @@ export default async function Home() {
               </div>
             ) : (
               <div className="relative z-10 bg-white rounded-[22px] p-5 w-[min(390px,100%)] shadow-[0_18px_50px_rgba(20,59,50,0.14)]">
-                <div className="w-[54px] h-[54px] rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
+                <div className="w-13.5 h-13.5 rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
                 <div className="text-xs font-black text-green uppercase tracking-[0.08em]">Featured story</div>
                 <h2 className="text-[22px] font-bold my-1">Welcome to TerraLearn</h2>
                 <p className="text-muted mb-4">Start with our introduction and discover what TerraLearn is building.</p>
@@ -63,7 +63,7 @@ export default async function Home() {
       </section>
 
       {featuredContent && (
-        <section id="featured" className="py-[58px] lg:py-[82px]">
+        <section id="featured" className="py-14.5 lg:py-20.5">
           <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
             <SectionHeader
               title="Start with a story."
@@ -74,7 +74,7 @@ export default async function Home() {
         </section>
       )}
 
-      <section id="explore" className="py-[58px] lg:py-[82px]">
+      <section id="explore" className="py-14.5 lg:py-20.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
           <SectionHeader
             title="Explore."
@@ -83,27 +83,27 @@ export default async function Home() {
           />
           
           {latestContent.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[18px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
               {latestContent.map(content => (
                 <ContentCard key={content.id} content={content} />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-[18px]">
-              <article className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
-                <div className="aspect-[16/10] rounded-2xl bg-[#dceadf] mb-[18px] grid place-items-center font-black text-green">ENVIRONMENT</div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4.5">
+              <article className="bg-card border border-line rounded-(--radius-tl) p-5.5">
+                <div className="aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 grid place-items-center font-black text-green">ENVIRONMENT</div>
                 <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Story · 5–17</span>
                 <h3 className="my-2 text-[22px] font-bold">The world around us</h3>
                 <p className="text-muted">Content category placeholder for the first published stories.</p>
               </article>
-              <article className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
-                <div className="aspect-[16/10] rounded-2xl bg-[#dceadf] mb-[18px] grid place-items-center font-black text-green">DEVELOPMENT</div>
+              <article className="bg-card border border-line rounded-(--radius-tl) p-5.5">
+                <div className="aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 grid place-items-center font-black text-green">DEVELOPMENT</div>
                 <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Story · 5–17</span>
                 <h3 className="my-2 text-[22px] font-bold">People & progress</h3>
                 <p className="text-muted">A future category for development-focused storytelling.</p>
               </article>
-              <article className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
-                <div className="aspect-[16/10] rounded-2xl bg-[#dceadf] mb-[18px] grid place-items-center font-black text-green">COMING SOON</div>
+              <article className="bg-card border border-line rounded-(--radius-tl) p-5.5">
+                <div className="aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 grid place-items-center font-black text-green">COMING SOON</div>
                 <span className="text-xs font-black text-green uppercase tracking-[0.08em]">New stories weekly</span>
                 <h3 className="my-2 text-[22px] font-bold">More stories are coming</h3>
                 <p className="text-muted">The library grows as TerraLearn publishes new work.</p>
@@ -113,12 +113,12 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="courses" className="py-[58px] lg:py-[82px]">
+      <section id="courses" className="py-14.5 lg:py-20.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
-          <div className="bg-ink text-white rounded-[30px] p-[42px]">
+          <div className="bg-ink text-white rounded-[30px] p-10.5">
             <div className="font-black text-green uppercase tracking-[0.12em] text-xs">Learning is coming</div>
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] my-4 font-bold">Courses will go live soon.</h2>
-            <p className="text-[#d5e5de] mb-6 max-w-[800px]">TerraLearn is preparing future programs for young people and partner organizations. Join the waitlist to hear when enrollment opens.</p>
+            <p className="text-[#d5e5de] mb-6 max-w-200">TerraLearn is preparing future programs for young people and partner organizations. Join the waitlist to hear when enrollment opens.</p>
             <div className="mt-8">
               <WaitlistFormSimple />
             </div>
@@ -126,24 +126,24 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="about" className="py-[58px] lg:py-[82px]">
+      <section id="about" className="py-14.5 lg:py-20.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
           <SectionHeader
             title="Why TerraLearn?"
             description="We believe environmental and developmental education becomes more meaningful when young people can see themselves, their communities and their future in the story."
           />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
-            <div className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4.5">
+            <div className="bg-card border border-line rounded-(--radius-tl) p-5.5">
               <span className="text-xs font-black text-green uppercase tracking-[0.08em]">01</span>
               <h3 className="my-2 text-[22px] font-bold">Storytelling</h3>
               <p className="text-muted">Complex ideas become memorable when they are connected to stories.</p>
             </div>
-            <div className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
+            <div className="bg-card border border-line rounded-(--radius-tl) p-5.5">
               <span className="text-xs font-black text-green uppercase tracking-[0.08em]">02</span>
               <h3 className="my-2 text-[22px] font-bold">African context</h3>
               <p className="text-muted">Learning should reflect the places and realities young people know.</p>
             </div>
-            <div className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
+            <div className="bg-card border border-line rounded-(--radius-tl) p-5.5">
               <span className="text-xs font-black text-green uppercase tracking-[0.08em]">03</span>
               <h3 className="my-2 text-[22px] font-bold">Action</h3>
               <p className="text-muted">Knowledge should help young people understand and participate in change.</p>
@@ -152,9 +152,9 @@ export default async function Home() {
         </div>
       </section>
 
-      <section id="partners" className="py-[58px] lg:py-[82px]">
-        <div className="w-[min(1160px,calc(100%-36px))] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-[22px]">
-          <div className="bg-soft text-ink rounded-[30px] p-[42px]">
+      <section id="partners" className="py-14.5 lg:py-20.5">
+        <div className="w-[min(1160px,calc(100%-36px))] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5.5">
+          <div className="bg-soft text-ink rounded-[30px] p-10.5">
             <div className="font-black text-green uppercase tracking-[0.12em] text-xs">For schools & organizations</div>
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] my-4 font-bold">Bring TerraLearn into your community.</h2>
             <p className="text-muted mb-6">Schools, libraries, NGOs and public institutions can connect with TerraLearn as programs develop.</p>
@@ -162,20 +162,20 @@ export default async function Home() {
               Start a conversation
             </a>
           </div>
-          <div className="bg-ink text-white rounded-[30px] p-[42px]">
+          <div className="bg-ink text-white rounded-[30px] p-10.5">
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] mb-4 font-bold mt-0">Built for young minds. Ready for partners.</h2>
             <p className="text-[#d5e5de]">TerraLearn is starting in Nigeria with an ambition to grow across Africa.</p>
           </div>
         </div>
       </section>
 
-      <section id="community" className="py-[58px] lg:py-[82px]">
+      <section id="community" className="py-14.5 lg:py-20.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
           <SectionHeader
             title="Stay connected."
             description="Get updates about new stories, future programs and opportunities to get involved."
           />
-          <div className="bg-card border border-line rounded-[var(--radius-tl)] p-[22px]">
+          <div className="bg-card border border-line rounded-(--radius-tl) p-5.5">
             <NewsletterForm source="homepage_footer" />
           </div>
         </div>

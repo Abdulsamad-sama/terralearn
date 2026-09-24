@@ -9,7 +9,7 @@ export default function Footer() {
     <footer className="py-12 border-t border-line text-muted bg-white mt-12">
       <Container className="flex flex-col lg:flex-row justify-between gap-10">
         <div className="max-w-md">
-          <Link href="/" className="flex items-center block mb-4">
+          <Link href="/" className="flex items-center mb-4">
             <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-16 md:h-20 w-auto" />
           </Link>
           <p className="text-sm mb-6">Environmental and developmental education through storytelling.</p>

@@ -82,7 +82,7 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-[120px]"
+          className="bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-30"
         >
           {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Subscribe"}
         </button>
