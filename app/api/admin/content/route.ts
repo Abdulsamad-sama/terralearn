@@ -1,9 +1,19 @@
 import { NextResponse } from 'next/server';
 import { getAllContent, createContent } from '@/lib/repositories/content.repository';
 import { contentSchema } from '@/lib/validations/content';
+import { auth } from '@/lib/auth';
+import { headers } from 'next/headers';
 
 export async function GET() {
   try {
+    const session = await auth.api.getSession({
+      headers: await headers()
+    });
+
+    if (!session || session.user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const contents = await getAllContent();
     return NextResponse.json(contents);
   } catch {
@@ -13,6 +23,14 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = await auth.api.getSession({
+      headers: await headers()
+    });
+
+    if (!session || session.user.role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const json = await request.json();
     const validatedData = contentSchema.parse(json);
     const content = await createContent(validatedData);

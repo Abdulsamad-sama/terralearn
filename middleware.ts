@@ -1,0 +1,43 @@
+import { betterFetch } from "@better-fetch/fetch";
+import type { auth } from "@/lib/auth";
+import { NextResponse, type NextRequest } from "next/server";
+
+type Session = typeof auth.$Infer.Session;
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Only protect /admin and /dashboard routes
+  if (!pathname.startsWith("/admin") && !pathname.startsWith("/dashboard")) {
+    return NextResponse.next();
+  }
+
+  // Fetch session directly from the Better Auth API
+  const { data: session } = await betterFetch<Session>(
+    "/api/auth/get-session",
+    {
+      baseURL: request.nextUrl.origin,
+      headers: {
+        cookie: request.headers.get("cookie") || "",
+      },
+    },
+  );
+
+  if (!session) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  // Strictly protect /admin routes for ADMIN role only
+  if (pathname.startsWith("/admin")) {
+    if (session.user.role !== "ADMIN") {
+      // Redirect unauthorized users to the home page or dashboard
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/admin/:path*", "/dashboard/:path*"],
+};

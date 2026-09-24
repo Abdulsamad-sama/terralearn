@@ -16,6 +16,7 @@ const NavLinks = () => (
     <Link href="/courses" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Courses</Link>
     <Link href="/about" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">About</Link>
     <Link href="/partners" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Schools & Partners</Link>
+    <Link href="/login" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Sign in</Link>
     <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0">
       Join the community
     </Link>

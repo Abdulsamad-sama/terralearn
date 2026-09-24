@@ -49,10 +49,7 @@ export function InquiryForm() {
 
   return (
     <form 
-      onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit(onSubmit)(e);
-      }} 
+      onSubmit={handleSubmit(onSubmit)} 
       className="w-full bg-surface p-6 md:p-8 rounded-[30px] border border-line shadow-sm"
     >
       <h3 className="text-2xl font-bold text-ink mb-6">Partner Inquiry</h3>

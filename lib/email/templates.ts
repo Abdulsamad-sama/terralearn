@@ -71,7 +71,7 @@ export function waitlistEmail({ name }: WaitlistEmailParams): string {
 export interface NewsletterEmailParams {
   email: string;
 }
-export function newsletterEmail(_params: NewsletterEmailParams): string {
+export function newsletterEmail(): string {
   return layout(`
     ${h1("Welcome to TerraLearn 👋")}
     ${p("Thanks for subscribing to the TerraLearn newsletter. We share new stories, updates, and ways to get involved.")}

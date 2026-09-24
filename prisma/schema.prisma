@@ -125,3 +125,196 @@ model Inquiry {
   status       String   @default("PENDING")
   createdAt    DateTime @default(now())
 }
+
+// ---------------------------------------------------------------------------
+// Authentication Models (Better Auth)
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean
+  image         String?
+  role          String    @default("STUDENT")
+  createdAt     DateTime
+  updatedAt     DateTime
+  sessions      Session[]
+  accounts      Account[]
+  memberships   SchoolMembership[]
+  enrollments   Enrollment[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Future Learning (LMS) Models
+// ---------------------------------------------------------------------------
+
+model Program {
+  id                String       @id @default(cuid())
+  name              String
+  slug              String       @unique
+  description       String?
+  status            String       @default("COMING_SOON") // COMING_SOON, OPEN, CLOSED
+  price             Decimal?
+  currency          String?
+  enrollmentOpensAt DateTime?
+  enrollments       Enrollment[]
+  lessons           Lesson[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model School {
+  id           String             @id @default(cuid())
+  name         String
+  code         String             @unique
+  contactEmail String
+  status       String             @default("ACTIVE")
+  memberships  SchoolMembership[]
+  accessCodes  AccessCode[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+model SchoolMembership {
+  id        String   @id @default(cuid())
+  schoolId  String
+  userId    String
+  role      String   @default("STUDENT") // STUDENT, TEACHER, SCHOOL_ADMIN
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([schoolId, userId])
+}
+
+model Enrollment {
+  id          String           @id @default(cuid())
+  userId      String
+  programId   String
+  status      String           @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  program     Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  enrolledAt  DateTime         @default(now())
+  completedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@unique([userId, programId])
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  programId   String
+  title       String
+  slug        String   @unique
+  description String?
+  content     String?
+  videoUrl    String?
+  orderIndex  Int      @default(0)
+  published   Boolean  @default(false)
+  program     Program  @relation(fields: [programId], references: [id], onDelete: Cascade)
+  progress    LessonProgress[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model LessonProgress {
+  id              String     @id @default(cuid())
+  enrollmentId    String
+  lessonId        String
+  progressPercent Int        @default(0)
+  completedAt     DateTime?
+  enrollment      Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  lesson          Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([enrollmentId, lessonId])
+}
+
+model AccessCode {
+  id        String    @id @default(cuid())
+  schoolId  String
+  codeHash  String    @unique
+  expiresAt DateTime?
+  maxUses   Int?
+  uses      Int       @default(0)
+  active    Boolean   @default(true)
+  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Payment {
+  id               String      @id @default(cuid())
+  userId           String
+  enrollmentId     String?
+  provider         String
+  providerReference String     @unique
+  amountMinor      Int
+  currency         String
+  status           String
+  paidAt           DateTime?
+  metadata         Json?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  action      String
+  entityType  String
+  entityId    String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+}

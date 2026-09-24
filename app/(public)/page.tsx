@@ -2,7 +2,6 @@ import Link from 'next/link';
 import { getFeaturedContent, getPublishedContent } from '@/lib/repositories/content.repository';
 import { SectionHeader } from '@/components/section-header';
 import { ContentCard } from '@/components/content-card';
-import { WaitlistForm } from '@/components/waitlist-form';
 import { WaitlistFormSimple } from '@/components/waitlist-form-simple';
 import { NewsletterForm } from '@/components/newsletter-form';
 export default async function Home() {

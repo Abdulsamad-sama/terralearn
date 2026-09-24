@@ -47,7 +47,7 @@ export async function sendNewsletterConfirmation(email: string) {
   return sendEmail({
     to: email,
     subject: "Welcome to the TerraLearn newsletter",
-    html: newsletterEmail({ email }),
+    html: newsletterEmail(),
   });
 }
 
