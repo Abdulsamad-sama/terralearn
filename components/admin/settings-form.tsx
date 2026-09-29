@@ -68,7 +68,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="siteName"
                   defaultValue={initialData?.siteName || "TerraLearn"}
                   placeholder="e.g. TerraLearn"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">The name that appears in the browser tab and footer.</p>
               </div>
@@ -79,7 +79,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="defaultSeoTitle"
                   defaultValue={initialData?.defaultSeoTitle || "TerraLearn - Environmental Education"}
                   placeholder="e.g. TerraLearn — Learn through stories"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">Used for pages that don&apos;t have their own SEO title. Max 60 characters.</p>
               </div>
@@ -91,7 +91,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                 defaultValue={initialData?.defaultSeoDesc || ""}
                 rows={2}
                 placeholder="e.g. TerraLearn makes environmental and developmental education engaging and accessible to young Nigerians through powerful stories."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Used as the fallback meta description for pages that don&apos;t have their own. Max 160 characters.</p>
             </div>
@@ -102,7 +102,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                 name="logoUrl"
                 defaultValue={initialData?.logoUrl || "/logo-transparent.png"}
                 placeholder="e.g. https://cdn.example.com/terralearn-logo.png — or /logo-transparent.png for a local file"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Full URL or relative path to the site logo. Used in the header and footer.</p>
             </div>
@@ -124,7 +124,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="supportEmail"
                   defaultValue={initialData?.supportEmail || "support@terralearn.org"}
                   placeholder="support@terralearn.org"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">When users reply to system emails, replies go here. Must be a real, monitored inbox.</p>
               </div>
@@ -135,7 +135,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="systemEmail"
                   defaultValue={initialData?.systemEmail || "noreply@apply.terralearn.org"}
                   placeholder="noreply@apply.terralearn.org"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">The &quot;From&quot; address for automated emails (newsletter confirmations, inquiry responses). Must be verified in Resend.</p>
               </div>
@@ -147,7 +147,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                 name="adminNotificationEmail"
                 defaultValue={initialData?.adminNotificationEmail || "admin@terralearn.org"}
                 placeholder="admin@terralearn.org"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Where internal alerts are sent — e.g. when a new inquiry or school partnership request comes in.</p>
             </div>
@@ -195,7 +195,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="postHogToken"
                   defaultValue={initialData?.postHogToken || ""}
                   placeholder="phc_xxxxxxxxxxxxxxxxxxxxxxxxxx"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">The public project token from PostHog (starts with phc_). Safe to store here — it is not a secret.</p>
               </div>
@@ -206,7 +206,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
                   name="postHogHost"
                   defaultValue={initialData?.postHogHost || "https://app.posthog.com"}
                   placeholder="https://app.posthog.com"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">Leave as default unless you self-host PostHog.</p>
               </div>

@@ -60,7 +60,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 defaultValue={initialData?.title}
                 required
                 placeholder="e.g. About TerraLearn"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">The page&apos;s main heading shown to visitors.</p>
             </div>
@@ -73,7 +73,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 defaultValue={initialData?.slug}
                 required
                 placeholder="e.g. about-us"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only. Becomes the page URL: /pages/<strong>your-slug</strong>. Cannot be changed after publishing.</p>
             </div>
@@ -85,7 +85,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 defaultValue={initialData?.body || ""}
                 rows={12}
                 placeholder={"# About TerraLearn\n\nTerraLearn is an environmental education platform...\n\n## Our Mission\n\nWe believe every young person deserves...\n\nYou can use **bold**, *italic*, and [links](https://example.com)."}
-                className="mt-1 block w-full font-mono text-sm rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full font-mono text-sm rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Supports Markdown formatting: # for headings, **bold**, *italic*, - for bullet lists.</p>
             </div>
@@ -124,7 +124,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 id="seoTitle"
                 defaultValue={initialData?.seoTitle || ""}
                 placeholder="e.g. About Us | TerraLearn"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Shown in browser tabs and Google results. Max 60 characters.</p>
             </div>
@@ -136,7 +136,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 defaultValue={initialData?.seoDescription || ""}
                 rows={3}
                 placeholder="e.g. Learn about TerraLearn's mission to make environmental education accessible to young Nigerians through storytelling."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">The snippet shown in Google search results. Max 160 characters.</p>
             </div>

@@ -52,7 +52,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 defaultValue={initialData?.name}
                 required
                 placeholder="e.g. Amina Yusuf"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">The person&apos;s full name as it will appear on the website.</p>
             </div>
@@ -64,7 +64,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 id="roleTitle"
                 defaultValue={initialData?.roleTitle}
                 placeholder="e.g. Co-Founder & Head of Content"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Their job title or role within TerraLearn.</p>
             </div>
@@ -76,7 +76,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 defaultValue={initialData?.bio || ""}
                 rows={5}
                 placeholder="e.g. Amina is a passionate environmental educator with 8 years of experience working with youth organisations across West Africa. She leads TerraLearn's curriculum and storytelling strategy."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">A 2–4 sentence professional bio. Focus on their expertise and connection to TerraLearn&apos;s mission.</p>
             </div>
@@ -94,7 +94,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 id="photoUrl"
                 defaultValue={initialData?.photoUrl || ""}
                 placeholder="https://cdn.example.com/team/amina-yusuf.jpg"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Full URL to a professional headshot. Recommended: 400×400px, square crop.</p>
             </div>
@@ -106,7 +106,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 id="socialUrl"
                 defaultValue={initialData?.socialUrl || ""}
                 placeholder="https://www.linkedin.com/in/amina-yusuf"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">One primary social or professional link for this person.</p>
             </div>
@@ -122,7 +122,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 id="sortOrder"
                 defaultValue={initialData?.sortOrder ?? 0}
                 placeholder="e.g. 1"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Enter 1 for first, 2 for second, etc. Profiles with the same number are sorted alphabetically.</p>
             </div>

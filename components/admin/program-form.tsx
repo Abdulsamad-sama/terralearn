@@ -51,7 +51,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 defaultValue={initialData?.name}
                 required
                 placeholder="e.g. TerraLearn Young Explorers Program"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">The official program name shown on the website.</p>
             </div>
@@ -64,7 +64,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 defaultValue={initialData?.slug}
                 required
                 placeholder="e.g. young-explorers"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only. Becomes the program URL: /programs/<strong>your-slug</strong></p>
             </div>
@@ -76,7 +76,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 defaultValue={initialData?.description || ""}
                 rows={4}
                 placeholder="e.g. A structured program for ages 8–14 exploring biodiversity, climate, and sustainability through interactive storytelling."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">What the program is about, who it is for, and what participants will gain.</p>
             </div>
@@ -92,7 +92,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 name="status"
                 id="status"
                 defaultValue={initialData?.status || "COMING_SOON"}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               >
                 <option value="COMING_SOON">Coming Soon</option>
                 <option value="OPEN">Open for Enrollment</option>
@@ -110,7 +110,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   id="price"
                   defaultValue={initialData?.price ? Number(initialData.price) : ""}
                   placeholder="e.g. 5000"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 />
                 <p className="mt-1 text-xs text-gray-400">Leave blank if free.</p>
               </div>
@@ -120,7 +120,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   name="currency"
                   id="currency"
                   defaultValue={initialData?.currency || "NGN"}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
                 >
                   <option value="NGN">NGN (₦)</option>
                   <option value="USD">USD ($)</option>
