@@ -20,6 +20,7 @@
     "@modelcontextprotocol/server": "^2.1.0",
     "@mux/mux-node": "^15.1.0",
     "@mux/mux-player-react": "^3.13.3",
+    "@mux/mux-uploader-react": "^1.5.0",
     "@prisma/client": "^5.22.0",
     "@prisma/orm-postgres": "8.0.0-rc.11",
     "better-auth": "^1.7.5",

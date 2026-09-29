@@ -57,10 +57,16 @@ export default async function AdminContentPage() {
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         item.status === "PUBLISHED"
                           ? "bg-green-100 text-green-800"
+                          : item.status === "READY_FOR_REVIEW"
+                          ? "bg-blue-100 text-blue-800"
+                          : item.status === "CHANGES_REQUESTED"
+                          ? "bg-orange-100 text-orange-800"
+                          : item.status === "ARCHIVED"
+                          ? "bg-gray-100 text-gray-800"
                           : "bg-gray-100 text-gray-800"
                       }`}
                     >
-                      {item.status}
+                      {item.status.replace(/_/g, ' ')}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">

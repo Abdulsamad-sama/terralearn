@@ -12,7 +12,7 @@ export const contentSchema = z.object({
   durationSeconds: z.number().int().nonnegative().optional().nullable(),
   ageMin: z.number().int().nonnegative().optional().nullable(),
   ageMax: z.number().int().nonnegative().optional().nullable(),
-  status: z.enum(['DRAFT', 'REVIEW', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
+  status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'CHANGES_REQUESTED', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
   featured: z.boolean().default(false),
   seoTitle: z.string().optional().nullable(),
   seoDescription: z.string().optional().nullable(),

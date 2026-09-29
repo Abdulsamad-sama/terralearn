@@ -27,9 +27,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/login?callbackUrl=${callbackUrl}`, request.url));
   }
 
-  // Strictly protect /admin routes for ADMIN role only
+  // Strictly protect /admin routes for ADMIN and EDITOR roles
   if (pathname.startsWith("/admin")) {
-    if (session.user.role !== "ADMIN") {
+    if (session.user.role !== "ADMIN" && session.user.role !== "EDITOR") {
       // Redirect unauthorized users to the home page or dashboard
       return NextResponse.redirect(new URL("/", request.url));
     }
