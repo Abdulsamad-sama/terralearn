@@ -38,7 +38,7 @@ export default function Footer() {
             <a href="https://www.facebook.com/Terralearnhub/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">Facebook</a>
             <a href="https://www.instagram.com/terralearnhub/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">Instagram</a>
             <a href="https://www.tiktok.com/@terralearn__" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">TikTok</a>
-            <a href="https://www.youtube.com/@terralearn__" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">YouTube</a>
+            <a href="https://www.youtube.com/@terralearnhub" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">YouTube</a>
             <a href="https://www.linkedin.com/company/terra-learn/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-green transition-colors">LinkedIn</a>
           </div>
         </div>
