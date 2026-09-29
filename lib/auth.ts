@@ -4,11 +4,17 @@ import { emailOTP } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 
 export const auth = betterAuth({
+  baseURL: process.env.BETTER_AUTH_URL as string,
+  trustedOrigins: process.env.BETTER_AUTH_TRUSTED_ORIGINS ? process.env.BETTER_AUTH_TRUSTED_ORIGINS.split(",") : [process.env.BETTER_AUTH_URL as string],
+  onAPIError: {
+    throw: false,
+    errorURL: "/auth-error"
+  },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
   emailVerification: {
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     autoSignInAfterVerification: true,
   },
   plugins: [

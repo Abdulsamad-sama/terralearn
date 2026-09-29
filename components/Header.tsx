@@ -27,14 +27,27 @@ const NavLinks = () => (
 )
 
 import { UserMenu } from "@/components/UserMenu"
+import { AlertCircle } from "lucide-react"
 
 export default function Header() {
+  const { data: session } = authClient.useSession()
+
   return (
-    <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
-      <Container className="py-2 flex items-center justify-between gap-6">
-        <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-12 w-auto" priority />
-        </Link>
+    <>
+      {session?.user && !session.user.emailVerified && (
+        <div className="bg-amber-500 text-amber-950 px-4 py-2 text-sm text-center font-medium flex items-center justify-center gap-2">
+          <AlertCircle className="w-4 h-4" />
+          <span>Your email is not verified.</span>
+          <Link href={`/verify-email?email=${encodeURIComponent(session.user.email)}&callbackUrl=/dashboard`} className="underline hover:text-amber-900 ml-1">
+            Verify now
+          </Link>
+        </div>
+      )}
+      <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
+        <Container className="py-2 flex items-center justify-between gap-6">
+          <Link href="/" className="flex items-center">
+            <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-12 w-auto" priority />
+          </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex gap-6 items-center flex-1 justify-end">
@@ -62,5 +75,6 @@ export default function Header() {
         </div>
       </Container>
     </header>
+    </>
   )
 }

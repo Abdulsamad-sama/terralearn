@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlist } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
+import posthog from "posthog-js";
 
 export function WaitlistForm() {
   const [success, setSuccess] = useState(false);
@@ -27,18 +28,16 @@ export function WaitlistForm() {
     setError(null);
     setSuccess(false);
 
-    try {
-      const result = await joinWaitlist(data);
+    const result = await joinWaitlist(data);
 
-      if (result.success) {
-        setSuccess(true);
-        reset();
-      } else {
-        setError(result.error || "Something went wrong.");
-      }
-    } catch (err) {
-      console.error(err);
-      setError("Failed to submit.");
+    if (result.success) {
+      setSuccess(true);
+      reset();
+
+      // Analytics tracking
+      posthog.capture("waitlist_joined", { role: data.role });
+    } else {
+      setError(result.error || "Something went wrong.");
     }
   };
 
@@ -52,15 +51,12 @@ export function WaitlistForm() {
   }
 
   return (
-    <form 
-      onSubmit={(e) => {
-        e.preventDefault();
-        handleSubmit(onSubmit)(e).catch(console.error);
-      }} 
+    <form
+      onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-lg bg-surface p-8 rounded-[30px] border border-line shadow-sm"
     >
       <h3 className="text-2xl font-bold text-ink mb-6">Join the Waitlist</h3>
-      
+
       <div className="space-y-4 mb-6">
         <div>
           <label htmlFor="waitlist-name" className="block text-sm font-semibold text-ink mb-1">

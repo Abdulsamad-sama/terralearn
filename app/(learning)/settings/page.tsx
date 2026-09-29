@@ -87,8 +87,8 @@ export default async function SettingsPage() {
         </div>
 
         {/* Delete Account at the bottom */}
-        <div className=" absolute bottom-12  right-12 mt-16 pt-8 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-xs font-medium text-gray-600">
+        <div className="mt-16 pt-8 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-sm font-medium text-red-600">
             Do you want to delete this account?
           </p>
           <div className="shrink-0">
