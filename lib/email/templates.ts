@@ -97,6 +97,21 @@ export function verificationEmail({ name, verificationUrl }: VerificationEmailPa
   `);
 }
 
+export interface VerificationOtpEmailParams {
+  otp: string;
+}
+export function verificationOtpEmail({ otp }: VerificationOtpEmailParams): string {
+  return layout(`
+    ${h1("Your verification code")}
+    ${p("Please use the code below to verify your email address and finish setting up your TerraLearn account.")}
+    <div style="background:#f6f8f7;border-radius:8px;padding:20px;margin:24px 0;text-align:center;">
+      <strong style="font-size:32px;letter-spacing:8px;color:#111827;">${otp}</strong>
+    </div>
+    ${note("This code will expire in 5 minutes. If you didn't request this, you can safely ignore this email.")}
+    ${sign()}
+  `);
+}
+
 export interface WelcomeEmailParams {
   name?: string;
 }
@@ -106,6 +121,22 @@ export function welcomeEmail({ name }: WelcomeEmailParams): string {
     ${h1(heading)}
     ${p("Your TerraLearn account is ready.")}
     ${p("We're building a learning experience designed to help young people understand the world around them through powerful stories.")}
+    ${button("Go to your dashboard", `${APP_URL}/dashboard`)}
+    ${sign()}
+  `);
+}
+
+export interface LoginEmailParams {
+  name?: string;
+  loginTime: string;
+}
+export function loginEmail({ name, loginTime }: LoginEmailParams): string {
+  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
+  return layout(`
+    ${h1("New login to your account")}
+    ${p(greeting)}
+    ${p(`We noticed a new login to your TerraLearn account on ${loginTime}.`)}
+    ${p("If this was you, you don't need to do anything. If you didn't log in recently, please secure your account by resetting your password immediately.")}
     ${button("Go to your dashboard", `${APP_URL}/dashboard`)}
     ${sign()}
   `);

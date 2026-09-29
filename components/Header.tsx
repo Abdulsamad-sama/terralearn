@@ -1,7 +1,9 @@
+"use client"
+
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Menu } from 'lucide-react'
+import { Menu, User } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -9,6 +11,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { Container } from "@/components/ui/Container"
+import { authClient } from "@/lib/auth-client"
+import { SignOutButton } from "@/components/SignOutButton"
 
 const NavLinks = () => (
   <>
@@ -16,28 +20,34 @@ const NavLinks = () => (
     <Link href="/courses" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Courses</Link>
     <Link href="/about" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">About</Link>
     <Link href="/partners" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Schools & Partners</Link>
-    <Link href="/login" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Sign in</Link>
-    <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0">
+    <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0 md:hidden">
       Join the community
     </Link>
   </>
 )
 
+import { UserMenu } from "@/components/UserMenu"
+
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
-      <Container className="py-4 flex items-center justify-between gap-6">
+      <Container className="py-2 flex items-center justify-between gap-6">
         <Link href="/" className="flex items-center">
-          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-24 md:h-32 w-auto" priority />
+          <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-12 w-auto" priority />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex gap-6 items-center">
+        <nav className="hidden md:flex gap-6 items-center flex-1 justify-end">
           <NavLinks />
+          <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center ml-2">
+            Join the community
+          </Link>
+          <UserMenu />
         </nav>
 
         {/* Mobile Navigation */}
-        <div className="md:hidden">
+        <div className="md:hidden flex items-center gap-4">
+          <UserMenu />
           <Sheet>
             <SheetTrigger render={<button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu" />}>
               <Menu size={24} />

@@ -1,36 +1,61 @@
 "use client";
 
-import { useState } from "react";
-import { signUp, signIn } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useState, useRef, useEffect, KeyboardEvent, ClipboardEvent } from "react";
+import { signUp, signIn, emailOtp } from "@/lib/auth-client";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Suspense } from "react";
 
-export default function SignupPage() {
+function SignupForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const router = useRouter();
+  const [step, setStep] = useState<"signup" | "otp">("signup");
+  
+  // OTP state
+  const [otpParts, setOtpParts] = useState(["", "", "", "", "", ""]);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
+  
+  // Timers
+  const [countdown, setCountdown] = useState(300); // 5 mins
+  const [resendCooldown, setResendCooldown] = useState(60); // 60 seconds
 
-  const validatePassword = (pass: string) => {
-    if (pass.length < 8) return "Password must be at least 8 characters long";
-    if (!/[A-Z]/.test(pass)) return "Password must contain at least one uppercase letter";
-    if (!/[a-z]/.test(pass)) return "Password must contain at least one lowercase letter";
-    if (!/[0-9!@#$%^&*]/.test(pass)) return "Password must contain at least one number or special character";
-    return null;
-  };
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+
+  const passwordRequirements = [
+    { label: "At least 8 characters long", met: password.length >= 8 },
+    { label: "At least one uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "At least one lowercase letter", met: /[a-z]/.test(password) },
+    { label: "At least one number or special character", met: /[0-9!@#$%^&*]/.test(password) },
+  ];
+
+  useEffect(() => {
+    if (step === "otp" && countdown > 0) {
+      const timer = setInterval(() => setCountdown(c => c - 1), 1000);
+      return () => clearInterval(timer);
+    }
+  }, [step, countdown]);
+
+  useEffect(() => {
+    if (step === "otp" && resendCooldown > 0) {
+      const timer = setInterval(() => setResendCooldown(c => c - 1), 1000);
+      return () => clearInterval(timer);
+    }
+  }, [step, resendCooldown]);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError("");
 
-    const passwordError = validatePassword(password);
-    if (passwordError) {
-      setError(passwordError);
+    if (!passwordRequirements.every(req => req.met)) {
+      setError("Please meet all password requirements");
       setLoading(false);
       return;
     }
@@ -47,9 +72,187 @@ export default function SignupPage() {
       return;
     }
 
-    router.push("/dashboard");
+    setStep("otp");
+    setCountdown(300);
+    setResendCooldown(60);
+    setLoading(false);
+  };
+
+  const handleOtpChange = (index: number, value: string) => {
+    if (!/^[0-9]*$/.test(value)) return;
+    const newOtpParts = [...otpParts];
+    newOtpParts[index] = value.slice(-1);
+    setOtpParts(newOtpParts);
+
+    if (value && index < 5) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otpParts[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData("text").replace(/[^0-9]/g, "").slice(0, 6);
+    if (pastedData) {
+      const newOtpParts = [...otpParts];
+      for (let i = 0; i < pastedData.length; i++) {
+        newOtpParts[i] = pastedData[i];
+      }
+      setOtpParts(newOtpParts);
+      if (pastedData.length < 6) {
+        otpRefs.current[pastedData.length]?.focus();
+      } else {
+        otpRefs.current[5]?.focus();
+      }
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const otp = otpParts.join("");
+    if (otp.length < 6) {
+      setError("Please enter all 6 digits");
+      return;
+    }
+    
+    setLoading(true);
+    setError("");
+
+    const { error: verifyError } = await emailOtp.verifyEmail({
+      email,
+      otp
+    });
+
+    if (verifyError) {
+      setError(verifyError.message || "Invalid or expired verification code");
+      setLoading(false);
+      return;
+    }
+
+    router.push(callbackUrl);
     router.refresh();
   };
+
+  const handleResend = async () => {
+    if (resendCooldown > 0) return;
+    setLoading(true);
+    setError("");
+    
+    const { error: resendError } = await emailOtp.sendVerificationOtp({
+      email,
+      type: "email-verification"
+    });
+
+    if (resendError) {
+      setError(resendError.message || "Failed to resend code");
+      setLoading(false);
+      return;
+    }
+    
+    setResendCooldown(60);
+    setCountdown(300);
+    setLoading(false);
+  };
+
+  const handleBack = () => {
+    setStep("signup");
+    setOtpParts(["", "", "", "", "", ""]);
+    setError("");
+  };
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  if (step === "otp") {
+    return (
+      <>
+        <div className="mb-4">
+          <button 
+            onClick={handleBack}
+            className="flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Back to signup
+          </button>
+        </div>
+        <div>
+          <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-gray-900">
+            Check your email
+          </h2>
+          <p className="mt-2 text-center text-sm text-gray-600">
+            We've sent a 6-digit verification code to <span className="font-semibold text-gray-900">{email}</span>
+          </p>
+        </div>
+        <form className="mt-8 space-y-6" onSubmit={handleVerifyOtp}>
+          {error && (
+            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 text-center mb-4">
+                Verification Code
+              </label>
+              <div className="flex justify-center gap-2 sm:gap-3">
+                {otpParts.map((digit, index) => (
+                  <input
+                    key={index}
+                    ref={(el) => { otpRefs.current[index] = el; }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={digit}
+                    onChange={(e) => handleOtpChange(index, e.target.value)}
+                    onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                    onPaste={handleOtpPaste}
+                    className="w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-mono font-semibold rounded-lg border border-gray-300 focus:border-teal-500 focus:ring-teal-500 shadow-sm outline-none transition-colors"
+                  />
+                ))}
+              </div>
+              
+              <div className="mt-8 flex flex-col items-center justify-center gap-2 text-sm text-gray-500">
+                {countdown > 0 ? (
+                  <p>Code expires in <span className="font-medium text-gray-900">{formatTime(countdown)}</span></p>
+                ) : (
+                  <p className="text-red-500">Code expired</p>
+                )}
+                
+                <p>
+                  Didn't receive it?{" "}
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendCooldown > 0 || loading}
+                    className="font-semibold text-teal-600 hover:text-teal-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                    {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
+                  </button>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <button
+              type="submit"
+              disabled={loading || otpParts.join("").length < 6}
+              className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-colors"
+            >
+              {loading ? "Verifying..." : "Verify email"}
+            </button>
+          </div>
+        </form>
+      </>
+    );
+  }
 
   return (
     <>
@@ -98,7 +301,7 @@ export default function SignupPage() {
             <label className="block text-sm font-medium text-gray-700" htmlFor="password">
               Password
             </label>
-            <div className="relative mt-1">
+            <div className="relative mt-1 mb-2">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
@@ -120,14 +323,39 @@ export default function SignupPage() {
                 )}
               </button>
             </div>
+            {password.length > 0 && (
+              <ul className="text-xs space-y-1 mt-2">
+                {passwordRequirements.map((req, index) => (
+                  <li
+                    key={index}
+                    className={`flex items-center gap-2 ${req.met ? "text-green-600" : "text-red-500"}`}
+                  >
+                    <svg
+                      className="w-3.5 h-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={3}
+                    >
+                      {req.met ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      )}
+                    </svg>
+                    {req.label}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
 
         <div>
           <button
             type="submit"
-            disabled={loading}
-            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
+            disabled={loading || (password.length > 0 && !passwordRequirements.every(req => req.met))}
+            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-colors"
           >
             {loading ? "Creating account..." : "Sign up"}
           </button>
@@ -152,7 +380,7 @@ export default function SignupPage() {
               setLoading(true);
               await signIn.social({
                 provider: "google",
-                callbackURL: "/dashboard",
+                callbackURL: callbackUrl,
               });
               setLoading(false);
             }}
@@ -188,5 +416,13 @@ export default function SignupPage() {
         </Link>
       </p>
     </>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-[400px] items-center justify-center">Loading...</div>}>
+      <SignupForm />
+    </Suspense>
   );
 }

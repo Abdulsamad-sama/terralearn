@@ -14,9 +14,8 @@ export async function middleware(request: NextRequest) {
 
   // Fetch session directly from the Better Auth API
   const { data: session } = await betterFetch<Session>(
-    "/api/auth/get-session",
+    `${request.nextUrl.origin}/api/auth/get-session`,
     {
-      baseURL: request.nextUrl.origin,
       headers: {
         cookie: request.headers.get("cookie") || "",
       },
@@ -24,7 +23,8 @@ export async function middleware(request: NextRequest) {
   );
 
   if (!session) {
-    return NextResponse.redirect(new URL("/", request.url));
+    const callbackUrl = encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`);
+    return NextResponse.redirect(new URL(`/login?callbackUrl=${callbackUrl}`, request.url));
   }
 
   // Strictly protect /admin routes for ADMIN role only

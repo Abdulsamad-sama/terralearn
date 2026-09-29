@@ -13,7 +13,9 @@ import {
   waitlistEmail,
   newsletterEmail,
   verificationEmail,
+  verificationOtpEmail,
   welcomeEmail,
+  loginEmail,
   passwordResetEmail,
   enrollmentOpenEmail,
   courseEnrollmentEmail,
@@ -24,7 +26,9 @@ export type {
   WaitlistEmailParams,
   NewsletterEmailParams,
   VerificationEmailParams,
+  VerificationOtpEmailParams,
   WelcomeEmailParams,
+  LoginEmailParams,
   PasswordResetEmailParams,
   EnrollmentOpenEmailParams,
   CourseEnrollmentEmailParams,
@@ -59,11 +63,28 @@ export async function sendVerificationEmail(email: string, name: string, verific
   });
 }
 
+export async function sendVerificationOtpEmail(email: string, otp: string) {
+  return sendEmail({
+    to: email,
+    subject: "Your TerraLearn verification code",
+    html: verificationOtpEmail({ otp }),
+  });
+}
+
 export async function sendWelcomeEmail(email: string, name?: string) {
   return sendEmail({
     to: email,
     subject: "Welcome to TerraLearn",
     html: welcomeEmail({ name }),
+  });
+}
+
+export async function sendLoginEmail(email: string, name?: string, loginTime?: string) {
+  const time = loginTime || new Date().toLocaleString();
+  return sendEmail({
+    to: email,
+    subject: "New login to your TerraLearn account",
+    html: loginEmail({ name, loginTime: time }),
   });
 }
 
