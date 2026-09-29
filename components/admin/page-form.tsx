@@ -53,15 +53,41 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Basic Info</h2>
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-gray-700">Page Title</label>
-              <input type="text" name="title" id="title" defaultValue={initialData?.title} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="title"
+                id="title"
+                defaultValue={initialData?.title}
+                required
+                placeholder="e.g. About TerraLearn"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">The page&apos;s main heading shown to visitors.</p>
             </div>
             <div>
-              <label htmlFor="slug" className="block text-sm font-medium text-gray-700">URL Slug (e.g., about-us)</label>
-              <input type="text" name="slug" id="slug" defaultValue={initialData?.slug} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="slug" className="block text-sm font-medium text-gray-700">URL Slug <span className="font-normal text-gray-400">(e.g., about-us)</span></label>
+              <input
+                type="text"
+                name="slug"
+                id="slug"
+                defaultValue={initialData?.slug}
+                required
+                placeholder="e.g. about-us"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only. Becomes the page URL: /pages/<strong>your-slug</strong>. Cannot be changed after publishing.</p>
             </div>
             <div>
-              <label htmlFor="body" className="block text-sm font-medium text-gray-700">Page Content (Markdown / HTML)</label>
-              <textarea name="body" id="body" defaultValue={initialData?.body || ""} rows={12} className="mt-1 block w-full font-mono text-sm rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="body" className="block text-sm font-medium text-gray-700">Page Content <span className="font-normal text-gray-400">(Markdown / HTML)</span></label>
+              <textarea
+                name="body"
+                id="body"
+                defaultValue={initialData?.body || ""}
+                rows={12}
+                placeholder={"# About TerraLearn\n\nTerraLearn is an environmental education platform...\n\n## Our Mission\n\nWe believe every young person deserves...\n\nYou can use **bold**, *italic*, and [links](https://example.com)."}
+                className="mt-1 block w-full font-mono text-sm rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Supports Markdown formatting: # for headings, **bold**, *italic*, - for bullet lists.</p>
             </div>
           </div>
         </div>
@@ -74,6 +100,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
                 <input type="checkbox" name="published" value="true" defaultChecked={initialData?.published} className="rounded text-teal-600 focus:ring-teal-500" />
                 <span className="text-sm font-medium text-gray-700">Publish to live site</span>
               </label>
+              <p className="mt-1 text-xs text-gray-400 ml-5">When checked, this page will be visible to the public.</p>
             </div>
             
             <div className="pt-4">
@@ -91,11 +118,27 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">SEO Meta</h2>
             <div>
               <label htmlFor="seoTitle" className="block text-sm font-medium text-gray-700">SEO Title</label>
-              <input type="text" name="seoTitle" id="seoTitle" defaultValue={initialData?.seoTitle || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="seoTitle"
+                id="seoTitle"
+                defaultValue={initialData?.seoTitle || ""}
+                placeholder="e.g. About Us | TerraLearn"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Shown in browser tabs and Google results. Max 60 characters.</p>
             </div>
             <div>
               <label htmlFor="seoDescription" className="block text-sm font-medium text-gray-700">SEO Description</label>
-              <textarea name="seoDescription" id="seoDescription" defaultValue={initialData?.seoDescription || ""} rows={3} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <textarea
+                name="seoDescription"
+                id="seoDescription"
+                defaultValue={initialData?.seoDescription || ""}
+                rows={3}
+                placeholder="e.g. Learn about TerraLearn's mission to make environmental education accessible to young Nigerians through storytelling."
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">The snippet shown in Google search results. Max 160 characters.</p>
             </div>
           </div>
         </div>

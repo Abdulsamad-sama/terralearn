@@ -45,15 +45,40 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Profile Details</h2>
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">Full Name</label>
-              <input type="text" name="name" id="name" defaultValue={initialData?.name} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="name"
+                id="name"
+                defaultValue={initialData?.name}
+                required
+                placeholder="e.g. Amina Yusuf"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">The person&apos;s full name as it will appear on the website.</p>
             </div>
             <div>
               <label htmlFor="roleTitle" className="block text-sm font-medium text-gray-700">Role / Title</label>
-              <input type="text" name="roleTitle" id="roleTitle" defaultValue={initialData?.roleTitle} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="roleTitle"
+                id="roleTitle"
+                defaultValue={initialData?.roleTitle}
+                placeholder="e.g. Co-Founder & Head of Content"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Their job title or role within TerraLearn.</p>
             </div>
             <div>
               <label htmlFor="bio" className="block text-sm font-medium text-gray-700">Bio</label>
-              <textarea name="bio" id="bio" defaultValue={initialData?.bio || ""} rows={5} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <textarea
+                name="bio"
+                id="bio"
+                defaultValue={initialData?.bio || ""}
+                rows={5}
+                placeholder="e.g. Amina is a passionate environmental educator with 8 years of experience working with youth organisations across West Africa. She leads TerraLearn's curriculum and storytelling strategy."
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">A 2–4 sentence professional bio. Focus on their expertise and connection to TerraLearn&apos;s mission.</p>
             </div>
           </div>
         </div>
@@ -63,25 +88,50 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Media & Social</h2>
             <div>
               <label htmlFor="photoUrl" className="block text-sm font-medium text-gray-700">Photo URL</label>
-              <input type="url" name="photoUrl" id="photoUrl" defaultValue={initialData?.photoUrl || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="url"
+                name="photoUrl"
+                id="photoUrl"
+                defaultValue={initialData?.photoUrl || ""}
+                placeholder="https://cdn.example.com/team/amina-yusuf.jpg"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Full URL to a professional headshot. Recommended: 400×400px, square crop.</p>
             </div>
             <div>
-              <label htmlFor="socialUrl" className="block text-sm font-medium text-gray-700">Social Link (LinkedIn, X, etc.)</label>
-              <input type="url" name="socialUrl" id="socialUrl" defaultValue={initialData?.socialUrl || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="socialUrl" className="block text-sm font-medium text-gray-700">Social Link <span className="font-normal text-gray-400">(LinkedIn, X, etc.)</span></label>
+              <input
+                type="url"
+                name="socialUrl"
+                id="socialUrl"
+                defaultValue={initialData?.socialUrl || ""}
+                placeholder="https://www.linkedin.com/in/amina-yusuf"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">One primary social or professional link for this person.</p>
             </div>
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Visibility & Order</h2>
             <div>
-              <label htmlFor="sortOrder" className="block text-sm font-medium text-gray-700">Sort Order (lower appears first)</label>
-              <input type="number" name="sortOrder" id="sortOrder" defaultValue={initialData?.sortOrder ?? 0} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="sortOrder" className="block text-sm font-medium text-gray-700">Sort Order <span className="font-normal text-gray-400">(lower appears first)</span></label>
+              <input
+                type="number"
+                name="sortOrder"
+                id="sortOrder"
+                defaultValue={initialData?.sortOrder ?? 0}
+                placeholder="e.g. 1"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Enter 1 for first, 2 for second, etc. Profiles with the same number are sorted alphabetically.</p>
             </div>
             <div>
               <label className="flex items-center gap-2">
                 <input type="checkbox" name="published" value="true" defaultChecked={initialData?.published} className="rounded text-teal-600 focus:ring-teal-500" />
                 <span className="text-sm font-medium text-gray-700">Publish profile on site</span>
               </label>
+              <p className="mt-1 text-xs text-gray-400 ml-5">When checked, this person will appear on the About/Team page.</p>
             </div>
             
             <div className="pt-4">

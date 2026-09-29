@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { BookOpen, Users, Video, LayoutDashboard, FolderTree, GraduationCap, FileText, Mail, Activity, Settings, LayoutTemplate } from "lucide-react";
+import { BookOpen, Users, Video, LayoutDashboard, FolderTree, GraduationCap, FileText, Mail, Activity, Settings, LayoutTemplate, HelpCircle } from "lucide-react";
 import { UserMenu } from "@/components/UserMenu";
 
 export default function AdminLayout({
@@ -77,6 +77,10 @@ export default function AdminLayout({
           <Link href="/admin/settings" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">
             <Settings className="w-5 h-5 text-gray-400" />
             Settings
+          </Link>
+          <Link href="/admin/docs" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">
+            <HelpCircle className="w-5 h-5 text-gray-400" />
+            CMS Guide
           </Link>
         </nav>
       </aside>

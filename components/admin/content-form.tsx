@@ -52,19 +52,53 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Basic Info</h2>
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
-              <input type="text" name="title" id="title" defaultValue={initialData?.title} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="title"
+                id="title"
+                defaultValue={initialData?.title}
+                required
+                placeholder="e.g. Why Climate Matters for Young Nigerians"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">The headline readers will see. Make it clear, specific, and engaging.</p>
             </div>
             <div>
               <label htmlFor="slug" className="block text-sm font-medium text-gray-700">URL Slug</label>
-              <input type="text" name="slug" id="slug" defaultValue={initialData?.slug} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="slug"
+                id="slug"
+                defaultValue={initialData?.slug}
+                required
+                placeholder="e.g. why-climate-matters"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only — no spaces or special characters. This becomes the page URL: /explore/<strong>your-slug</strong></p>
             </div>
             <div>
-              <label htmlFor="excerpt" className="block text-sm font-medium text-gray-700">Excerpt (Short Summary)</label>
-              <textarea name="excerpt" id="excerpt" defaultValue={initialData?.excerpt || ""} rows={3} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="excerpt" className="block text-sm font-medium text-gray-700">Excerpt <span className="font-normal text-gray-400">(Short Summary)</span></label>
+              <textarea
+                name="excerpt"
+                id="excerpt"
+                defaultValue={initialData?.excerpt || ""}
+                rows={3}
+                placeholder="e.g. A short, captivating summary shown on content cards — 1–2 sentences. Keep it under 160 characters."
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Shown on content cards and search results. Aim for 1–2 punchy sentences.</p>
             </div>
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-gray-700">Full Description</label>
-              <textarea name="description" id="description" defaultValue={initialData?.description || ""} rows={6} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <textarea
+                name="description"
+                id="description"
+                defaultValue={initialData?.description || ""}
+                rows={6}
+                placeholder="e.g. A detailed description of the content, what learners will discover, and why it matters. This appears on the content detail page."
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Full body shown on the content detail page. Can include context, learning outcomes, and more.</p>
             </div>
           </div>
 
@@ -72,16 +106,40 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Media & Video</h2>
             <div>
               <label htmlFor="thumbnailUrl" className="block text-sm font-medium text-gray-700">Thumbnail URL</label>
-              <input type="url" name="thumbnailUrl" id="thumbnailUrl" defaultValue={initialData?.thumbnailUrl || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="url"
+                name="thumbnailUrl"
+                id="thumbnailUrl"
+                defaultValue={initialData?.thumbnailUrl || ""}
+                placeholder="https://cdn.example.com/images/why-climate-matters-thumb.jpg"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Full URL to a hosted image (CDN, Cloudinary, etc.). Recommended size: 1280×720px (16:9).</p>
             </div>
             <div>
-              <label htmlFor="videoUrl" className="block text-sm font-medium text-gray-700">Video URL (Mux or external)</label>
-              <input type="url" name="videoUrl" id="videoUrl" defaultValue={initialData?.videoUrl || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <label htmlFor="videoUrl" className="block text-sm font-medium text-gray-700">Video URL <span className="font-normal text-gray-400">(Mux or external)</span></label>
+              <input
+                type="url"
+                name="videoUrl"
+                id="videoUrl"
+                defaultValue={initialData?.videoUrl || ""}
+                placeholder="https://stream.mux.com/YOUR_PLAYBACK_ID.m3u8 — or a YouTube/Vimeo URL"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Paste the Mux streaming URL after uploading a video, or an external YouTube / Vimeo link.</p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="durationSeconds" className="block text-sm font-medium text-gray-700">Duration (Seconds)</label>
-                <input type="number" name="durationSeconds" id="durationSeconds" defaultValue={initialData?.durationSeconds || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+                <label htmlFor="durationSeconds" className="block text-sm font-medium text-gray-700">Duration <span className="font-normal text-gray-400">(Seconds)</span></label>
+                <input
+                  type="number"
+                  name="durationSeconds"
+                  id="durationSeconds"
+                  defaultValue={initialData?.durationSeconds || ""}
+                  placeholder="e.g. 420 = 7 minutes"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                />
+                <p className="mt-1 text-xs text-gray-400">Total video length in seconds. 60 = 1 min, 300 = 5 min.</p>
               </div>
             </div>
           </div>
@@ -99,6 +157,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 <input type="checkbox" name="featured" value="true" defaultChecked={initialData?.featured} className="rounded text-teal-600 focus:ring-teal-500" />
                 <span className="text-sm font-medium text-gray-700">Featured Content</span>
               </label>
+              <p className="mt-1 text-xs text-gray-400 ml-5">Featured content is highlighted on the home page and explore page.</p>
             </div>
             
             <div className="pt-4 flex flex-col gap-3">
@@ -134,24 +193,55 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="ageMin" className="block text-sm font-medium text-gray-700">Min Age</label>
-                <input type="number" name="ageMin" id="ageMin" defaultValue={initialData?.ageMin || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+                <input
+                  type="number"
+                  name="ageMin"
+                  id="ageMin"
+                  defaultValue={initialData?.ageMin || ""}
+                  placeholder="e.g. 8"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                />
               </div>
               <div>
                 <label htmlFor="ageMax" className="block text-sm font-medium text-gray-700">Max Age</label>
-                <input type="number" name="ageMax" id="ageMax" defaultValue={initialData?.ageMax || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+                <input
+                  type="number"
+                  name="ageMax"
+                  id="ageMax"
+                  defaultValue={initialData?.ageMax || ""}
+                  placeholder="e.g. 17"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                />
               </div>
             </div>
+            <p className="text-xs text-gray-400">Set the age range for this content (e.g. 8–17). Leave blank for all ages.</p>
           </div>
 
           <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">SEO Meta</h2>
             <div>
               <label htmlFor="seoTitle" className="block text-sm font-medium text-gray-700">SEO Title</label>
-              <input type="text" name="seoTitle" id="seoTitle" defaultValue={initialData?.seoTitle || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <input
+                type="text"
+                name="seoTitle"
+                id="seoTitle"
+                defaultValue={initialData?.seoTitle || ""}
+                placeholder="e.g. Why Climate Matters | TerraLearn"
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Appears in browser tabs and search results. Max 60 characters. Leave blank to use the Title.</p>
             </div>
             <div>
               <label htmlFor="seoDescription" className="block text-sm font-medium text-gray-700">SEO Description</label>
-              <textarea name="seoDescription" id="seoDescription" defaultValue={initialData?.seoDescription || ""} rows={3} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500" />
+              <textarea
+                name="seoDescription"
+                id="seoDescription"
+                defaultValue={initialData?.seoDescription || ""}
+                rows={3}
+                placeholder="e.g. Discover why climate change affects Nigerian communities and what young people can do. A TerraLearn story."
+                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+              />
+              <p className="mt-1 text-xs text-gray-400">Shown in Google search previews. Max 160 characters. Leave blank to use the Excerpt.</p>
             </div>
           </div>
         </div>
