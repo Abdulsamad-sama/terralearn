@@ -6,7 +6,8 @@ import Image from "next/image";
 import { auth } from "@/lib/auth";
 import { UserMenu } from "@/components/UserMenu";
 import { DeleteAccountButton } from "@/components/delete-account-button";
-import { User, Mail } from "lucide-react";
+import { User, Mail, AlertCircle } from "lucide-react";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export default async function SettingsPage() {
   const headersList = await headers();
@@ -37,6 +38,23 @@ export default async function SettingsPage() {
         <h1 className="text-3xl font-bold text-gray-900 mb-8">Account Settings</h1>
 
         <div className="space-y-6">
+          {!user.emailVerified && (
+            <Alert variant="destructive" className="bg-amber-50 text-amber-900 border-amber-200">
+              <AlertCircle className="h-4 w-4 text-amber-600" />
+              <AlertTitle className="text-amber-800">Email not verified</AlertTitle>
+              <AlertDescription className="text-amber-700">
+                Your email address has not been verified. Please{" "}
+                <Link
+                  href={`/verify-email?email=${encodeURIComponent(user.email)}&callbackUrl=/settings`}
+                  className="font-semibold underline hover:text-amber-900"
+                >
+                  verify your email
+                </Link>{" "}
+                to secure your account.
+              </AlertDescription>
+            </Alert>
+          )}
+
           {/* Profile Information Section */}
           <section className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             <div className="px-6 py-5 border-b border-gray-200">
@@ -66,26 +84,16 @@ export default async function SettingsPage() {
             </div>
           </section>
 
-          {/* Danger Zone Section */}
-          <section className="bg-white rounded-2xl shadow-sm border border-red-200 overflow-hidden">
-            <div className="px-6 py-5 border-b border-red-100 bg-red-50/30">
-              <h2 className="text-lg font-semibold text-red-700">Danger Zone</h2>
-              <p className="text-sm text-red-600/80 mt-1">Irreversible and destructive actions.</p>
-            </div>
-            <div className="p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-base font-semibold text-gray-900">Delete Account</h3>
-                  <p className="text-sm text-gray-500 mt-1 max-w-md">
-                    Once you delete your account, there is no going back. Please be certain.
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <DeleteAccountButton />
-                </div>
-              </div>
-            </div>
-          </section>
+        </div>
+
+        {/* Delete Account at the bottom */}
+        <div className=" absolute bottom-12  right-12 mt-16 pt-8 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs font-medium text-gray-600">
+            Do you want to delete this account?
+          </p>
+          <div className="shrink-0">
+            <DeleteAccountButton />
+          </div>
         </div>
       </main>
     </div>
