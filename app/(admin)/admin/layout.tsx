@@ -9,9 +9,9 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-50 overflow-hidden">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 hidden md:block overflow-y-auto">
+      <aside className="w-64 bg-white border-r border-gray-200 hidden md:flex md:flex-col overflow-y-auto shrink-0">
         <div className="p-6 border-b border-gray-200">
           <Link href="/" className="flex items-center">
             <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-12 md:h-16 w-auto" priority />
