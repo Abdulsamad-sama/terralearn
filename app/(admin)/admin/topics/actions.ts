@@ -2,39 +2,38 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "@/lib/auth-check";
+import { topicSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
 
-export async function saveTopic(data: {
-  name: string;
-  slug: string;
-  description: string | null;
-}, id?: string) {
+export async function saveTopic(data: unknown, id?: string) {
   await requireEditor();
 
-  if (!data.name || !data.slug) {
-    return { success: false, error: "Name and slug are required" };
+  const parsed = topicSchema.safeParse(data);
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0];
+    return { success: false, error: firstError?.message ?? "Validation failed", details: parsed.error.flatten() };
   }
 
   try {
     if (id) {
       await prisma.topic.update({
         where: { id },
-        data,
+        data: parsed.data,
       });
     } else {
       await prisma.topic.create({
-        data,
+        data: parsed.data,
       });
     }
-    
+
     revalidatePath("/admin/topics");
     revalidatePath("/explore");
-    
+
     return { success: true };
   } catch (err: any) {
     console.error("Save topic error:", err);
-    if (err.code === 'P2002') {
-      return { success: false, error: "Slug must be unique" };
+    if (err.code === "P2002") {
+      return { success: false, error: "A topic with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };
   }

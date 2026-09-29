@@ -20,7 +20,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
       slug: formData.get("slug") as string,
       description: formData.get("description") as string || null,
       status: formData.get("status") as string,
-      price: formData.get("price") as string || null,
+      price: formData.get("price") ? parseFloat(formData.get("price") as string) : null,
       currency: formData.get("currency") as string || null,
     };
 

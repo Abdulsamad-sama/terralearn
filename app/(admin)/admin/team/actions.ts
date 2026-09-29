@@ -2,38 +2,33 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "@/lib/auth-check";
+import { teamMemberSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
 
-export async function saveTeamMember(data: {
-  name: string;
-  roleTitle: string | null;
-  bio: string | null;
-  photoUrl: string | null;
-  socialUrl: string | null;
-  sortOrder: number;
-  published: boolean;
-}, id?: string) {
+export async function saveTeamMember(data: unknown, id?: string) {
   await requireEditor();
 
-  if (!data.name) {
-    return { success: false, error: "Name is required" };
+  const parsed = teamMemberSchema.safeParse(data);
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0];
+    return { success: false, error: firstError?.message ?? "Validation failed", details: parsed.error.flatten() };
   }
 
   try {
     if (id) {
       await prisma.teamMember.update({
         where: { id },
-        data,
+        data: parsed.data,
       });
     } else {
       await prisma.teamMember.create({
-        data,
+        data: parsed.data,
       });
     }
-    
+
     revalidatePath("/admin/team");
-    revalidatePath("/about"); // Assuming about page displays the team
-    
+    revalidatePath("/about");
+
     return { success: true };
   } catch (err: any) {
     console.error("Save team member error:", err);

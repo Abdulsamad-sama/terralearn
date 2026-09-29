@@ -2,53 +2,39 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "@/lib/auth-check";
+import { programSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
-import { Decimal } from "@prisma/client/runtime/library";
 
-export async function saveProgram(data: {
-  name: string;
-  slug: string;
-  description: string | null;
-  status: string;
-  price: string | null;
-  currency: string | null;
-}, id?: string) {
+export async function saveProgram(data: unknown, id?: string) {
   await requireEditor();
 
-  if (!data.name || !data.slug) {
-    return { success: false, error: "Name and slug are required" };
+  const parsed = programSchema.safeParse(data);
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0];
+    return { success: false, error: firstError?.message ?? "Validation failed", details: parsed.error.flatten() };
   }
-
-  const payload = {
-    name: data.name,
-    slug: data.slug,
-    description: data.description,
-    status: data.status,
-    currency: data.currency,
-    price: data.price ? parseFloat(data.price) : null,
-  };
 
   try {
     if (id) {
       await prisma.program.update({
         where: { id },
-        data: payload,
+        data: parsed.data,
       });
     } else {
       await prisma.program.create({
-        data: payload,
+        data: parsed.data,
       });
     }
-    
+
     revalidatePath("/admin/programs");
     revalidatePath("/programs");
-    revalidatePath(`/programs/${data.slug}`);
-    
+    revalidatePath(`/programs/${parsed.data.slug}`);
+
     return { success: true };
   } catch (err: any) {
     console.error("Save program error:", err);
-    if (err.code === 'P2002') {
-      return { success: false, error: "Slug must be unique" };
+    if (err.code === "P2002") {
+      return { success: false, error: "A program with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };
   }

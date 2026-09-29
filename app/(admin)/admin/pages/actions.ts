@@ -2,44 +2,38 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireEditor } from "@/lib/auth-check";
+import { pageSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
 
-export async function savePage(data: {
-  title: string;
-  slug: string;
-  body: string | null;
-  seoTitle: string | null;
-  seoDescription: string | null;
-  published: boolean;
-}, id?: string) {
+export async function savePage(data: unknown, id?: string) {
   await requireEditor();
 
-  // Basic validation
-  if (!data.title || !data.slug) {
-    return { success: false, error: "Title and slug are required" };
+  const parsed = pageSchema.safeParse(data);
+  if (!parsed.success) {
+    const firstError = parsed.error.issues[0];
+    return { success: false, error: firstError?.message ?? "Validation failed", details: parsed.error.flatten() };
   }
 
   try {
     if (id) {
       await prisma.page.update({
         where: { id },
-        data,
+        data: parsed.data,
       });
     } else {
       await prisma.page.create({
-        data,
+        data: parsed.data,
       });
     }
-    
-    // Explicit cache invalidation
+
     revalidatePath("/admin/pages");
-    revalidatePath(`/${data.slug}`);
-    
+    revalidatePath(`/pages/${parsed.data.slug}`);
+
     return { success: true };
   } catch (err: any) {
     console.error("Save page error:", err);
-    if (err.code === 'P2002') {
-      return { success: false, error: "Slug must be unique" };
+    if (err.code === "P2002") {
+      return { success: false, error: "A page with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };
   }
