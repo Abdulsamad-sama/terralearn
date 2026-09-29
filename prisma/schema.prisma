@@ -367,3 +367,10 @@ model Video {
 
   contents        Content[]
 }
+
+/// Key-value store for global CMS settings (e.g., site name, defaults)
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
