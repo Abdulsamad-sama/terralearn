@@ -72,7 +72,9 @@ export default async function VideosPage() {
                     {new Date(video.createdAt).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    {/* Add action links here if needed */}
+                    <Link href={`/admin/videos/${video.id}`} className="text-teal-600 hover:text-teal-900">
+                      View
+                    </Link>
                   </td>
                 </tr>
               ))}

@@ -44,3 +44,23 @@ export async function createDirectUpload() {
     return { success: false, error: "Failed to generate upload URL" };
   }
 }
+
+export async function updateVideoTitle(videoId: string, title: string) {
+  await requireEditor();
+  
+  const trimmed = title.trim();
+  if (!trimmed || trimmed.length > 255) {
+    return { success: false, error: "Title must be between 1 and 255 characters." };
+  }
+
+  try {
+    await prisma.video.update({
+      where: { id: videoId },
+      data: { title: trimmed },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Update video title error:", error);
+    return { success: false, error: "Failed to update video title." };
+  }
+}
