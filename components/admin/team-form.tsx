@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveTeamMember } from "@/app/(admin)/admin/team/actions";
+import { UserCombobox } from "./user-combobox";
+import { toast } from "sonner";
 
 export function TeamForm({ initialData, memberId }: { initialData?: any; memberId?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [userId, setUserId] = useState<string | null>(initialData?.userId || null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -21,6 +24,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
       bio: formData.get("bio") as string || null,
       photoUrl: formData.get("photoUrl") as string || null,
       socialUrl: formData.get("socialUrl") as string || null,
+      userId: userId,
       sortOrder: parseInt(formData.get("sortOrder") as string) || 0,
       published: formData.get("published") === "true",
     };
@@ -28,8 +32,12 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
     const res = await saveTeamMember(data, memberId);
     if (!res.success) {
       setError(res.error || "Something went wrong.");
+      toast.error("Failed to save team member", {
+        description: res.error || "Something went wrong.",
+      });
       setLoading(false);
     } else {
+      toast.success("Team member saved successfully");
       router.push("/admin/team");
       router.refresh();
     }
@@ -55,6 +63,11 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
               />
               <p className="mt-1 text-xs text-gray-400">The person&apos;s full name as it will appear on the website.</p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Linked System User</label>
+              <UserCombobox value={userId} onChange={setUserId} />
+              <p className="mt-1 text-xs text-gray-400">Optional. Link this profile to an existing registered user account.</p>
             </div>
             <div>
               <label htmlFor="roleTitle" className="block text-sm font-medium text-gray-700">Role / Title</label>

@@ -11,8 +11,8 @@ export default async function AdminProgramsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Programs</h1>
-          <p className="text-gray-500 mt-1">Manage coming soon and active programs.</p>
+          <h1 className="text-2xl font-bold text-gray-900">Courses & Events</h1>
+          <p className="text-gray-500 mt-1">Manage events and active courses.</p>
         </div>
         <Link
           href="/admin/programs/new"
@@ -45,7 +45,7 @@ export default async function AdminProgramsPage() {
             {programs.length === 0 ? (
               <tr>
                 <td colSpan={4} className="px-6 py-12 text-center text-sm text-gray-500">
-                  No programs added yet.
+                  No courses or events added yet.
                 </td>
               </tr>
             ) : (

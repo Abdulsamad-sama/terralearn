@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { Suspense } from "react";
+import { toast } from "sonner";
 
 function LoginForm() {
   const [email, setEmail] = useState("");
@@ -44,9 +45,16 @@ function LoginForm() {
 
     if (signInError) {
       setError(signInError.message || "Failed to sign in");
+      toast.error("Sign in failed", {
+        description: signInError.message || "Failed to sign in",
+      });
       setLoading(false);
       return;
     }
+
+    toast.success("Welcome back!", {
+      description: "You have successfully signed in.",
+    });
 
     router.push(callbackUrl);
     router.refresh();

@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { simpleWaitlistSchema, SimpleWaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlistSimple } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
 export function WaitlistFormSimple() {
   const [success, setSuccess] = useState(false);
@@ -27,12 +28,19 @@ export function WaitlistFormSimple() {
       if (result.success) {
         setSuccess(true);
         reset();
+        toast.success("You're on the list! 🎉", {
+          description: "We'll notify you as soon as enrollment opens.",
+        });
       } else {
         setError(result.error || "Something went wrong.");
+        toast.error("Waitlist Error", {
+          description: result.error || "Something went wrong.",
+        });
       }
     } catch (err) {
       console.error(err);
       setError("Failed to submit.");
+      toast.error("Failed to submit.");
     }
   };
 

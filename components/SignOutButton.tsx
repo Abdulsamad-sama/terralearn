@@ -4,6 +4,7 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { LogOut, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export function SignOutButton({ className, showIcon = true, text = "Sign out" }: { className?: string, showIcon?: boolean, text?: string }) {
   const router = useRouter();
@@ -13,10 +14,12 @@ export function SignOutButton({ className, showIcon = true, text = "Sign out" }:
     try {
       setIsSigningOut(true);
       await authClient.signOut();
+      toast.success("Signed out successfully");
       router.push("/");
       router.refresh();
     } catch (error) {
       console.error("Failed to sign out:", error);
+      toast.error("Failed to sign out");
       setIsSigningOut(false);
     }
   };

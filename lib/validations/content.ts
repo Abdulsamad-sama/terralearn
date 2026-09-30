@@ -77,6 +77,7 @@ export type TopicInput = z.infer<typeof topicSchema>;
 
 export const teamMemberSchema = z.object({
   name: z.string().min(1, 'Name is required').max(255).trim(),
+  userId: z.string().optional().nullable(),
   roleTitle: shortOptionalText,
   bio: z.string().max(2000, 'Bio should be under 2000 characters').optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
@@ -109,19 +110,34 @@ export type PageInput = z.infer<typeof pageSchema>;
 const PROGRAM_STATUSES = ['COMING_SOON', 'OPEN', 'CLOSED'] as const;
 const CURRENCIES = ['NGN', 'USD', 'EUR', 'GBP'] as const;
 
+export const lessonSchema = z.object({
+  id: z.string().optional(),
+  title: z.string().min(1, 'Title is required').max(255).trim(),
+  slug: slugField,
+  description: optionalText,
+  content: optionalText,
+  videoUrl: optionalUrl,
+  published: z.boolean().default(false),
+  orderIndex: z.number().int().default(0),
+});
+
 export const programSchema = z.object({
   name: z.string().min(1, 'Program name is required').max(255).trim(),
   slug: slugField,
+  type: z.enum(['COURSE', 'EVENT'], { message: 'Invalid type' }).default('COURSE'),
   description: optionalText,
+  imageUrl: optionalUrl,
   status: z.enum(PROGRAM_STATUSES, { message: 'Invalid status value' }),
   price: z.preprocess(
     (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
     z.number().nonnegative('Price cannot be negative').max(10_000_000).optional().nullable()
   ),
   currency: z.enum(CURRENCIES, { message: 'Invalid currency' }).optional().nullable(),
+  lessons: z.array(lessonSchema).optional(),
 });
 
 export type ProgramInput = z.infer<typeof programSchema>;
+export type LessonInput = z.infer<typeof lessonSchema>;
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 
@@ -138,8 +154,6 @@ export const ALLOWED_SETTING_KEYS = [
   'systemEmail',
   'adminNotificationEmail',
   'requireApprovalForPublish',
-  'postHogToken',
-  'postHogHost',
   'enableMuxUploads',
 ] as const;
 
@@ -154,8 +168,6 @@ export const settingsSchema = z.object({
   systemEmail: z.string().email('Must be a valid email').optional(),
   adminNotificationEmail: z.string().email('Must be a valid email').optional(),
   requireApprovalForPublish: z.string().optional(),
-  postHogToken: z.string().max(100).optional(),
-  postHogHost: z.string().max(2048).optional(),
   enableMuxUploads: z.string().optional(),
 });
 

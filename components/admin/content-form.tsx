@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveContent } from "@/app/(admin)/admin/content/actions";
 import { ContentInput } from "@/lib/validations/content";
+import { toast } from "sonner";
 
 export function ContentForm({ initialData, contentId }: { initialData?: Partial<ContentInput>; contentId?: string }) {
   const router = useRouter();
@@ -35,8 +36,12 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
     const res = await saveContent(data, contentId);
     if (!res.success) {
       setError(res.error || "Something went wrong.");
+      toast.error("Failed to save content", {
+        description: res.error || "Something went wrong.",
+      });
       setLoading(false);
     } else {
+      toast.success("Content saved successfully");
       router.push("/admin/content");
       router.refresh();
     }

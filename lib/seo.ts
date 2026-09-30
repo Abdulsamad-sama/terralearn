@@ -9,6 +9,9 @@ interface MetadataOptions {
   description?: string;
   image?: string;
   noIndex?: boolean;
+  siteName?: string;
+  defaultTitle?: string;
+  defaultDescription?: string;
 }
 
 export function constructMetadata({
@@ -16,15 +19,18 @@ export function constructMetadata({
   description,
   image,
   noIndex = false,
+  siteName = 'TerraLearn',
+  defaultTitle = 'TerraLearn — Learn through stories',
+  defaultDescription = 'TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.',
 }: MetadataOptions = {}): Metadata {
   return {
-    title: title ? `${title} | TerraLearn` : defaultTitle,
+    title: title ? `${title} | ${siteName}` : defaultTitle,
     description: description || defaultDescription,
     openGraph: {
-      title: title ? `${title} | TerraLearn` : defaultTitle,
+      title: title ? `${title} | ${siteName}` : defaultTitle,
       description: description || defaultDescription,
       url: defaultUrl,
-      siteName: 'TerraLearn',
+      siteName: siteName,
       images: [
         {
           url: image || '/og-image.png', // Placeholder OG image path
@@ -36,7 +42,7 @@ export function constructMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: title ? `${title} | TerraLearn` : defaultTitle,
+      title: title ? `${title} | ${siteName}` : defaultTitle,
       description: description || defaultDescription,
       images: [image || '/og-image.png'],
     },

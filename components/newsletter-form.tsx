@@ -7,6 +7,7 @@ import { newsletterSchema, NewsletterInput } from "@/lib/validations/conversion"
 import { subscribeToNewsletter } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
+import { toast } from "sonner";
 
 interface NewsletterFormProps {
   source?: string;
@@ -40,12 +41,19 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
         setSuccess(true);
         reset();
         posthog?.capture("newsletter_subscribed", { source });
+        toast.success("Thanks for subscribing!", {
+          description: "We've sent a welcome email to your inbox.",
+        });
       } else {
         setError(result.error || "Something went wrong.");
+        toast.error("Subscription Error", {
+          description: result.error || "Something went wrong.",
+        });
       }
     } catch (err) {
       console.error(err);
       setError("Failed to subscribe. Please try again.");
+      toast.error("Failed to subscribe. Please try again.");
     }
   };
 

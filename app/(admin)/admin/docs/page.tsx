@@ -60,7 +60,7 @@ function Field({ name, required, children }: { name: string; required?: boolean;
         <code className="text-sm font-mono font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">{name}</code>
         {required && <span className="text-xs font-semibold text-red-500 uppercase tracking-wide">Required</span>}
       </div>
-      <p className="text-sm text-gray-600">{children}</p>
+      <div className="text-sm text-gray-600">{children}</div>
     </div>
   );
 }
@@ -72,7 +72,7 @@ const toc = [
   { id: "content", label: "Managing Content" },
   { id: "videos", label: "Uploading Videos" },
   { id: "topics", label: "Managing Topics" },
-  { id: "programs", label: "Managing Programs" },
+  { id: "programs", label: "Managing Courses & Events" },
   { id: "pages", label: "Managing Pages" },
   { id: "team", label: "Team Profiles" },
   { id: "subscribers", label: "Subscribers" },
@@ -163,7 +163,7 @@ export default function AdminDocsPage() {
                   <span className="font-bold text-gray-900">EDITOR</span>
                 </div>
                 <ul className="text-sm text-gray-700 space-y-1 list-disc ml-4">
-                  <li>Can create and edit content, videos, topics, programs, and team profiles</li>
+                  <li>Can create and edit content, videos, topics, courses/events, and team profiles</li>
                   <li>Can save drafts and <strong>submit content for review</strong></li>
                   <li>Cannot directly publish content (unless Admin enables it)</li>
                   <li>Cannot change Settings or view Audit Logs</li>
@@ -347,10 +347,10 @@ export default function AdminDocsPage() {
             </Note>
           </DocSection>
 
-          {/* Programs */}
-          <DocSection id="programs" icon={<GraduationCap className="w-5 h-5" />} title="Managing Programs">
+          {/* Courses/Events */}
+          <DocSection id="programs" icon={<GraduationCap className="w-5 h-5" />} title="Managing Courses & Events">
             <p className="text-sm text-gray-700">
-              Programs are structured educational offerings — like courses or term-length programmes — that TerraLearn markets to schools and learners. They appear on the <code>/courses</code> page.
+              Courses and events are structured educational offerings that TerraLearn markets to schools and learners. They appear on the <code>/courses</code> and <code>/events</code> pages.
             </p>
 
             <h3 className="font-semibold text-gray-900 mt-6">Field descriptions</h3>
@@ -377,6 +377,31 @@ export default function AdminDocsPage() {
               </Field>
               <Field name="Currency">
                 Select the currency for the price. Default is NGN (Nigerian Naira).
+              </Field>
+            </div>
+
+            <h3 className="font-semibold text-gray-900 mt-6">Managing Lessons</h3>
+            <p className="text-sm text-gray-700 mt-2 mb-4">
+              Each Course or Event can have multiple <strong>Lessons</strong> (its curriculum). You can build the curriculum directly within the same page by clicking <strong>Add Lesson</strong>.
+            </p>
+            <div className="space-y-3">
+              <Field name="Lesson Title" required>
+                The name of the lesson (e.g., <em>Welcome to the Program</em>).
+              </Field>
+              <Field name="URL Slug" required>
+                Lowercase, hyphens. Used in URLs for accessing the lesson.
+              </Field>
+              <Field name="Lesson Content">
+                The main text, notes, or instructions for the lesson.
+              </Field>
+              <Field name="Video URL">
+                Optional link to the lesson's video (e.g., a YouTube or Mux URL).
+              </Field>
+              <Field name="Publish Status">
+                Check the box to make the lesson available to enrolled students. Uncheck to hide it.
+              </Field>
+              <Field name="Ordering">
+                Use the up/down arrows on a lesson card to reorder it within the curriculum.
               </Field>
             </div>
           </DocSection>
@@ -537,7 +562,6 @@ export default function AdminDocsPage() {
               </ul>
               <h3 className="font-semibold text-gray-900">Integrations</h3>
               <ul className="list-disc ml-6 space-y-1">
-                <li><strong>PostHog Public Token</strong> — The analytics token. Safe to store here (it is a public key).</li>
                 <li><strong>Enable Mux Uploads</strong> — Toggles the video upload feature on/off.</li>
               </ul>
               <Note type="warning">

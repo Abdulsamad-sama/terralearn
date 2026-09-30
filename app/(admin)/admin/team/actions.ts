@@ -35,3 +35,21 @@ export async function saveTeamMember(data: unknown, id?: string) {
     return { success: false, error: "Database error occurred" };
   }
 }
+
+export async function searchUsers(query: string) {
+  await requireEditor();
+  if (!query || query.length < 2) return [];
+
+  const users = await prisma.user.findMany({
+    where: {
+      OR: [
+        { name: { contains: query, mode: "insensitive" } },
+        { email: { contains: query, mode: "insensitive" } },
+      ],
+    },
+    select: { id: true, name: true, email: true },
+    take: 10,
+  });
+
+  return users;
+}

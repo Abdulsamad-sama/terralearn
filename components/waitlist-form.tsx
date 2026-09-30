@@ -7,6 +7,7 @@ import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlist } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
 import posthog from "posthog-js";
+import { toast } from "sonner";
 
 export function WaitlistForm() {
   const [success, setSuccess] = useState(false);
@@ -36,8 +37,15 @@ export function WaitlistForm() {
 
       // Analytics tracking
       posthog.capture("waitlist_joined", { role: data.role });
+      
+      toast.success("You're on the list! 🎉", {
+        description: "We've sent a confirmation email to your inbox.",
+      });
     } else {
       setError(result.error || "Something went wrong.");
+      toast.error("Waitlist Error", {
+        description: result.error || "Something went wrong.",
+      });
     }
   };
 

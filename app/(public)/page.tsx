@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { prisma } from '@/lib/prisma';
 import { getFeaturedContent, getPublishedContent } from '@/lib/repositories/content.repository';
 import { SectionHeader } from '@/components/section-header';
 import { ContentCard } from '@/components/content-card';
@@ -10,6 +11,12 @@ export default async function Home() {
   
   const latestContentList = await getPublishedContent();
   const latestContent = latestContentList.slice(0, 3); // Get up to 3 latest
+
+  const events = await prisma.program.findMany({
+    where: { type: 'EVENT', status: 'OPEN' },
+    orderBy: { createdAt: 'desc' },
+    take: 3,
+  });
 
   return (
     <main>
@@ -61,14 +68,18 @@ export default async function Home() {
         </div>
       </section>
 
-      {featuredContent && (
-        <section id="featured" className="py-14.5 lg:py-20.5">
+      {featuredContentList.length > 0 && (
+        <section id="featured" className="py-14.5 lg:py-20.5 bg-paper">
           <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
             <SectionHeader
-              title="Start with a story."
+              title="Featured Stories"
               description="Our featured content is the perfect beginning to our growing library of environmental and developmental stories."
             />
-            <ContentCard content={featuredContent} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4.5">
+              {featuredContentList.slice(0, 4).map(content => (
+                <ContentCard key={content.id} content={content} />
+              ))}
+            </div>
           </div>
         </section>
       )}
@@ -121,6 +132,40 @@ export default async function Home() {
             <div className="mt-8">
               <WaitlistFormSimple />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="events" className="py-14.5 lg:py-20.5">
+        <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
+          <SectionHeader
+            title="Upcoming Events."
+            description="Join our community events, workshops, and learning sessions."
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
+            {events.length > 0 ? (
+              events.map((event) => (
+                <article key={event.id} className="bg-card border border-line rounded-(--radius-tl) p-5.5">
+                  <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Event</span>
+                  <h3 className="my-2 text-[22px] font-bold">{event.name}</h3>
+                  {event.description && <p className="text-muted mb-4">{event.description}</p>}
+                  {event.enrollmentOpensAt && (
+                    <p className="text-sm font-bold text-gray-500 mb-4">
+                      {new Date(event.enrollmentOpensAt).toLocaleDateString()}
+                    </p>
+                  )}
+                  <Link href={`/events/${event.slug}`} className="inline-block mt-2 font-bold text-green hover:underline">
+                    View Details →
+                  </Link>
+                </article>
+              ))
+            ) : (
+              <article className="bg-card border border-line rounded-(--radius-tl) p-5.5">
+                <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Coming Soon</span>
+                <h3 className="my-2 text-[22px] font-bold">Community Workshops</h3>
+                <p className="text-muted mb-4">We are preparing our first set of live events. Check back soon for updates!</p>
+              </article>
+            )}
           </div>
         </div>
       </section>

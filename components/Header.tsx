@@ -29,7 +29,7 @@ const NavLinks = () => (
 import { UserMenu } from "@/components/UserMenu"
 import { AlertCircle } from "lucide-react"
 
-export default function Header() {
+export default function Header({ settings = { siteName: "TerraLearn", logoUrl: null } }: { settings?: { siteName: string; logoUrl: string | null } }) {
   const { data: session } = authClient.useSession()
 
   return (
@@ -46,7 +46,11 @@ export default function Header() {
       <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
         <Container className="py-2 flex items-center justify-between gap-6">
           <Link href="/" className="flex items-center">
-            <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-12 w-auto" priority />
+            {settings.logoUrl ? (
+              <Image src={settings.logoUrl} alt={settings.siteName} width={320} height={85} className="h-10 md:h-12 w-auto object-contain" priority crossOrigin="anonymous" />
+            ) : (
+              <Image src="/logo-transparent.png" alt={settings.siteName} width={320} height={85} className="h-10 md:h-12 w-auto" priority />
+            )}
           </Link>
 
         {/* Desktop Navigation */}

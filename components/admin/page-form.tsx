@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { savePage } from "@/app/(admin)/admin/pages/actions";
+import { toast } from "sonner";
 
 type PageInput = {
   title: string;
@@ -36,8 +37,12 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
     const res = await savePage(data, pageId);
     if (!res.success) {
       setError(res.error || "Something went wrong.");
+      toast.error("Failed to save page", {
+        description: res.error || "Something went wrong.",
+      });
       setLoading(false);
     } else {
+      toast.success("Page saved successfully");
       router.push("/admin/pages");
       router.refresh();
     }

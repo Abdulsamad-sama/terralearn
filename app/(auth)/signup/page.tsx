@@ -6,6 +6,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import { Suspense } from "react";
+import { toast } from "sonner";
 
 function SignupForm() {
   const [name, setName] = useState("");
@@ -68,9 +69,16 @@ function SignupForm() {
 
     if (signUpError) {
       setError(signUpError.message || "Failed to sign up");
+      toast.error("Sign up failed", {
+        description: signUpError.message || "Failed to sign up",
+      });
       setLoading(false);
       return;
     }
+
+    toast.success("Account created!", {
+      description: "Please check your email for the verification code.",
+    });
 
     setStep("otp");
     setCountdown(300);
@@ -130,9 +138,16 @@ function SignupForm() {
 
     if (verifyError) {
       setError(verifyError.message || "Invalid or expired verification code");
+      toast.error("Verification failed", {
+        description: verifyError.message || "Invalid or expired verification code",
+      });
       setLoading(false);
       return;
     }
+
+    toast.success("Email verified!", {
+      description: "Welcome to TerraLearn.",
+    });
 
     router.push(callbackUrl);
     router.refresh();
@@ -150,10 +165,17 @@ function SignupForm() {
 
     if (resendError) {
       setError(resendError.message || "Failed to resend code");
+      toast.error("Failed to resend code", {
+        description: resendError.message || "Please try again later.",
+      });
       setLoading(false);
       return;
     }
     
+    toast.success("Code resent!", {
+      description: "Please check your email for the new code.",
+    });
+
     setResendCooldown(60);
     setCountdown(300);
     setLoading(false);

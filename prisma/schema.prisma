@@ -234,10 +234,12 @@ model Program {
   id                String       @id @default(cuid())
   name              String
   slug              String       @unique
+  type              String       @default("COURSE") // COURSE, EVENT
   description       String?
   status            String       @default("COMING_SOON") // COMING_SOON, OPEN, CLOSED
   price             Decimal?
   currency          String?
+  imageUrl          String?
   enrollmentOpensAt DateTime?
   enrollments       Enrollment[]
   lessons           Lesson[]

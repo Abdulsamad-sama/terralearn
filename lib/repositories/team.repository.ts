@@ -5,6 +5,7 @@ export async function getPublishedTeamMembers() {
   return prisma.teamMember.findMany({
     where: { published: true },
     orderBy: { sortOrder: 'asc' },
+    include: { user: true },
   });
 }
 

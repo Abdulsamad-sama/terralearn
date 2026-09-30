@@ -10,8 +10,17 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
-export const metadata = constructMetadata();
+import { getSiteSettings } from "@/lib/settings";
+import { Toaster } from "@/components/ui/sonner";
 
+export async function generateMetadata() {
+  const settings = await getSiteSettings();
+  return constructMetadata({
+    siteName: settings.siteName,
+    defaultTitle: settings.defaultSeoTitle,
+    defaultDescription: settings.defaultSeoDesc,
+  });
+}
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -21,6 +30,7 @@ export default function RootLayout({
     <html lang="en" data-scroll-behavior="smooth" className={cn("h-full", "antialiased", "scroll-smooth", inter.variable, "font-sans", geist.variable)}>
       <body className="min-h-full font-sans">
         {children}
+        <Toaster position="top-right" />
       </body>
     </html>
   );

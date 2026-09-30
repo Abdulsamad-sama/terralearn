@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { Container } from "@/components/ui/Container"
 import { NewsletterForm } from "@/components/newsletter-form"
 
-export default function Footer() {
+export default function Footer({ settings = { siteName: "TerraLearn", supportEmail: null } }: { settings?: { siteName: string; supportEmail: string | null } }) {
   return (
     <footer className="py-12 border-t border-line text-muted bg-white mt-12">
       <Container className="flex flex-col lg:flex-row justify-between gap-10">
@@ -32,6 +32,9 @@ export default function Footer() {
             <Link href="/partners" className="text-sm hover:text-green transition-colors">Schools & Partners</Link>
             <Link href="/get-involved" className="text-sm hover:text-green transition-colors">Get Involved</Link>
             <Link href="/contact" className="text-sm hover:text-green transition-colors">Contact</Link>
+            {settings.supportEmail && (
+              <a href={`mailto:${settings.supportEmail}`} className="text-sm hover:text-green transition-colors">Support</a>
+            )}
           </div>
           <div className="flex flex-col gap-3">
             <strong className="text-ink font-bold">Connect</strong>
@@ -44,7 +47,7 @@ export default function Footer() {
         </div>
       </Container>
       <Container className="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row justify-between gap-4 text-xs">
-        <p>© {new Date().getFullYear()} TerraLearn. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {settings.siteName}. All rights reserved.</p>
         <div className="flex gap-4">
           <Link href="/privacy" className="hover:text-green transition-colors">Privacy Policy</Link>
           <Link href="/terms" className="hover:text-green transition-colors">Terms of Service</Link>

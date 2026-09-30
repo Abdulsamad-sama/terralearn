@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { toast } from "sonner";
 
 function ResetPasswordForm() {
   const [password, setPassword] = useState("");
@@ -31,9 +32,16 @@ function ResetPasswordForm() {
 
     if (resetError) {
       setError(resetError.message || "Failed to reset password. The link might be expired.");
+      toast.error("Failed to reset password", {
+        description: resetError.message || "The link might be expired.",
+      });
       setLoading(false);
       return;
     }
+
+    toast.success("Password reset successfully!", {
+      description: "You can now log in with your new password.",
+    });
 
     router.push("/login");
   };

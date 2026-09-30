@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
-import { getPublishedContent } from "@/lib/repositories/content.repository";
+import { getPublishedContent, getFeaturedContent } from "@/lib/repositories/content.repository";
 import { getAllTopics } from "@/lib/repositories/topic.repository";
 import { ContentCard } from "@/components/content-card";
 import { TopicFilter } from "@/components/topic-filter";
@@ -18,10 +18,14 @@ export default async function ExplorePage(props: ExplorePageProps) {
   const searchParams = await props.searchParams;
   const topicSlug = typeof searchParams.topic === 'string' ? searchParams.topic : undefined;
   
-  const [content, topics] = await Promise.all([
+  const [allContent, topics, featuredContentList] = await Promise.all([
     getPublishedContent({ topicSlug }),
-    getAllTopics()
+    getAllTopics(),
+    !topicSlug ? getFeaturedContent() : Promise.resolve([])
   ]);
+
+  const featuredIds = new Set(featuredContentList.slice(0, 4).map(item => item.id));
+  const content = allContent.filter(item => !featuredIds.has(item.id));
 
   return (
     <Container className="py-12 md:py-20">
@@ -33,6 +37,17 @@ export default async function ExplorePage(props: ExplorePageProps) {
       </div>
 
       <TopicFilter topics={topics} />
+
+      {!topicSlug && featuredContentList.length > 0 && (
+        <div className="mb-16">
+          <h2 className="text-2xl font-bold mb-6">Featured Stories</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredContentList.slice(0, 4).map((item) => (
+              <ContentCard key={item.id} content={item} />
+            ))}
+          </div>
+        </div>
+      )}
 
       {content.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

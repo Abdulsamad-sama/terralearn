@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
+import { toast } from "sonner";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -23,8 +24,14 @@ export default function ForgotPasswordPage() {
 
     if (resetError) {
       setError(resetError.message || "Failed to send reset email");
+      toast.error("Failed to send reset email", {
+        description: resetError.message,
+      });
     } else {
       setSuccess(true);
+      toast.success("Reset email sent!", {
+        description: "Please check your inbox.",
+      });
     }
     setLoading(false);
   };

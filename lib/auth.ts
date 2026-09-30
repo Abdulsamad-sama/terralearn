@@ -78,13 +78,50 @@ export const auth = betterAuth({
             
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
-              select: { email: true, name: true, createdAt: true }
+              select: { id: true, email: true, name: true, createdAt: true }
             });
             
-            if (user && user.email) {
-              const timeSinceCreation = Date.now() - user.createdAt.getTime();
-              // Only send login email if the account is older than 5 minutes
-              if (timeSinceCreation > 5 * 60 * 1000) {
+            if (!user || !user.email) return;
+
+            // Log this login event internally
+            const metadata = {
+              userAgent: session.userAgent || "unknown",
+              ipAddress: session.ipAddress || "unknown"
+            };
+
+            const previousLogins = await prisma.auditLog.findMany({
+              where: {
+                actorUserId: user.id,
+                action: "LOGIN",
+              },
+              orderBy: { createdAt: 'desc' },
+              take: 50
+            });
+
+            let isNewDeviceOrIP = true;
+            for (const log of previousLogins) {
+              const logMeta = log.metadata as Record<string, unknown>;
+              if (logMeta && (logMeta.userAgent === metadata.userAgent || logMeta.ipAddress === metadata.ipAddress)) {
+                isNewDeviceOrIP = false;
+                break;
+              }
+            }
+
+            // Always log the new login
+            await prisma.auditLog.create({
+              data: {
+                actorUserId: user.id,
+                action: "LOGIN",
+                entityType: "USER",
+                entityId: user.id,
+                metadata: metadata,
+              }
+            });
+
+            const timeSinceCreation = Date.now() - user.createdAt.getTime();
+            // Only alert if account is older than 5 minutes (skip signup login)
+            if (timeSinceCreation > 5 * 60 * 1000) {
+              if (isNewDeviceOrIP) {
                 await sendLoginEmail(user.email, user.name || undefined);
               }
             }

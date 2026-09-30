@@ -44,7 +44,7 @@ export default function AdminLayout({
           </Link>
           <Link href="/admin/programs" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">
             <GraduationCap className="w-5 h-5 text-gray-400" />
-            Programs
+            Courses & Events
           </Link>
           <Link href="/admin/pages" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md">
             <LayoutTemplate className="w-5 h-5 text-gray-400" />

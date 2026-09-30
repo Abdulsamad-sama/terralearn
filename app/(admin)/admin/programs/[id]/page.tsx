@@ -8,6 +8,7 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
   const resolvedParams = await params;
   const program = await prisma.program.findUnique({
     where: { id: resolvedParams.id },
+    include: { lessons: { orderBy: { orderIndex: 'asc' } } }
   });
 
   if (!program) {
