@@ -50,7 +50,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: { name?: str
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Profile Details</h2>
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">Full Name</label>
@@ -98,7 +98,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: { name?: str
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Media & Social</h2>
             <div>
               <label htmlFor="photoUrl" className="block text-sm font-medium text-gray-700">Photo URL</label>
@@ -126,7 +126,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: { name?: str
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Visibility & Order</h2>
             <div>
               <label htmlFor="sortOrder" className="block text-sm font-medium text-gray-700">Sort Order <span className="font-normal text-gray-400">(lower appears first)</span></label>

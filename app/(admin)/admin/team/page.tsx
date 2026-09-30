@@ -10,7 +10,7 @@ export default async function AdminTeamPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Team Profiles</h1>
           <p className="text-gray-500 mt-1">Manage team members shown on the About page.</p>
@@ -24,7 +24,7 @@ export default async function AdminTeamPage() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-xs">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>

@@ -36,7 +36,7 @@ export function TopicForm({ initialData, topicId }: { initialData?: { name?: str
     <form id="topic-form" onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
       {error && <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm">{error}</div>}
 
-      <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
         <div>
           <label htmlFor="name" className="block text-sm font-medium text-gray-700">Topic Name</label>
           <input

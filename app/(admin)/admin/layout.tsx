@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { BookOpen, Users, Video, LayoutDashboard, FolderTree, GraduationCap, FileText, Mail, Activity, Settings, LayoutTemplate, HelpCircle } from "lucide-react";
 import { UserMenu } from "@/components/UserMenu";
+import { MobileNav } from "@/components/admin/mobile-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -93,10 +94,11 @@ export default function AdminLayout({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-10">
-          <div className="md:hidden">
+        <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 md:px-6 sticky top-0 z-10">
+          <div className="md:hidden flex items-center gap-2">
+            <MobileNav />
             <Link href="/" className="flex items-center">
-              <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-12 w-auto" priority />
+              <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-8 w-auto" priority />
             </Link>
           </div>
           <div className="flex-1" />

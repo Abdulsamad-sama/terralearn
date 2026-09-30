@@ -23,7 +23,7 @@ export default async function VideosPage() {
         </Link>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-xs">
         {videos.length === 0 ? (
           <div className="p-12 text-center text-gray-500">
             <VideoIcon className="w-12 h-12 mx-auto text-gray-300 mb-4" />

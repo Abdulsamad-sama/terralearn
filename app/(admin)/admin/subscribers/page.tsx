@@ -34,7 +34,7 @@ export default async function SubscribersPage() {
         </TabsList>
         
         <TabsContent value="newsletter">
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-xs">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -69,7 +69,7 @@ export default async function SubscribersPage() {
         </TabsContent>
 
         <TabsContent value="waitlist">
-          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-xs">
             <Table>
               <TableHeader>
                 <TableRow>

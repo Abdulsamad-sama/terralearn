@@ -26,7 +26,7 @@ export default async function AdminUsersPage() {
         <p className="text-gray-500 mt-1">Manage platform users and assign CMS roles.</p>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-x-auto shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>

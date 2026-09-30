@@ -48,7 +48,7 @@ export default function UploadVideoPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-8 shadow-xs">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-8 shadow-xs">
         {error && (
           <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm mb-4">
             {error}

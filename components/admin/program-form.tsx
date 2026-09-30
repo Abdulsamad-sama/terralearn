@@ -141,7 +141,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: { name?:
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Left Column: Main Info and Lessons */}
         <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Course / Program Details</h2>
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">Name</label>
@@ -222,7 +222,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: { name?:
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b pb-2">
               <h2 className="text-lg font-semibold text-gray-900">Lessons & Curriculum</h2>
               <button
@@ -355,7 +355,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: { name?:
 
         {/* Right Column: Settings & Pricing */}
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Availability & Pricing</h2>
             <div>
               <label htmlFor="status" className="block text-sm font-medium text-gray-700">Status</label>

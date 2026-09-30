@@ -54,7 +54,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Basic Info</h2>
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-gray-700">Title</label>
@@ -108,7 +108,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Media & Video</h2>
             <div>
               <label htmlFor="thumbnailUrl" className="block text-sm font-medium text-gray-700">Thumbnail URL</label>
@@ -152,7 +152,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Publishing</h2>
             <div className="space-y-2">
               <label className="block text-sm font-medium text-gray-700">Current Status: <span className="font-bold text-gray-900">{initialData?.status || "NEW"}</span></label>
@@ -196,7 +196,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Target Audience</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -225,7 +225,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
             <p className="text-xs text-gray-400">Set the age range for this content (e.g. 8–17). Leave blank for all ages.</p>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">SEO Meta</h2>
             <div>
               <label htmlFor="seoTitle" className="block text-sm font-medium text-gray-700">SEO Title</label>

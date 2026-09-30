@@ -55,7 +55,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Basic Info</h2>
             <div>
               <label htmlFor="title" className="block text-sm font-medium text-gray-700">Page Title</label>
@@ -99,7 +99,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">Publishing</h2>
             <div>
               <label className="flex items-center gap-2">
@@ -121,7 +121,7 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-xs space-y-4">
             <h2 className="text-lg font-semibold text-gray-900 border-b pb-2">SEO Meta</h2>
             <div>
               <label htmlFor="seoTitle" className="block text-sm font-medium text-gray-700">SEO Title</label>

@@ -31,7 +31,7 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
       setSuccess(true);
       setLoading(false);
       router.refresh();
-      
+
       setTimeout(() => setSuccess(false), 3000);
     }
   };
@@ -180,10 +180,9 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
         {/* Integrations Configuration */}
         <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-            <h2 className="text-lg font-semibold text-gray-900">Integrations <span className="text-base font-normal text-gray-500">(Config only)</span></h2>
+            <h2 className="text-lg font-semibold text-gray-900">Integrations</h2>
             <p className="text-sm text-gray-500 flex flex-col">
               <span>Feature flags and public IDs for external services.</span>
-              <span className="text-red-500 font-medium">⚠ Do not put API keys or secrets here. Secrets must stay in environment variables.</span>
             </p>
           </div>
           <div className="p-6 space-y-4">
