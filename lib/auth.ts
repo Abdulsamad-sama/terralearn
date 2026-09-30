@@ -62,47 +62,44 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
-    user: {
-      create: {
-        after: async (user) => {
-          // If the user is already verified upon creation (e.g. OAuth)
-          if (user.emailVerified) {
-            try {
-              const { sendWelcomeEmail } = await import("@/lib/email");
-              await sendWelcomeEmail(user.email, user.name || undefined);
-            } catch (error) {
-              console.error("Failed to send welcome email on creation:", error);
-            }
-          }
-        }
-      },
-      update: {
-        after: async (user, oldUser) => {
-          // If the user's email just became verified
-          if (user.emailVerified && !oldUser?.emailVerified) {
-            try {
-              const { sendWelcomeEmail } = await import("@/lib/email");
-              await sendWelcomeEmail(user.email, user.name || undefined);
-            } catch (error) {
-              console.error("Failed to send welcome email on verification:", error);
-            }
-          }
-        }
-      }
-    },
     session: {
       create: {
         after: async (session) => {
           try {
             const { prisma } = await import("@/lib/prisma");
-            const { sendLoginEmail } = await import("@/lib/email");
+            const { sendLoginEmail, sendWelcomeEmail } = await import("@/lib/email");
             
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
-              select: { id: true, email: true, name: true }
+              select: { id: true, email: true, name: true, emailVerified: true }
             });
             
             if (!user || !user.email) return;
+
+            // 1. Welcome Email Logic (Idempotent)
+            if (user.emailVerified) {
+              const welcomeLog = await prisma.auditLog.findFirst({
+                where: {
+                  actorUserId: user.id,
+                  action: "WELCOME_EMAIL_SENT"
+                }
+              });
+
+              if (!welcomeLog) {
+                await sendWelcomeEmail(user.email, user.name || undefined);
+                await prisma.auditLog.create({
+                  data: {
+                    actorUserId: user.id,
+                    action: "WELCOME_EMAIL_SENT",
+                    entityType: "USER",
+                    entityId: user.id,
+                    metadata: {},
+                  }
+                });
+              }
+            }
+
+            // 2. New Device Detection Logic
 
             const metadata = {
               userAgent: session.userAgent || "unknown",
