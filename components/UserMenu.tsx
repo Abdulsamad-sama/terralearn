@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { User } from 'lucide-react'
 import { authClient } from "@/lib/auth-client"
 import { SignOutButton } from "@/components/SignOutButton"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
 export const UserMenu = () => {
   const { data: session, isPending } = authClient.useSession()
@@ -16,14 +17,12 @@ export const UserMenu = () => {
   const currentUrl = encodeURIComponent(`${pathname}${search ? `?${search}` : ''}`)
 
   return (
-    <div className="relative group py-2">
-      <div className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-50 text-teal-700 cursor-pointer hover:bg-teal-100 transition-colors border border-teal-100">
+    <Popover>
+      <PopoverTrigger className="flex items-center justify-center w-10 h-10 rounded-full bg-teal-50 text-teal-700 cursor-pointer hover:bg-teal-100 transition-colors border border-teal-100 outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2">
         <User className="w-5 h-5" />
-      </div>
+      </PopoverTrigger>
       
-      {/* Dropdown menu shown on hover */}
-      <div className="absolute right-0 top-full -mt-1 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-        <div className="bg-white rounded-xl shadow-xl border border-gray-100 p-2 overflow-hidden">
+      <PopoverContent align="end" className="w-56 p-2 rounded-xl shadow-xl border border-gray-100">
           {isPending ? (
              <div className="p-3 text-sm text-gray-500 text-center">Loading...</div>
           ) : session ? (
@@ -59,8 +58,7 @@ export const UserMenu = () => {
               </Link>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   )
 }
