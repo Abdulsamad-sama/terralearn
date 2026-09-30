@@ -64,7 +64,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.title}
                 required
                 placeholder="e.g. Why Climate Matters for Young Nigerians"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">The headline readers will see. Make it clear, specific, and engaging.</p>
             </div>
@@ -77,7 +77,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.slug}
                 required
                 placeholder="e.g. why-climate-matters"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only — no spaces or special characters. This becomes the page URL: /explore/<strong>your-slug</strong></p>
             </div>
@@ -89,7 +89,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.excerpt || ""}
                 rows={3}
                 placeholder="e.g. A short, captivating summary shown on content cards — 1–2 sentences. Keep it under 160 characters."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Shown on content cards and search results. Aim for 1–2 punchy sentences.</p>
             </div>
@@ -101,7 +101,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.description || ""}
                 rows={6}
                 placeholder="e.g. A detailed description of the content, what learners will discover, and why it matters. This appears on the content detail page."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Full body shown on the content detail page. Can include context, learning outcomes, and more.</p>
             </div>
@@ -117,7 +117,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 id="thumbnailUrl"
                 defaultValue={initialData?.thumbnailUrl || ""}
                 placeholder="https://cdn.example.com/images/why-climate-matters-thumb.jpg"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Full URL to a hosted image (CDN, Cloudinary, etc.). Recommended size: 1280×720px (16:9).</p>
             </div>
@@ -129,7 +129,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 id="videoUrl"
                 defaultValue={initialData?.videoUrl || ""}
                 placeholder="https://stream.mux.com/YOUR_PLAYBACK_ID.m3u8 — or a YouTube/Vimeo URL"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Paste the Mux streaming URL after uploading a video, or an external YouTube / Vimeo link.</p>
             </div>
@@ -142,7 +142,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                   id="durationSeconds"
                   defaultValue={initialData?.durationSeconds || ""}
                   placeholder="e.g. 420 = 7 minutes"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 />
                 <p className="mt-1 text-xs text-gray-400">Total video length in seconds. 60 = 1 min, 300 = 5 min.</p>
               </div>
@@ -204,7 +204,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                   id="ageMin"
                   defaultValue={initialData?.ageMin || ""}
                   placeholder="e.g. 8"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 />
               </div>
               <div>
@@ -215,7 +215,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                   id="ageMax"
                   defaultValue={initialData?.ageMax || ""}
                   placeholder="e.g. 17"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 id="seoTitle"
                 defaultValue={initialData?.seoTitle || ""}
                 placeholder="e.g. Why Climate Matters | TerraLearn"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Appears in browser tabs and search results. Max 60 characters. Leave blank to use the Title.</p>
             </div>
@@ -244,7 +244,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.seoDescription || ""}
                 rows={3}
                 placeholder="e.g. Discover why climate change affects Nigerian communities and what young people can do. A TerraLearn story."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Shown in Google search previews. Max 160 characters. Leave blank to use the Excerpt.</p>
             </div>

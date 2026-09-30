@@ -152,7 +152,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 defaultValue={initialData?.name}
                 required
                 placeholder="e.g. Environmental Heroes"
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">The official name shown on the website.</p>
             </div>
@@ -166,7 +166,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   defaultValue={initialData?.slug}
                   required
                   placeholder="e.g. environmental-heroes"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 />
                 <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only.</p>
               </div>
@@ -176,7 +176,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   name="type"
                   id="type"
                   defaultValue={initialData?.type || "COURSE"}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 >
                   <option value="COURSE">Course</option>
                   <option value="EVENT">Event</option>
@@ -192,7 +192,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 defaultValue={initialData?.description || ""}
                 rows={4}
                 placeholder="e.g. A comprehensive program teaching young minds about environmental conservation..."
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">What the program is about and who it is for.</p>
             </div>
@@ -206,7 +206,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   value={imageUrl}
                   onChange={(e) => setImageUrl(e.target.value)}
                   placeholder="https://example.com/image.jpg"
-                  className="block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input"
                 />
                 <label className="cursor-pointer shrink-0 inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none">
                   {uploadingImage ? "Uploading..." : "Upload File"}
@@ -363,7 +363,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                 name="status"
                 id="status"
                 defaultValue={initialData?.status || "COMING_SOON"}
-                className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                className="form-input mt-1"
               >
                 <option value="COMING_SOON">Coming Soon</option>
                 <option value="OPEN">Open for Enrollment</option>
@@ -381,7 +381,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   id="price"
                   defaultValue={initialData?.price ? Number(initialData.price) : ""}
                   placeholder="e.g. 5000"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 />
                 <p className="mt-1 text-xs text-gray-400">Leave blank if free.</p>
               </div>
@@ -391,7 +391,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
                   name="currency"
                   id="currency"
                   defaultValue={initialData?.currency || "NGN"}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                  className="form-input mt-1"
                 >
                   <option value="NGN">NGN (₦)</option>
                   <option value="USD">USD ($)</option>

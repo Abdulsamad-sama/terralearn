@@ -85,7 +85,7 @@ function LoginForm() {
               id="email"
               type="email"
               required
-              className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm"
+              className="form-input mt-1"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -104,7 +104,7 @@ function LoginForm() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 required
-                className="block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm pr-10"
+                className="form-input pr-10"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -128,7 +128,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
+            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
@@ -157,7 +157,7 @@ function LoginForm() {
               });
               setLoading(false);
             }}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-200 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline-offset-2 focus-visible:outline-gray-200 disabled:opacity-50"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
               <path
@@ -194,7 +194,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-[400px] items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div className="flex min-h-100 items-center justify-center">Loading...</div>}>
       <LoginForm />
     </Suspense>
   );

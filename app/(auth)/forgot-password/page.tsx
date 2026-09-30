@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
             id="email"
             type="email"
             required
-            className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm"
+            className="form-input mt-1"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
+            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
           >
             {loading ? "Sending link..." : "Send reset link"}
           </button>

@@ -70,7 +70,7 @@ export function UserCombobox({ value, onChange }: UserComboboxProps) {
           : "Select a user (optional)..."}
         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0" align="start">
+      <PopoverContent className="w-100 p-0" align="start">
         <Command>
           <CommandInput 
             placeholder="Search users by name or email..." 

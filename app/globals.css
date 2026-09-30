@@ -139,3 +139,9 @@ body {
     @apply font-sans;
   }
 }
+
+@layer components {
+  .form-input {
+    @apply block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm transition-colors;
+  }
+}

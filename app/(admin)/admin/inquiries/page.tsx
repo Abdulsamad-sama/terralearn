@@ -58,7 +58,7 @@ export default async function InquiriesPage() {
                     <div className="text-xs text-gray-500">{inq.email}</div>
                   </TableCell>
                   <TableCell>{inq.organization}</TableCell>
-                  <TableCell className="max-w-[200px] truncate text-sm text-gray-500">
+                  <TableCell className="max-w-50 truncate text-sm text-gray-500">
                     {inq.message}
                   </TableCell>
                   <TableCell>

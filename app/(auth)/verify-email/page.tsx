@@ -264,7 +264,7 @@ function VerifyEmailForm() {
             id="email"
             type="email"
             required
-            className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm"
+            className="form-input mt-1"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
