@@ -14,7 +14,7 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
   emailVerification: {
-    requireEmailVerification: false,
+    requireEmailVerification: true,
     autoSignInAfterVerification: true,
   },
   plugins: [
@@ -57,25 +57,14 @@ export const auth = betterAuth({
       trustedProviders: ["google"]
     }
   },
+
   databaseHooks: {
-    user: {
-      create: {
-        after: async (user) => {
-          try {
-            const { sendWelcomeEmail } = await import("@/lib/email");
-            await sendWelcomeEmail(user.email, user.name);
-          } catch (error) {
-            console.error("Failed to send welcome email:", error);
-          }
-        }
-      }
-    },
     session: {
       create: {
         after: async (session) => {
           try {
             const { prisma } = await import("@/lib/prisma");
-            const { sendLoginEmail } = await import("@/lib/email");
+            const { sendLoginEmail, sendWelcomeEmail } = await import("@/lib/email");
             
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
@@ -99,6 +88,8 @@ export const auth = betterAuth({
               take: 50
             });
 
+            const isFirstLogin = previousLogins.length === 0;
+
             let isNewDeviceOrIP = true;
             for (const log of previousLogins) {
               const logMeta = log.metadata as Record<string, unknown>;
@@ -119,15 +110,19 @@ export const auth = betterAuth({
               }
             });
 
-            const timeSinceCreation = Date.now() - user.createdAt.getTime();
-            // Only alert if account is older than 5 minutes (skip signup login)
-            if (timeSinceCreation > 5 * 60 * 1000) {
-              if (isNewDeviceOrIP) {
-                await sendLoginEmail(user.email, user.name || undefined);
+            if (isFirstLogin) {
+              await sendWelcomeEmail(user.email, user.name || undefined);
+            } else {
+              const timeSinceCreation = Date.now() - user.createdAt.getTime();
+              // Only alert if account is older than 5 minutes (skip signup login)
+              if (timeSinceCreation > 5 * 60 * 1000) {
+                if (isNewDeviceOrIP) {
+                  await sendLoginEmail(user.email, user.name || undefined);
+                }
               }
             }
           } catch (error) {
-            console.error("Failed to send login email:", error);
+            console.error("Failed to process session create hook:", error);
           }
         }
       }
