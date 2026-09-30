@@ -3,7 +3,7 @@
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Menu, User } from 'lucide-react'
+import { Menu,  } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/sheet"
 import { Container } from "@/components/ui/Container"
 import { authClient } from "@/lib/auth-client"
-import { SignOutButton } from "@/components/SignOutButton"
+
 
 const NavLinks = () => (
   <>

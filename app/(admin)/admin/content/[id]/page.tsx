@@ -26,7 +26,7 @@ export default async function EditContentPage({ params }: { params: Promise<{ id
         </div>
       </div>
       
-      <ContentForm initialData={content as any} contentId={content.id} />
+      <ContentForm initialData={content} contentId={content.id} />
     </div>
   );
 }

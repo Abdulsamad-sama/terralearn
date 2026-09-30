@@ -30,7 +30,7 @@ export async function saveTeamMember(data: unknown, id?: string) {
     revalidatePath("/about");
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save team member error:", err);
     return { success: false, error: "Database error occurred" };
   }

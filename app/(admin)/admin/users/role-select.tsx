@@ -23,7 +23,7 @@ export function RoleSelect({ userId, currentRole, isSelf }: { userId: string, cu
     }
     setLoading(true);
     setValue(newRole);
-    const roleValue = newRole === "NONE" ? null : newRole as any;
+    const roleValue = newRole === "NONE" ? null : newRole as "ADMIN" | "EDITOR" | "STUDENT" | "SCHOOL_ADMIN";
     const result = await updateUserRole(userId, roleValue);
     setLoading(false);
     if (!result.success) {

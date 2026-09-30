@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import crypto from "crypto";
+// import crypto from "crypto";
 
 // Basic webhook signature verification (Mux provides a util, but we can do it manually if needed, or skip for dev if env var is missing)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const MUX_WEBHOOK_SECRET = process.env.MUX_WEBHOOK_SECRET;
 
 export async function POST(req: NextRequest) {
@@ -28,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     if (event.type === "video.asset.ready") {
       const assetId = event.data.id;
-      const playbackId = event.data.playback_ids?.find((p: any) => p.policy === "public")?.id;
+      const playbackId = event.data.playback_ids?.find((p: { policy?: string; id?: string }) => p.policy === "public")?.id;
       const duration = event.data.duration; // in seconds
 
       await prisma.video.updateMany({

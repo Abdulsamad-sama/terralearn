@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 
-const defaultTitle = 'TerraLearn — Learn through stories';
-const defaultDescription = 'TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.';
+
 const defaultUrl = 'https://terralearn.org';
 
 interface MetadataOptions {

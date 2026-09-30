@@ -395,7 +395,7 @@ export default function AdminDocsPage() {
                 The main text, notes, or instructions for the lesson.
               </Field>
               <Field name="Video URL">
-                Optional link to the lesson's video (e.g., a YouTube or Mux URL).
+                Optional link to the lesson&apos;s video (e.g., a YouTube or Mux URL).
               </Field>
               <Field name="Publish Status">
                 Check the box to make the lesson available to enrolled students. Uncheck to hide it.

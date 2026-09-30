@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, KeyboardEvent, ClipboardEvent, Suspense } from "react";
 import { emailOtp } from "@/lib/auth-client";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
+// import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 function VerifyEmailForm() {
@@ -48,7 +48,7 @@ function VerifyEmailForm() {
     }
   }, [step, resendCooldown]);
 
-  const handleRequestOtp = async (targetEmail: string = email) => {
+  async function handleRequestOtp(targetEmail: string = email) {
     if (!targetEmail) {
       setError("Please enter an email address");
       return;
@@ -174,7 +174,7 @@ function VerifyEmailForm() {
             Verify your email
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            We've sent a 6-digit verification code to <span className="font-semibold text-gray-900">{email}</span>
+            We&apos;ve sent a 6-digit verification code to <span className="font-semibold text-gray-900">{email}</span>
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleVerifyOtp}>
@@ -213,7 +213,7 @@ function VerifyEmailForm() {
                 )}
                 
                 <p>
-                  Didn't receive it?{" "}
+                  Didn&apos;t receive it?{" "}
                   <button
                     type="button"
                     onClick={() => handleRequestOtp()}

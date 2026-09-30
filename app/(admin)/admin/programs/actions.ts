@@ -77,9 +77,9 @@ export async function saveProgram(data: unknown, id?: string) {
     revalidatePath(`/programs/${parsed.data.slug}`);
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save program error:", err);
-    if (err.code === "P2002") {
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === "P2002") {
       return { success: false, error: "A program with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };

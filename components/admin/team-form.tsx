@@ -6,7 +6,7 @@ import { saveTeamMember } from "@/app/(admin)/admin/team/actions";
 import { UserCombobox } from "./user-combobox";
 import { toast } from "sonner";
 
-export function TeamForm({ initialData, memberId }: { initialData?: any; memberId?: string }) {
+export function TeamForm({ initialData, memberId }: { initialData?: { name?: string; roleTitle?: string | null; bio?: string | null; photoUrl?: string | null; socialUrl?: string | null; userId?: string | null; sortOrder?: number; published?: boolean }; memberId?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -57,7 +57,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 type="text"
                 name="name"
                 id="name"
-                defaultValue={initialData?.name}
+                defaultValue={initialData?.name || ""}
                 required
                 placeholder="e.g. Amina Yusuf"
                 className="form-input mt-1"
@@ -75,7 +75,7 @@ export function TeamForm({ initialData, memberId }: { initialData?: any; memberI
                 type="text"
                 name="roleTitle"
                 id="roleTitle"
-                defaultValue={initialData?.roleTitle}
+                defaultValue={initialData?.roleTitle || ""}
                 placeholder="e.g. Co-Founder & Head of Content"
                 className="form-input mt-1"
               />

@@ -39,7 +39,7 @@ export async function createDirectUpload() {
       uploadId: upload.id,
       videoId: video.id 
     };
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Direct upload error:", error);
     return { success: false, error: "Failed to generate upload URL" };
   }

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveTopic } from "@/app/(admin)/admin/topics/actions";
 
-export function TopicForm({ initialData, topicId }: { initialData?: any; topicId?: string }) {
+export function TopicForm({ initialData, topicId }: { initialData?: { name?: string; slug?: string; description?: string | null }; topicId?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

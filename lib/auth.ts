@@ -19,6 +19,7 @@ export const auth = betterAuth({
   },
   plugins: [
     emailOTP({
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
       async sendVerificationOTP({ email, otp, type }) {
         // Send OTP email regardless of type (it might be "sign-up" internally or "email-verification")
         const { sendVerificationOtpEmail } = await import("@/lib/email");

@@ -3,10 +3,10 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import Image from "next/image";
+// import Image from "next/image";
 import { UserMenu } from "@/components/UserMenu";
 import { ChevronLeft, PlayCircle, CheckCircle } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent,    } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
 export default async function ProgramPage({ params }: { params: Promise<{ slug: string }> }) {

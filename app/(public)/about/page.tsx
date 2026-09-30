@@ -74,7 +74,7 @@ export default async function AboutPage() {
                   <div className="aspect-square bg-card rounded-[24px] mb-4 overflow-hidden border border-line relative">
                     {member.photoUrl || member.user?.image ? (
                       <Image
-                        src={member.photoUrl || member.user?.image!}
+                        src={member.photoUrl || member.user?.image || ""}
                         alt={member.name}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"

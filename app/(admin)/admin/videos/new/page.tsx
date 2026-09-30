@@ -13,7 +13,8 @@ export default function UploadVideoPage() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "uploading" | "success">("idle");
   const [title, setTitle] = useState("");
-  const [uploadPercent, setUploadPercent] = useState(0);
+
+
 
   useEffect(() => {
     async function initUpload() {

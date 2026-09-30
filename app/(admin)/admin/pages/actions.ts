@@ -30,9 +30,9 @@ export async function savePage(data: unknown, id?: string) {
     revalidatePath(`/pages/${parsed.data.slug}`);
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save page error:", err);
-    if (err.code === "P2002") {
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === "P2002") {
       return { success: false, error: "A page with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };

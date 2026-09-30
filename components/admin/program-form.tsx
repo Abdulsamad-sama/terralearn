@@ -17,7 +17,7 @@ type Lesson = {
   orderIndex: number;
 };
 
-export function ProgramForm({ initialData, programId }: { initialData?: any; programId?: string }) {
+export function ProgramForm({ initialData, programId }: { initialData?: { name?: string; slug?: string; description?: string | null; imageUrl?: string | null; published?: boolean; type?: string; status?: string; price?: { toString(): string } | string | number | null; currency?: string | null; lessons?: Lesson[] }; programId?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -45,7 +45,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
     setLessons(lessons.filter((_, i) => i !== index));
   };
 
-  const handleLessonChange = (index: number, field: keyof Lesson, value: any) => {
+  const handleLessonChange = (index: number, field: keyof Lesson, value: string | boolean | number | null) => {
     const updated = [...lessons];
     updated[index] = { ...updated[index], [field]: value };
     setLessons(updated);
@@ -216,7 +216,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
               <p className="mt-1 text-xs text-gray-400">Cover or event image URL. You can upload an image or paste a direct URL.</p>
               {imageUrl && (
                 <div className="mt-2">
-                  <img src={imageUrl} alt="Preview" className="h-32 object-cover rounded-md border border-gray-200" />
+                  <img src={imageUrl} alt="Preview" className="h-32 object-cover rounded-md border border-gray-200" /> {/* eslint-disable-line @next/next/no-img-element */}
                 </div>
               )}
             </div>
@@ -237,7 +237,7 @@ export function ProgramForm({ initialData, programId }: { initialData?: any; pro
             
             {lessons.length === 0 && (
               <div className="text-center py-8 text-sm text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                No lessons added yet. Click "Add Lesson" to build your curriculum.
+                No lessons added yet. Click &quot;Add Lesson&quot; to build your curriculum.
               </div>
             )}
 

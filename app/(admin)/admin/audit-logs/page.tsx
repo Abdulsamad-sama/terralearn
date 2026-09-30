@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import Link from "next/link";
+// import Link from "next/link";
 
 export default async function AdminAuditLogPage() {
   // Fetch latest 100 audit logs for V1

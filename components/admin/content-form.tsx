@@ -17,7 +17,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
     setError("");
 
     const formData = new FormData(e.currentTarget);
-    const data: any = {
+    const data = {
       title: formData.get("title") as string,
       slug: formData.get("slug") as string,
       status: overrideStatus || (formData.get("status") as string) || "DRAFT",

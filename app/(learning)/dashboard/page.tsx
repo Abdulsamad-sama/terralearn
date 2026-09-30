@@ -102,7 +102,7 @@ export default async function DashboardPage() {
               Welcome to TerraLearn!
             </h2>
             <p className="mt-2 text-gray-600 mb-6">
-              You aren't enrolled in any programs yet. If your school provided an access code, enter it above to unlock your courses.
+              You aren&apos;t enrolled in any programs yet. If your school provided an access code, enter it above to unlock your courses.
             </p>
             <div className="flex items-center justify-center gap-4">
               <Link

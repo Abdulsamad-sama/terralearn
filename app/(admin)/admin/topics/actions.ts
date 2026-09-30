@@ -30,9 +30,9 @@ export async function saveTopic(data: unknown, id?: string) {
     revalidatePath("/explore");
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save topic error:", err);
-    if (err.code === "P2002") {
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === "P2002") {
       return { success: false, error: "A topic with this slug already exists" };
     }
     return { success: false, error: "Database error occurred" };

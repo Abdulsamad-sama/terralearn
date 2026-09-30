@@ -41,7 +41,7 @@ export async function saveSettings(data: Record<string, string>) {
     revalidatePath("/", "layout");
 
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save settings error:", err);
     return { success: false, error: "Database error occurred" };
   }

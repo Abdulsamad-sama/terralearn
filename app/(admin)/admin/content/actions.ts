@@ -6,6 +6,7 @@ import { contentSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
 
 export async function saveContent(data: unknown, id?: string) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
   const session = await requireEditor();
 
   const parsed = contentSchema.safeParse(data);
@@ -39,10 +40,10 @@ export async function saveContent(data: unknown, id?: string) {
     revalidatePath(`/explore/${fields.slug}`);
     
     return { success: true };
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Save content error:", err);
     // basic unique constraint error handle for slug
-    if (err.code === 'P2002') {
+    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === 'P2002') {
       return { success: false, error: "Slug must be unique" };
     }
     return { success: false, error: "Database error occurred" };

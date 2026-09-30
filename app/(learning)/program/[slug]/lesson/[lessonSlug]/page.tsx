@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import Link from "next/link";
-import Image from "next/image";
+// import Image from "next/image";
 import { UserMenu } from "@/components/UserMenu";
 import { ChevronLeft, ChevronRight, CheckCircle2, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";

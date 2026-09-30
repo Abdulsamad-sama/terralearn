@@ -26,7 +26,7 @@ export default async function EditPagePage({ params }: { params: Promise<{ id: s
         </div>
       </div>
       
-      <PageForm initialData={page as any} pageId={page.id} />
+      <PageForm initialData={page} pageId={page.id} />
     </div>
   );
 }

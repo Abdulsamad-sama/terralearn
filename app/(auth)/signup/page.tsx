@@ -210,7 +210,7 @@ function SignupForm() {
             Check your email
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            We've sent a 6-digit verification code to <span className="font-semibold text-gray-900">{email}</span>
+            We&apos;ve sent a 6-digit verification code to <span className="font-semibold text-gray-900">{email}</span>
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleVerifyOtp}>
@@ -236,7 +236,7 @@ function SignupForm() {
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
                     onPaste={handleOtpPaste}
-                    className="w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-mono font-semibold rounded-lg border border-gray-300 focus:border-teal-500 focus:ring-teal-500 shadow-sm outline-none transition-colors"
+                    className="form-input w-10 h-12 sm:w-12 sm:h-14 p-0 text-center text-xl sm:text-2xl font-mono font-semibold"
                   />
                 ))}
               </div>
@@ -249,7 +249,7 @@ function SignupForm() {
                 )}
                 
                 <p>
-                  Didn't receive it?{" "}
+                  Didn&apos;t receive it?{" "}
                   <button
                     type="button"
                     onClick={handleResend}
