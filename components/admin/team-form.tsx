@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { saveTeamMember } from "@/app/(admin)/admin/team/actions";
 import { UserCombobox } from "./user-combobox";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 export function TeamForm({ initialData, memberId }: { initialData?: { name?: string; roleTitle?: string | null; bio?: string | null; photoUrl?: string | null; socialUrl?: string | null; userId?: string | null; sortOrder?: number; published?: boolean }; memberId?: string }) {
   const router = useRouter();
@@ -151,8 +152,9 @@ export function TeamForm({ initialData, memberId }: { initialData?: { name?: str
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 font-medium text-sm"
+                className="w-full flex justify-center items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
               >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? "Saving..." : "Save Profile"}
               </button>
             </div>

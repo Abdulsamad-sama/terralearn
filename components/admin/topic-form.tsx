@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveTopic } from "@/app/(admin)/admin/topics/actions";
+import { Loader2 } from "lucide-react";
 
 export function TopicForm({ initialData, topicId }: { initialData?: { name?: string; slug?: string; description?: string | null }; topicId?: string }) {
   const router = useRouter();
@@ -76,11 +77,12 @@ export function TopicForm({ initialData, topicId }: { initialData?: { name?: str
         </div>
         
         <div className="pt-4 flex justify-end">
-          <button
+            <button
             type="submit"
             disabled={loading}
-            className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 font-medium text-sm"
+            className="flex justify-center items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
           >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {loading ? "Saving..." : "Save Topic"}
           </button>
         </div>

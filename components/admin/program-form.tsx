@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveProgram } from "@/app/(admin)/admin/programs/actions";
 import { toast } from "sonner";
-import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 
 type Lesson = {
   id?: string;
@@ -405,8 +405,9 @@ export function ProgramForm({ initialData, programId }: { initialData?: { name?:
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 font-medium text-sm transition-colors"
+                className="w-full flex justify-center items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm transition-colors"
               >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? "Saving..." : "Save Program & Lessons"}
               </button>
             </div>

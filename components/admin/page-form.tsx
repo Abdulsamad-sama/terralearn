@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { savePage } from "@/app/(admin)/admin/pages/actions";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 type PageInput = {
   title: string;
@@ -112,8 +113,9 @@ export function PageForm({ initialData, pageId }: { initialData?: Partial<PageIn
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 font-medium text-sm"
+                className="w-full flex justify-center items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
               >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 {loading ? "Saving..." : "Save Page"}
               </button>
             </div>
