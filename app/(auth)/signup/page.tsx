@@ -76,13 +76,24 @@ function SignupForm() {
       return;
     }
 
-    toast.success("Account created!", {
-      description: "Please check your email for the verification code.",
+    const { error: sendError } = await emailOtp.sendVerificationOtp({
+      email,
+      type: "email-verification"
     });
+
+    if (sendError) {
+      toast.error("Account created, but failed to send OTP", {
+        description: sendError.message || "Please click Resend to try again.",
+      });
+    } else {
+      toast.success("Account created!", {
+        description: "Please check your email for the verification code.",
+      });
+    }
 
     setStep("otp");
     setCountdown(300);
-    setResendCooldown(60);
+    setResendCooldown(30);
     setLoading(false);
   };
 

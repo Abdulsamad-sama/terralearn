@@ -25,11 +25,14 @@ export const auth = betterAuth({
         const { sendVerificationOtpEmail } = await import("@/lib/email");
         await sendVerificationOtpEmail(email, otp);
       },
-      sendVerificationOnSignUp: true,
+      sendVerificationOnSignUp: false,
       overrideDefaultEmailVerification: true,
     }),
   ],
   user: {
+    deleteUser: {
+      enabled: true,
+    },
     additionalFields: {
       role: {
         type: "string",
@@ -59,21 +62,48 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          // If the user is already verified upon creation (e.g. OAuth)
+          if (user.emailVerified) {
+            try {
+              const { sendWelcomeEmail } = await import("@/lib/email");
+              await sendWelcomeEmail(user.email, user.name || undefined);
+            } catch (error) {
+              console.error("Failed to send welcome email on creation:", error);
+            }
+          }
+        }
+      },
+      update: {
+        after: async (user, oldUser) => {
+          // If the user's email just became verified
+          if (user.emailVerified && !oldUser?.emailVerified) {
+            try {
+              const { sendWelcomeEmail } = await import("@/lib/email");
+              await sendWelcomeEmail(user.email, user.name || undefined);
+            } catch (error) {
+              console.error("Failed to send welcome email on verification:", error);
+            }
+          }
+        }
+      }
+    },
     session: {
       create: {
         after: async (session) => {
           try {
             const { prisma } = await import("@/lib/prisma");
-            const { sendLoginEmail, sendWelcomeEmail } = await import("@/lib/email");
+            const { sendLoginEmail } = await import("@/lib/email");
             
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
-              select: { id: true, email: true, name: true, createdAt: true }
+              select: { id: true, email: true, name: true }
             });
             
             if (!user || !user.email) return;
 
-            // Log this login event internally
             const metadata = {
               userAgent: session.userAgent || "unknown",
               ipAddress: session.ipAddress || "unknown"
@@ -88,17 +118,6 @@ export const auth = betterAuth({
               take: 50
             });
 
-            const isFirstLogin = previousLogins.length === 0;
-
-            let isNewDeviceOrIP = true;
-            for (const log of previousLogins) {
-              const logMeta = log.metadata as Record<string, unknown>;
-              if (logMeta && (logMeta.userAgent === metadata.userAgent || logMeta.ipAddress === metadata.ipAddress)) {
-                isNewDeviceOrIP = false;
-                break;
-              }
-            }
-
             // Always log the new login
             await prisma.auditLog.create({
               data: {
@@ -110,15 +129,14 @@ export const auth = betterAuth({
               }
             });
 
-            if (isFirstLogin) {
-              await sendWelcomeEmail(user.email, user.name || undefined);
-            } else {
-              const timeSinceCreation = Date.now() - user.createdAt.getTime();
-              // Only alert if account is older than 5 minutes (skip signup login)
-              if (timeSinceCreation > 5 * 60 * 1000) {
-                if (isNewDeviceOrIP) {
-                  await sendLoginEmail(user.email, user.name || undefined);
-                }
+            if (previousLogins.length > 0) {
+              const isNewDevice = !previousLogins.some((log) => {
+                const logMeta = log.metadata as Record<string, unknown>;
+                return logMeta?.userAgent === metadata.userAgent;
+              });
+
+              if (isNewDevice) {
+                await sendLoginEmail(user.email, user.name || undefined);
               }
             }
           } catch (error) {

@@ -26,13 +26,16 @@ function VerifyEmailForm() {
   const [countdown, setCountdown] = useState(300); // 5 mins
   const [resendCooldown, setResendCooldown] = useState(60); // 60 seconds
 
+  const hasRequested = useRef(false);
+
   // Automatically request OTP if email is provided via query param
   useEffect(() => {
-    if (defaultEmail && step === "verify") {
+    if (defaultEmail && step === "verify" && !hasRequested.current) {
+      hasRequested.current = true;
       handleRequestOtp(defaultEmail);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultEmail]);
+  }, [defaultEmail, step]);
 
   useEffect(() => {
     if (step === "verify" && countdown > 0) {
@@ -114,7 +117,7 @@ function VerifyEmailForm() {
       setError("Please enter all 6 digits");
       return;
     }
-    
+
     setLoading(true);
     setError("");
 
@@ -161,7 +164,7 @@ function VerifyEmailForm() {
     return (
       <>
         <div className="mb-4">
-          <button 
+          <button
             onClick={() => setStep("request")}
             className="flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
           >
@@ -204,14 +207,14 @@ function VerifyEmailForm() {
                   />
                 ))}
               </div>
-              
+
               <div className="mt-8 flex flex-col items-center justify-center gap-2 text-sm text-gray-500">
                 {countdown > 0 ? (
                   <p>Code expires in <span className="font-medium text-gray-900">{formatTime(countdown)}</span></p>
                 ) : (
                   <p className="text-red-500">Code expired</p>
                 )}
-                
+
                 <p>
                   Didn&apos;t receive it?{" "}
                   <button
@@ -230,12 +233,12 @@ function VerifyEmailForm() {
             <button
               type="submit"
               disabled={loading || otpParts.join("").length < 6}
-              className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 transition-colors"
+              className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? "Verifying..." : "Verify email"}
             </button>
           </div>
-        </form>
+        </form >
       </>
     );
   }
