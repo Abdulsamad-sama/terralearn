@@ -28,7 +28,7 @@ export function StatusSelect({ inquiryId, currentStatus }: { inquiryId: string, 
 
   return (
     <Select value={value} onValueChange={handleChange} disabled={loading}>
-      <SelectTrigger className="w-[130px] h-8 text-xs">
+      <SelectTrigger className="w-32.5 h-8 text-xs">
         <SelectValue placeholder="Status" />
       </SelectTrigger>
       <SelectContent>

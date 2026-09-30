@@ -34,7 +34,7 @@ export function RoleSelect({ userId, currentRole, isSelf }: { userId: string, cu
 
   return (
     <Select value={value} onValueChange={handleChange} disabled={loading || isSelf}>
-      <SelectTrigger className="w-[140px] h-8 text-xs">
+      <SelectTrigger className="w-35 h-8 text-xs">
         <SelectValue placeholder="Role" />
       </SelectTrigger>
       <SelectContent>
