@@ -15,18 +15,19 @@ export default function UploadVideoPage() {
   const [title, setTitle] = useState("");
 
 
-
-  useEffect(() => {
-    async function initUpload() {
+  const generateUploadUrl = async () => {
+    try {
       const res = await createDirectUpload();
       if (res.success && res.uploadUrl && res.videoId) {
         setUploadData({ url: res.uploadUrl, videoId: res.videoId });
-      } else {
-        setError(res.error || "Failed to initialize upload.");
+        return res.uploadUrl;
       }
+      throw new Error(res.error || "Failed to initialize upload.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Upload error");
+      throw e;
     }
-    initUpload();
-  }, []);
+  };
 
   const handleUploadSuccess = async () => {
     setStatus("success");
@@ -54,11 +55,7 @@ export default function UploadVideoPage() {
           </div>
         )}
 
-        {!uploadData && !error && (
-          <div className="text-gray-500 py-8 text-center animate-pulse">Initializing secure upload connection...</div>
-        )}
-
-        {uploadData && status !== "success" && (
+        {status !== "success" && (
           <div className="space-y-6 max-w-md mx-auto">
             <div className="space-y-2">
               <Label htmlFor="title">Video Title</Label>
@@ -76,7 +73,7 @@ export default function UploadVideoPage() {
 
             <div className="border-t border-gray-200 pt-6 mt-6">
               <MuxUploader 
-                endpoint={uploadData.url} 
+                endpoint={generateUploadUrl} 
                 onSuccess={handleUploadSuccess}
                 onUploadStart={() => setStatus("uploading")}
                 className="w-full"
