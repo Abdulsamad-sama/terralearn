@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import MuxPlayer from "@mux/mux-player-react";
 import { Badge } from "@/components/ui/badge";
 import { EditTitleForm } from "./edit-title-form";
+import { CopyButton } from "./copy-button";
 
 export default async function VideoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
@@ -75,9 +76,26 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
 
               <div className="space-y-1">
                 <p className="text-sm text-gray-500 font-medium">Playback ID</p>
-                <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded inline-block">
-                  {video.muxPlaybackId || "N/A"}
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded inline-block truncate max-w-[200px]">
+                    {video.muxPlaybackId || "N/A"}
+                  </p>
+                  {video.muxPlaybackId && (
+                    <CopyButton text={video.muxPlaybackId} label="Copy ID" />
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1 md:col-span-2">
+                <p className="text-sm text-gray-500 font-medium">Streaming URL (For Content)</p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded flex-1 truncate">
+                    {video.muxPlaybackId ? `https://stream.mux.com/${video.muxPlaybackId}.m3u8` : "Processing... check back soon."}
+                  </p>
+                  {video.muxPlaybackId && (
+                    <CopyButton text={`https://stream.mux.com/${video.muxPlaybackId}.m3u8`} label="Copy URL" />
+                  )}
+                </div>
               </div>
 
               <div className="space-y-1">
