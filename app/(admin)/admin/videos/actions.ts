@@ -11,7 +11,6 @@ export async function createDirectUpload() {
     const upload = await mux.video.uploads.create({
       new_asset_settings: {
         playback_policy: ["public"],
-        mp4_support: "standard", // Optional but good for download links
       },
       cors_origin: "*",
     });

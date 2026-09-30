@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import MuxUploader from "@mux/mux-uploader-react";
 import { createDirectUpload, updateVideoTitle } from "@/app/(admin)/admin/videos/actions";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -12,8 +13,6 @@ export default function UploadVideoPage() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "uploading" | "success">("idle");
   const [title, setTitle] = useState("");
-  const [progress, setProgress] = useState(0);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
 
 
@@ -34,40 +33,6 @@ export default function UploadVideoPage() {
     if (uploadData?.videoId && title) {
       await updateVideoTitle(uploadData.videoId, title);
     }
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !uploadData) return;
-
-    setStatus("uploading");
-    
-    const xhr = new XMLHttpRequest();
-    
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) {
-        const percentComplete = Math.round((event.loaded / event.total) * 100);
-        setProgress(percentComplete);
-      }
-    };
-
-    xhr.onload = async () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        await handleUploadSuccess();
-      } else {
-        setError("Upload failed. Please try again.");
-        setStatus("idle");
-      }
-    };
-
-    xhr.onerror = () => {
-      setError("Network error occurred during upload.");
-      setStatus("idle");
-    };
-
-    xhr.open("PUT", uploadData.url, true);
-    xhr.setRequestHeader("Content-Type", file.type);
-    xhr.send(file);
   };
 
   return (
@@ -110,35 +75,15 @@ export default function UploadVideoPage() {
             </div>
 
             <div className="border-t border-gray-200 pt-6 mt-6">
-              <input
-                type="file"
-                accept="video/*"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                disabled={status === "uploading"}
-                className="block w-full text-sm text-gray-500
-                  file:mr-4 file:py-2 file:px-4
-                  file:rounded-md file:border-0
-                  file:text-sm file:font-semibold
-                  file:bg-teal-50 file:text-teal-700
-                  hover:file:bg-teal-100
-                  cursor-pointer
-                "
+              <MuxUploader 
+                endpoint={uploadData.url} 
+                onSuccess={handleUploadSuccess}
+                onUploadStart={() => setStatus("uploading")}
+                className="w-full"
               />
-              {status === "uploading" && (
-                <div className="mt-4 space-y-2">
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>Uploading...</span>
-                    <span>{progress}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-2.5">
-                    <div className="bg-teal-600 h-2.5 rounded-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
-                  </div>
-                </div>
-              )}
               {status === "idle" && (
-                <p className="text-sm text-gray-500 mt-4">
-                  Select a local video file to upload directly to Mux. Once processing is complete, you can copy the streaming URL.
+                <p className="text-sm text-center text-gray-500 mt-4">
+                  Select a local video file from your computer or phone to begin uploading directly to Mux.
                 </p>
               )}
             </div>
@@ -153,23 +98,12 @@ export default function UploadVideoPage() {
               </svg>
             </div>
             <h2 className="text-xl font-semibold text-gray-900">Upload Complete!</h2>
-            <p className="text-gray-500 mb-6">Your video has been uploaded and is now being processed.</p>
-            
-            <div className="bg-gray-50 p-4 rounded-lg text-left max-w-sm mx-auto mb-6">
-              <p className="text-sm font-medium text-gray-900 mb-2">Next steps:</p>
-              <ul className="text-sm text-gray-600 space-y-1 list-disc pl-4">
-                <li>Go to the Video Details page</li>
-                <li>Wait a moment for Mux to process</li>
-                <li>Copy the Playback ID or Streaming URL</li>
-                <li>Paste it into your content editor</li>
-              </ul>
-            </div>
-
-            <div className="pt-4 flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href={`/admin/videos/${uploadData?.videoId}`} className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-700 font-medium text-sm flex items-center justify-center">
-                Go to Video Details
+            <p className="text-gray-500">Your video is now being processed by Mux.</p>
+            <div className="pt-4 flex gap-4 justify-center">
+              <Link href={`/admin/videos/${uploadData?.videoId}`} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-200 font-medium text-sm">
+                View Video Details
               </Link>
-              <button onClick={() => window.location.reload()} className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50 font-medium text-sm">
+              <button onClick={() => window.location.reload()} className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 font-medium text-sm">
                 Upload Another
               </button>
             </div>
