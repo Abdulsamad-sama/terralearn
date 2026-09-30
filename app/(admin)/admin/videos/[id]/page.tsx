@@ -6,6 +6,7 @@ import MuxPlayer from "@mux/mux-player-react";
 import { Badge } from "@/components/ui/badge";
 import { EditTitleForm } from "./edit-title-form";
 import { CopyButton } from "./copy-button";
+import { DeleteVideoButton } from "./delete-video-button";
 
 export default async function VideoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
@@ -31,14 +32,17 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/videos" className="text-gray-500 hover:text-gray-900">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Video Details</h1>
-          <p className="text-gray-500 mt-1">Manage video properties and preview.</p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/admin/videos" className="text-gray-500 hover:text-gray-900">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Video Details</h1>
+            <p className="text-gray-500 mt-1">Manage video properties and preview.</p>
+          </div>
         </div>
+        <DeleteVideoButton videoId={video.id} />
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">

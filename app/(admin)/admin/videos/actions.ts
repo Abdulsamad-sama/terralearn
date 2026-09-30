@@ -63,3 +63,33 @@ export async function updateVideoTitle(videoId: string, title: string) {
     return { success: false, error: "Failed to update video title." };
   }
 }
+
+export async function deleteVideo(videoId: string) {
+  await requireEditor();
+  try {
+    const video = await prisma.video.findUnique({
+      where: { id: videoId },
+    });
+
+    if (!video) {
+      return { success: false, error: "Video not found" };
+    }
+
+    if (video.muxAssetId) {
+      try {
+        await mux.video.assets.delete(video.muxAssetId);
+      } catch (err) {
+        console.error("Failed to delete Mux asset (may already be deleted):", err);
+      }
+    }
+
+    await prisma.video.delete({
+      where: { id: videoId },
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("Delete video error:", error);
+    return { success: false, error: "Failed to delete video" };
+  }
+}
