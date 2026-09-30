@@ -3,6 +3,8 @@ import Image from "next/image";
 import { BookOpen, Users, Video, LayoutDashboard, FolderTree, GraduationCap, FileText, Mail, Activity, Settings, LayoutTemplate, HelpCircle } from "lucide-react";
 import { UserMenu } from "@/components/UserMenu";
 
+export const dynamic = "force-dynamic";
+
 export default function AdminLayout({
   children,
 }: {
