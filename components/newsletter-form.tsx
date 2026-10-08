@@ -8,6 +8,7 @@ import { subscribeToNewsletter } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 interface NewsletterFormProps {
   source?: string;
@@ -71,36 +72,25 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-md"
     >
-      <div className="flex flex-col sm:flex-row gap-2">
-        <div className="flex-1">
-          <label htmlFor="newsletter-email" className="sr-only">
-            Email address
-          </label>
-          <input
+      <div className="flex flex-col sm:flex-row gap-2 items-start">
+        <div className="flex-1 w-full">
+          <Input
             id="newsletter-email"
             type="email"
             placeholder="Enter your email"
-            className="w-full px-4 py-3 rounded-xl border border-line bg-surface focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow"
             {...register("email")}
             disabled={isSubmitting}
-            aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "newsletter-error" : undefined}
+            error={errors.email?.message}
           />
         </div>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-primary text-white font-bold px-6 py-3 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-30"
+          className="bg-green text-white font-bold px-6 py-3 rounded-xl hover:bg-green/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-30 shrink-0"
         >
           {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Subscribe"}
         </button>
       </div>
-
-      {errors.email && (
-        <p id="newsletter-error" className="text-red-500 text-sm mt-2">
-          {errors.email.message}
-        </p>
-      )}
 
       {error && (
         <p className="text-red-500 text-sm mt-2 bg-red-50 p-2 rounded-lg border border-red-100">

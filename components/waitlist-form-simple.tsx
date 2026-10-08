@@ -7,6 +7,7 @@ import { simpleWaitlistSchema, SimpleWaitlistInput } from "@/lib/validations/con
 import { joinWaitlistSimple } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
 
 export function WaitlistFormSimple() {
   const [success, setSuccess] = useState(false);
@@ -62,28 +63,21 @@ export function WaitlistFormSimple() {
       className="w-full max-w-md"
       noValidate
     >
-      <div className="flex flex-col sm:flex-row gap-2">
-        <div className="flex-1">
-          <label htmlFor="simple-waitlist-email" className="sr-only">
-            Email address
-          </label>
-          <input
+      <div className="flex flex-col sm:flex-row gap-2 items-start">
+        <div className="flex-1 w-full">
+          <Input
             id="simple-waitlist-email"
             type="email"
             placeholder="Your email address"
             {...register("email")}
             disabled={isSubmitting}
-            aria-invalid={!!errors.email}
-            className="w-full p-[15px_16px] border border-[#cbd9d0] rounded-[13px] text-ink bg-white outline-none focus:ring-2 focus:ring-accent/60 transition-shadow disabled:opacity-60"
+            error={errors.email?.message}
           />
-          {errors.email && (
-            <p className="text-red-300 text-sm mt-1">{errors.email.message}</p>
-          )}
         </div>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center px-5 py-3.5 rounded-full font-extrabold bg-accent text-ink hover:bg-accent/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed shrink-0"
+          className="inline-flex items-center justify-center px-5 py-3.5 rounded-full font-extrabold bg-brand-accent text-ink hover:bg-brand-accent/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed shrink-0"
         >
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Join the waitlist"}
         </button>
