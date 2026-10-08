@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, LayoutDashboard } from "lucide-react";
@@ -18,10 +18,6 @@ const GROUP_LABELS: Record<NavGroup, string> = {
 export function MobileNav({ role }: { role?: string | null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   const userRole = (role || "EDITOR") as UserRole;
 
@@ -42,6 +38,7 @@ export function MobileNav({ role }: { role?: string | null }) {
           <nav className="p-4 space-y-1" aria-label="Mobile CMS Navigation">
             <Link
               href="/admin"
+              onClick={() => setOpen(false)}
               aria-current={pathname === "/admin" ? "page" : undefined}
               className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md ${pathname === "/admin" ? "text-gray-900 bg-teal-50" : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"}`}
             >
@@ -63,6 +60,7 @@ export function MobileNav({ role }: { role?: string | null }) {
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={() => setOpen(false)}
                       aria-current={pathname.startsWith(item.href) ? "page" : undefined}
                       className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md ${pathname.startsWith(item.href) ? "text-gray-900 bg-teal-50" : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"}`}
                     >
