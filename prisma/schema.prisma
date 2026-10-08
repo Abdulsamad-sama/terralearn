@@ -78,36 +78,31 @@ model MuxVideo {
 
 /// Video/story content — the primary editorial unit on TerraLearn.
 model Content {
-  id              String         @id @default(cuid())
-  type            ContentType
-  status          ContentStatus  @default(DRAFT)
-  title           String
-  slug            String         @unique
-  excerpt         String?
-  description     String?
-  body            Json?
-  coverMediaId    String?
-  cover           Media?         @relation("ContentCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
-  authorId        String?
-  author          TeamMember?    @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  articleFormat   ArticleFormat?
-  ageMin          Int?
-  ageMax          Int?
-  featured        Boolean        @default(false)
-  publishedAt     DateTime?
-  seoTitle        String?
-  seoDescription  String?
-  transcript      String?
-  captionsUrl     String?
-  // Legacy columns — kept during Switch step, dropped in Migration 3:
-  thumbnailUrl    String?
-  videoUrl        String?
-  videoId         String?
-  durationSeconds Int?
-  muxVideo        MuxVideo?      @relation("ContentMuxVideo")
-  topics          ContentTopic[]
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id             String         @id @default(cuid())
+  type           ContentType
+  status         ContentStatus  @default(DRAFT)
+  title          String
+  slug           String         @unique
+  excerpt        String?
+  description    String?
+  body           Json?
+  coverMediaId   String?
+  cover          Media?         @relation("ContentCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  authorId       String?
+  author         TeamMember?    @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  articleFormat  ArticleFormat?
+  ageMin         Int?
+  ageMax         Int?
+  featured       Boolean        @default(false)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  transcript     String?
+  captionsUrl    String?
+  muxVideo       MuxVideo?      @relation("ContentMuxVideo")
+  topics         ContentTopic[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
 
   @@index([status, publishedAt])
   @@index([type, status])
@@ -163,7 +158,6 @@ model Page {
   body           String?
   seoTitle       String?
   seoDescription String?
-  published      Boolean   @default(false)
   publishedAt    DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt

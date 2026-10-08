@@ -3,7 +3,7 @@ import { PageInput } from '@/lib/validations/content';
 
 export async function getPublishedPageBySlug(slug: string) {
   return prisma.page.findFirst({
-    where: { slug, published: true },
+    where: { slug, status: 'PUBLISHED' },
   });
 }
 

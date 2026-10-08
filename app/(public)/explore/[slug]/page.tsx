@@ -44,7 +44,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
   const allContent = await getPublishedContent({ topicSlug: primaryTopic?.slug });
   const relatedContent = allContent.filter(c => c.id !== content.id).slice(0, 3);
 
-  const durationSec = content.muxVideo?.durationSeconds ?? content.durationSeconds ?? null;
+  const durationSec = content.muxVideo?.durationSeconds ?? null;
   const duration = formatDuration(durationSec);
   const ageRange =
     content.ageMin && content.ageMax
@@ -53,7 +53,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       ? `${content.ageMin}+`
       : null;
 
-  const thumbnailUrl = content.cover?.url || content.muxVideo?.thumbnailUrl || content.thumbnailUrl || null;
+  const thumbnailUrl = content.cover?.url || content.muxVideo?.thumbnailUrl || null;
   const playbackId = content.muxVideo?.playbackId;
 
   return (
@@ -95,13 +95,6 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
               className="w-full h-full border-0"
               allow="autoplay; fullscreen; encrypted-media"
               allowFullScreen
-            />
-          ) : content.videoUrl ? (
-            <video
-              src={content.videoUrl}
-              controls
-              poster={thumbnailUrl || undefined}
-              className="w-full h-full object-contain"
             />
           ) : (
             <>

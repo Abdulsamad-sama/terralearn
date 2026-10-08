@@ -55,12 +55,12 @@ export default async function AdminPagesPage() {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        item.published
+                        item.status === "PUBLISHED"
                           ? "bg-green-100 text-green-800"
                           : "bg-gray-100 text-gray-800"
                       }`}
                     >
-                      {item.published ? "Published" : "Draft"}
+                      {item.status === "PUBLISHED" ? "Published" : "Draft"}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
