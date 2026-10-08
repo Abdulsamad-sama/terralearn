@@ -62,61 +62,93 @@ enum MediaType {
 // Core Editorial Models
 // ---------------------------------------------------------------------------
 
+model MuxVideo {
+  id               String         @id @default(cuid())
+  contentId        String         @unique
+  content          Content        @relation("ContentMuxVideo", fields: [contentId], references: [id], onDelete: Cascade)
+  providerUploadId String?        @unique
+  providerAssetId  String?        @unique
+  playbackId       String?        @unique
+  status           MuxVideoStatus @default(PREPARING)
+  durationSeconds  Float?
+  thumbnailUrl     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
 /// Video/story content — the primary editorial unit on TerraLearn.
 model Content {
-  id              String        @id @default(cuid())
+  id              String         @id @default(cuid())
+  type            ContentType
+  status          ContentStatus  @default(DRAFT)
   title           String
-  slug            String        @unique
+  slug            String         @unique
   excerpt         String?
   description     String?
-  thumbnailUrl    String?
-  videoUrl        String?
-  transcript      String?
-  captionsUrl     String?
-  durationSeconds Int?
+  body            Json?
+  coverMediaId    String?
+  cover           Media?         @relation("ContentCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  authorId        String?
+  author          TeamMember?    @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  articleFormat   ArticleFormat?
   ageMin          Int?
   ageMax          Int?
-  status          ContentStatus @default(DRAFT)
+  featured        Boolean        @default(false)
   publishedAt     DateTime?
-  featured        Boolean       @default(false)
   seoTitle        String?
   seoDescription  String?
-  topics          Topic[]
+  transcript      String?
+  captionsUrl     String?
+  // Legacy columns — kept during Switch step, dropped in Migration 3:
+  thumbnailUrl    String?
+  videoUrl        String?
   videoId         String?
-  video           Video?        @relation(fields: [videoId], references: [id], onDelete: SetNull)
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  durationSeconds Int?
+  muxVideo        MuxVideo?      @relation("ContentMuxVideo")
+  topics          ContentTopic[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
-  @@index([status])
-  @@index([featured])
-  @@index([publishedAt])
+  @@index([status, publishedAt])
+  @@index([type, status])
+  @@index([featured, publishedAt])
+}
+
+model ContentTopic {
+  contentId String
+  topicId   String
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  topic     Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([contentId, topicId])
 }
 
 /// A category or theme that content can be tagged with.
 model Topic {
-  id          String    @id @default(cuid())
+  id          String         @id @default(cuid())
   name        String
-  slug        String    @unique
+  slug        String         @unique
   description String?
-  contents    Content[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  contents    ContentTopic[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
 }
 
 /// A member of the TerraLearn team, displayed on the About page.
 model TeamMember {
-  id        String   @id @default(cuid())
-  userId    String?  @unique
+  id        String    @id @default(cuid())
+  userId    String?   @unique
   name      String
   roleTitle String?
   bio       String?
   photoUrl  String?
   socialUrl String?
-  sortOrder Int      @default(0)
-  published Boolean  @default(false)
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sortOrder Int       @default(0)
+  published Boolean   @default(false)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  contents  Content[] @relation("ContentAuthor")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([published, sortOrder])
 }
@@ -148,6 +180,7 @@ model Media {
   width      Int?
   height     Int?
   altText    String?
+  covers     Content[] @relation("ContentCover")
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
@@ -274,27 +307,13 @@ model Program {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  actorId   String?
-  action    String
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
   entityType String
-  entityId  String
-  metadata  Json?
-  createdAt DateTime @default(now())
-}
-
-model Video {
-  id              String   @id @default(cuid())
-  title           String
-  muxUploadId     String?  @unique
-  muxAssetId      String?  @unique
-  muxPlaybackId   String?  @unique
-  status          String   @default("preparing")
-  durationSeconds Float?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  contents        Content[]
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
 }
 
 /// Key-value store for global CMS settings (e.g., site name, defaults)
