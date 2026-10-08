@@ -1,13 +1,29 @@
 "use server";
 
-import { requireEditor } from "@/lib/auth-check";
+import { requireRole } from "@/lib/auth-check";
 import { mux } from "@/lib/mux";
 import { prisma } from "@/lib/prisma";
+import { MuxVideoStatus } from "@prisma/client";
 
-export async function createDirectUpload() {
-  await requireEditor();
+export async function createDirectUpload(title?: string, contentId?: string) {
+  await requireRole("ADMIN", "EDITOR");
 
   try {
+    let targetContentId = contentId;
+    if (!targetContentId) {
+      const videoTitle = title?.trim() || "Untitled Video";
+      const slug = `video-${Date.now()}`;
+      const content = await prisma.content.create({
+        data: {
+          title: videoTitle,
+          slug,
+          type: "VIDEO",
+          status: "DRAFT",
+        },
+      });
+      targetContentId = content.id;
+    }
+
     const upload = await mux.video.uploads.create({
       new_asset_settings: {
         playback_policy: ["public"],
@@ -19,17 +35,13 @@ export async function createDirectUpload() {
       throw new Error("Failed to get upload URL from Mux");
     }
 
-    const video = await prisma.video.create({
+    const video = await prisma.muxVideo.create({
       data: {
-        title: "Untitled Video",
-        status: "preparing",
-        muxUploadId: upload.id,
-        muxAssetId: upload.asset_id || null, 
-        // Note: asset_id might be null until processing starts, 
-        // so we might want to map the upload_id instead if we wanted to track the upload.
-        // But webhook gives us upload_id -> asset_id.
-        // Let's just create a basic record for now.
-      }
+        contentId: targetContentId,
+        status: MuxVideoStatus.PREPARING,
+        providerUploadId: upload.id,
+        providerAssetId: upload.asset_id || null,
+      },
     });
 
     return { 
@@ -44,30 +56,10 @@ export async function createDirectUpload() {
   }
 }
 
-export async function updateVideoTitle(videoId: string, title: string) {
-  await requireEditor();
-  
-  const trimmed = title.trim();
-  if (!trimmed || trimmed.length > 255) {
-    return { success: false, error: "Title must be between 1 and 255 characters." };
-  }
-
-  try {
-    await prisma.video.update({
-      where: { id: videoId },
-      data: { title: trimmed },
-    });
-    return { success: true };
-  } catch (error) {
-    console.error("Update video title error:", error);
-    return { success: false, error: "Failed to update video title." };
-  }
-}
-
 export async function deleteVideo(videoId: string) {
-  await requireEditor();
+  await requireRole("ADMIN", "EDITOR");
   try {
-    const video = await prisma.video.findUnique({
+    const video = await prisma.muxVideo.findUnique({
       where: { id: videoId },
     });
 
@@ -75,15 +67,15 @@ export async function deleteVideo(videoId: string) {
       return { success: false, error: "Video not found" };
     }
 
-    if (video.muxAssetId) {
+    if (video.providerAssetId) {
       try {
-        await mux.video.assets.delete(video.muxAssetId);
+        await mux.video.assets.delete(video.providerAssetId);
       } catch (err) {
         console.error("Failed to delete Mux asset (may already be deleted):", err);
       }
     }
 
-    await prisma.video.delete({
+    await prisma.muxVideo.delete({
       where: { id: videoId },
     });
 

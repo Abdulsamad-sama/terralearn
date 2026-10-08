@@ -21,7 +21,7 @@ const optionalUrl = z
 /** Optional string that coerces empty/whitespace to null. */
 const optionalText = z
   .string()
-  .max(10_000)
+  .max(100_000)
   .optional()
   .nullable()
   .transform((v) => (v?.trim() === '' ? null : v ?? null));
@@ -37,11 +37,16 @@ const shortOptionalText = z
 // ─── Content ─────────────────────────────────────────────────────────────────
 
 export const contentSchema = z.object({
+  type: z.enum(['VIDEO', 'ARTICLE']).default('VIDEO'),
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
   excerpt: z.string().max(500, 'Excerpt should be under 500 characters').optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   description: optionalText,
+  articleFormat: z.enum(['EXPLAINER', 'HOW_TO', 'GUIDE', 'STORY', 'NEWS']).optional().nullable(),
+  body: z.any().optional().nullable(),
+  coverMediaId: z.string().optional().nullable(),
+  authorId: z.string().optional().nullable(),
   thumbnailUrl: optionalUrl,
   videoUrl: optionalUrl,
   transcript: optionalText,
@@ -94,6 +99,8 @@ export type TeamMemberInput = z.infer<typeof teamMemberSchema>;
 export const pageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
+  status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
+  sections: z.any().optional().nullable(),
   body: z.string().max(100_000).optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   seoTitle: z.string().max(60, 'SEO title should be under 60 characters').optional().nullable()
@@ -107,44 +114,21 @@ export type PageInput = z.infer<typeof pageSchema>;
 
 // ─── Program ─────────────────────────────────────────────────────────────────
 
-const PROGRAM_STATUSES = ['COMING_SOON', 'OPEN', 'CLOSED'] as const;
-const CURRENCIES = ['NGN', 'USD', 'EUR', 'GBP'] as const;
-
-export const lessonSchema = z.object({
-  id: z.string().optional(),
-  title: z.string().min(1, 'Title is required').max(255).trim(),
-  slug: slugField,
-  description: optionalText,
-  content: optionalText,
-  videoUrl: optionalUrl,
-  published: z.boolean().default(false),
-  orderIndex: z.number().int().default(0),
-});
-
 export const programSchema = z.object({
-  name: z.string().min(1, 'Program name is required').max(255).trim(),
+  title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
   type: z.enum(['COURSE', 'EVENT'], { message: 'Invalid type' }).default('COURSE'),
   description: optionalText,
+  targetAudience: shortOptionalText,
+  launchText: shortOptionalText,
   imageUrl: optionalUrl,
-  status: z.enum(PROGRAM_STATUSES, { message: 'Invalid status value' }),
-  price: z.preprocess(
-    (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
-    z.number().nonnegative('Price cannot be negative').max(10_000_000).optional().nullable()
-  ),
-  currency: z.enum(CURRENCIES, { message: 'Invalid currency' }).optional().nullable(),
-  lessons: z.array(lessonSchema).optional(),
+  published: z.boolean().default(false),
 });
 
 export type ProgramInput = z.infer<typeof programSchema>;
-export type LessonInput = z.infer<typeof lessonSchema>;
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 
-/**
- * Allowlist of setting keys the CMS form may write.
- * Nothing outside this set can be upserted, even if someone crafts a request.
- */
 export const ALLOWED_SETTING_KEYS = [
   'siteName',
   'defaultSeoTitle',

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth-check";
 import { BookOpen, Users, MessageSquare, Video, TrendingUp, Clock } from "lucide-react";
 import Link from "next/link";
+import { MuxVideoStatus } from "@prisma/client";
 
 function StatCard({
   label,
@@ -88,7 +89,7 @@ export default async function AdminDashboardPage() {
       by: ["status"],
       _count: { id: true },
     }),
-    prisma.video.groupBy({
+    prisma.muxVideo.groupBy({
       by: ["status"],
       _count: { id: true },
     }),
@@ -100,29 +101,30 @@ export default async function AdminDashboardPage() {
 
   // Parse content stats
   const contentStats = {
-    published: contentByStatus.find((c) => c.status === "PUBLISHED")?._count?.id ?? 0,
-    drafts: contentByStatus.find((c) => c.status === "DRAFT")?._count?.id ?? 0,
-    inReview: contentByStatus.find((c) => c.status === "READY_FOR_REVIEW")?._count?.id ?? 0,
+    published: contentByStatus.find((c: { status: string; _count: { id: number } }) => c.status === "PUBLISHED")?._count?.id ?? 0,
+    drafts: contentByStatus.find((c: { status: string; _count: { id: number } }) => c.status === "DRAFT")?._count?.id ?? 0,
+    inReview: contentByStatus.find((c: { status: string; _count: { id: number } }) => c.status === "READY_FOR_REVIEW")?._count?.id ?? 0,
   };
 
   // Parse inquiry stats
   const inquiryStats = {
-    pending: inquiryByStatus.find((i) => i.status === "PENDING")?._count?.id ?? 0,
-    responded: inquiryByStatus.find((i) => i.status === "RESPONDED")?._count?.id ?? 0,
-    closed: inquiryByStatus.find((i) => i.status === "CLOSED")?._count?.id ?? 0,
+    pending: inquiryByStatus.find((i: { status: string; _count: { id: number } }) => i.status === "PENDING")?._count?.id ?? 0,
+    responded: inquiryByStatus.find((i: { status: string; _count: { id: number } }) => i.status === "RESPONDED")?._count?.id ?? 0,
+    closed: inquiryByStatus.find((i: { status: string; _count: { id: number } }) => i.status === "CLOSED")?._count?.id ?? 0,
   };
 
   // Parse video stats
   const videoStats = {
-    processing: videoByStatus.filter((v) => v.status === "processing" || v.status === "preparing")
-      .reduce((sum, v) => sum + (v._count?.id ?? 0), 0),
-    ready: videoByStatus.find((v) => v.status === "ready")?._count?.id ?? 0,
+    processing: videoByStatus
+      .filter((v: { status: MuxVideoStatus; _count: { id: number } }) => v.status === MuxVideoStatus.PROCESSING || v.status === MuxVideoStatus.PREPARING)
+      .reduce((sum: number, v: { _count: { id: number } }) => sum + (v._count?.id ?? 0), 0),
+    ready: videoByStatus.find((v: { status: MuxVideoStatus; _count: { id: number } }) => v.status === MuxVideoStatus.READY)?._count?.id ?? 0,
   };
 
   // Fetch actor names for audit log entries
   const actorIds = recentActivity
-    .map((a) => a.actorUserId)
-    .filter((id): id is string => id !== null);
+    .map((a: { actorId: string | null }) => a.actorId)
+    .filter((id: string | null): id is string => id !== null);
 
   const actors = actorIds.length > 0
     ? await prisma.user.findMany({
@@ -131,7 +133,7 @@ export default async function AdminDashboardPage() {
       })
     : [];
 
-  const actorMap = new Map(actors.map((a) => [a.id, a.name]));
+  const actorMap = new Map(actors.map((a: { id: string; name: string }) => [a.id, a.name]));
 
   return (
     <div className="space-y-8">
@@ -241,16 +243,16 @@ export default async function AdminDashboardPage() {
               No activity recorded yet. Actions like publishing content or uploading videos will appear here.
             </div>
           ) : (
-            recentActivity.map((log) => (
+            recentActivity.map((log: { id: string; actorId: string | null; action: string; entityType: string; entityId: string; createdAt: Date }) => (
               <div key={log.id} className="px-5 py-3.5 flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-bold shrink-0 mt-0.5">
-                    {(actorMap.get(log.actorUserId ?? "") ?? "S")[0].toUpperCase()}
+                    {(actorMap.get(log.actorId ?? "") ?? "S")[0]?.toUpperCase() ?? "S"}
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm text-gray-900">
                       <span className="font-medium">
-                        {actorMap.get(log.actorUserId ?? "") ?? "System"}
+                        {actorMap.get(log.actorId ?? "") ?? "System"}
                       </span>{" "}
                       <span className="text-gray-600">
                         {log.action.toLowerCase()}{" "}

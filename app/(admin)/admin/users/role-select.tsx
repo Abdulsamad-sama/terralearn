@@ -9,7 +9,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-
+import type { UserRole } from "@prisma/client";
 
 export function RoleSelect({ userId, currentRole, isSelf }: { userId: string, currentRole: string | null, isSelf: boolean }) {
   const [loading, setLoading] = useState(false);
@@ -23,7 +23,7 @@ export function RoleSelect({ userId, currentRole, isSelf }: { userId: string, cu
     }
     setLoading(true);
     setValue(newRole);
-    const roleValue = newRole === "NONE" ? null : newRole as "ADMIN" | "EDITOR" | "STUDENT" | "SCHOOL_ADMIN";
+    const roleValue = newRole === "NONE" ? null : (newRole as UserRole);
     const result = await updateUserRole(userId, roleValue);
     setLoading(false);
     if (!result.success) {

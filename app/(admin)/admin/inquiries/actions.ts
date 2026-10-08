@@ -1,11 +1,11 @@
 "use server";
 
-import { requireEditor } from "@/lib/auth-check";
+import { requireRole } from "@/lib/auth-check";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function updateInquiryStatus(inquiryId: string, status: string) {
-  const session = await requireEditor();
+  const userId = await requireRole("ADMIN", "EDITOR");
 
   try {
     await prisma.inquiry.update({
@@ -16,7 +16,7 @@ export async function updateInquiryStatus(inquiryId: string, status: string) {
     // Log audit action
     await prisma.auditLog.create({
       data: {
-        actorUserId: session.user.id,
+        actorId: userId,
         action: "UPDATE_INQUIRY_STATUS",
         entityType: "INQUIRY",
         entityId: inquiryId,

@@ -81,7 +81,7 @@ export const auth = betterAuth({
             if (user.emailVerified) {
               const welcomeLog = await prisma.auditLog.findFirst({
                 where: {
-                  actorUserId: user.id,
+                  actorId: user.id,
                   action: "WELCOME_EMAIL_SENT"
                 }
               });
@@ -90,7 +90,7 @@ export const auth = betterAuth({
                 await sendWelcomeEmail(user.email, user.name || undefined);
                 await prisma.auditLog.create({
                   data: {
-                    actorUserId: user.id,
+                    actorId: user.id,
                     action: "WELCOME_EMAIL_SENT",
                     entityType: "USER",
                     entityId: user.id,
@@ -109,7 +109,7 @@ export const auth = betterAuth({
 
             const previousLogins = await prisma.auditLog.findMany({
               where: {
-                actorUserId: user.id,
+                actorId: user.id,
                 action: "LOGIN",
               },
               orderBy: { createdAt: 'desc' },
@@ -119,7 +119,7 @@ export const auth = betterAuth({
             // Always log the new login
             await prisma.auditLog.create({
               data: {
-                actorUserId: user.id,
+                actorId: user.id,
                 action: "LOGIN",
                 entityType: "USER",
                 entityId: user.id,

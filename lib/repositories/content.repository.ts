@@ -1,19 +1,35 @@
 import { prisma } from '@/lib/prisma';
 import { ContentInput } from '@/lib/validations/content';
+
+const defaultContentInclude = {
+  topics: {
+    include: {
+      topic: true,
+    },
+  },
+  muxVideo: true,
+  cover: true,
+  author: true,
+};
+
 export async function getPublishedContent(filters?: { topicSlug?: string; featured?: boolean }) {
   return prisma.content.findMany({
     where: {
       status: 'PUBLISHED',
       ...(filters?.topicSlug && {
         topics: {
-          some: { slug: filters.topicSlug },
+          some: {
+            topic: {
+              slug: filters.topicSlug,
+            },
+          },
         },
       }),
       ...(filters?.featured !== undefined && {
         featured: filters.featured,
       }),
     },
-    include: { topics: true },
+    include: defaultContentInclude,
     orderBy: { publishedAt: 'desc' },
   });
 }
@@ -25,13 +41,13 @@ export async function getFeaturedContent() {
 export async function getContentBySlug(slug: string) {
   return prisma.content.findFirst({
     where: { slug, status: 'PUBLISHED' },
-    include: { topics: true },
+    include: defaultContentInclude,
   });
 }
 
 export async function getAllContent() {
   return prisma.content.findMany({
-    include: { topics: true },
+    include: defaultContentInclude,
     orderBy: { createdAt: 'desc' },
   });
 }
@@ -41,8 +57,15 @@ export async function createContent(data: ContentInput) {
   return prisma.content.create({
     data: {
       ...rest,
-      topics: topicIds ? { connect: topicIds.map(id => ({ id })) } : undefined,
+      topics: topicIds
+        ? {
+            create: topicIds.map((topicId) => ({
+              topic: { connect: { id: topicId } },
+            })),
+          }
+        : undefined,
     },
+    include: defaultContentInclude,
   });
 }
 
@@ -52,8 +75,16 @@ export async function updateContent(id: string, data: Partial<ContentInput>) {
     where: { id },
     data: {
       ...rest,
-      topics: topicIds ? { set: topicIds.map(id => ({ id })) } : undefined,
+      topics: topicIds
+        ? {
+            deleteMany: {},
+            create: topicIds.map((topicId) => ({
+              topic: { connect: { id: topicId } },
+            })),
+          }
+        : undefined,
     },
+    include: defaultContentInclude,
   });
 }
 

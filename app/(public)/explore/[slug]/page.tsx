@@ -25,7 +25,7 @@ export async function generateMetadata(props: ContentDetailPageProps) {
   });
 }
 
-function formatDuration(seconds: number | null) {
+function formatDuration(seconds: number | null | undefined) {
   if (!seconds) return null;
   const mins = Math.floor(seconds / 60);
   return `${mins} min`;
@@ -39,18 +39,22 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
     notFound();
   }
 
-  // Get related content (same primary topic, excluding this one)
-  const primaryTopic = content.topics[0];
+  const topicsList = content.topics.map(t => t.topic);
+  const primaryTopic = topicsList[0];
   const allContent = await getPublishedContent({ topicSlug: primaryTopic?.slug });
   const relatedContent = allContent.filter(c => c.id !== content.id).slice(0, 3);
 
-  const duration = formatDuration(content.durationSeconds);
+  const durationSec = content.muxVideo?.durationSeconds ?? content.durationSeconds ?? null;
+  const duration = formatDuration(durationSec);
   const ageRange =
     content.ageMin && content.ageMax
       ? `${content.ageMin}-${content.ageMax}`
       : content.ageMin
       ? `${content.ageMin}+`
       : null;
+
+  const thumbnailUrl = content.cover?.url || content.muxVideo?.thumbnailUrl || content.thumbnailUrl || null;
+  const playbackId = content.muxVideo?.playbackId;
 
   return (
     <main className="pb-20">
@@ -63,7 +67,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
 
           <div className="max-w-4xl">
             <div className="flex flex-wrap gap-2 mb-4">
-              {content.topics.map(topic => (
+              {topicsList.map(topic => (
                 <span key={topic.id} className="text-xs font-black text-green uppercase tracking-[0.08em] bg-white/10 px-3 py-1 rounded-full">
                   {topic.name}
                 </span>
@@ -85,24 +89,31 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
 
       <Container className="max-w-4xl -mt-8 relative z-10">
         <div className="aspect-video bg-black rounded-[24px] overflow-hidden shadow-2xl mb-12 relative">
-          {content.videoUrl ? (
+          {playbackId ? (
+            <iframe
+              src={`https://stream.mux.com/${playbackId}.m3u8`}
+              className="w-full h-full border-0"
+              allow="autoplay; fullscreen; encrypted-media"
+              allowFullScreen
+            />
+          ) : content.videoUrl ? (
             <video
               src={content.videoUrl}
               controls
-              poster={content.thumbnailUrl || undefined}
+              poster={thumbnailUrl || undefined}
               className="w-full h-full object-contain"
             />
           ) : (
             <>
-              {content.thumbnailUrl && (
-                <Image src={content.thumbnailUrl} alt={content.title} fill className="object-cover opacity-50" />
+              {thumbnailUrl && (
+                <Image src={thumbnailUrl} alt={content.title} fill className="object-cover opacity-50" />
               )}
               <div className="absolute inset-0 grid place-items-center">
                 <div className="text-center">
                   <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
                     <div className="w-0 h-0 border-t-8 border-b-8 border-l-14 border-y-transparent border-l-white ml-1" />
                   </div>
-                  <p className="font-bold text-white">Video unavailable</p>
+                  <p className="font-bold text-white">Video processing or unavailable</p>
                 </div>
               </div>
             </>
@@ -110,9 +121,11 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
         </div>
 
         <div className="prose prose-lg max-w-none text-ink">
-          <p className="text-xl text-muted leading-relaxed mb-12">
-            {content.excerpt}
-          </p>
+          {content.excerpt && (
+            <p className="text-xl text-muted leading-relaxed mb-12">
+              {content.excerpt}
+            </p>
+          )}
           
           {content.description && (
             <div className="mb-12">

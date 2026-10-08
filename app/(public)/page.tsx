@@ -13,7 +13,7 @@ export default async function Home() {
   const latestContent = latestContentList.slice(0, 3); // Get up to 3 latest
 
   const events = await prisma.program.findMany({
-    where: { type: 'EVENT', status: 'OPEN' },
+    where: { type: 'EVENT', published: true },
     orderBy: { createdAt: 'desc' },
     take: 3,
   });
@@ -147,13 +147,8 @@ export default async function Home() {
               events.map((event) => (
                 <article key={event.id} className="bg-card border border-line rounded-(--radius-tl) p-5.5">
                   <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Event</span>
-                  <h3 className="my-2 text-[22px] font-bold">{event.name}</h3>
+                  <h3 className="my-2 text-[22px] font-bold">{event.title}</h3>
                   {event.description && <p className="text-muted mb-4">{event.description}</p>}
-                  {event.enrollmentOpensAt && (
-                    <p className="text-sm font-bold text-gray-500 mb-4">
-                      {new Date(event.enrollmentOpensAt).toLocaleDateString()}
-                    </p>
-                  )}
                   <Link href={`/events/${event.slug}`} className="inline-block mt-2 font-bold text-green hover:underline">
                     View Details →
                   </Link>

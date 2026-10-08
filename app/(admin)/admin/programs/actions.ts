@@ -1,12 +1,12 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { requireEditor } from "@/lib/auth-check";
+import { requireRole } from "@/lib/auth-check";
 import { programSchema } from "@/lib/validations/content";
 import { revalidatePath } from "next/cache";
 
 export async function saveProgram(data: unknown, id?: string) {
-  await requireEditor();
+  await requireRole("ADMIN", "EDITOR");
 
   const parsed = programSchema.safeParse(data);
   if (!parsed.success) {
@@ -15,60 +15,16 @@ export async function saveProgram(data: unknown, id?: string) {
   }
 
   try {
-    const { lessons, ...programData } = parsed.data;
+    const programData = parsed.data;
 
     if (id) {
       await prisma.program.update({
         where: { id },
-        data: {
-          ...programData,
-          // Update lessons
-          lessons: {
-            deleteMany: {
-              id: {
-                notIn: lessons?.map((l) => l.id).filter(Boolean) as string[] || [],
-              }
-            },
-            create: lessons?.filter(l => !l.id).map(lesson => ({
-              title: lesson.title,
-              slug: lesson.slug,
-              description: lesson.description,
-              content: lesson.content,
-              videoUrl: lesson.videoUrl,
-              published: lesson.published,
-              orderIndex: lesson.orderIndex,
-            })) || [],
-            update: lessons?.filter(l => l.id).map(lesson => ({
-              where: { id: lesson.id },
-              data: {
-                title: lesson.title,
-                slug: lesson.slug,
-                description: lesson.description,
-                content: lesson.content,
-                videoUrl: lesson.videoUrl,
-                published: lesson.published,
-                orderIndex: lesson.orderIndex,
-              }
-            })) || [],
-          }
-        },
+        data: programData,
       });
     } else {
       await prisma.program.create({
-        data: {
-          ...programData,
-          lessons: {
-            create: lessons?.map(lesson => ({
-                title: lesson.title,
-                slug: lesson.slug,
-                description: lesson.description,
-                content: lesson.content,
-                videoUrl: lesson.videoUrl,
-                published: lesson.published,
-                orderIndex: lesson.orderIndex,
-            })) || []
-          }
-        },
+        data: programData,
       });
     }
 

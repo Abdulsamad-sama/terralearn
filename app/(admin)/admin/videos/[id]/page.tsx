@@ -4,14 +4,14 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import MuxPlayer from "@mux/mux-player-react";
 import { Badge } from "@/components/ui/badge";
-import { EditTitleForm } from "./edit-title-form";
 import { CopyButton } from "./copy-button";
 import { DeleteVideoButton } from "./delete-video-button";
 
 export default async function VideoDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = await params;
-  const video = await prisma.video.findUnique({
+  const video = await prisma.muxVideo.findUnique({
     where: { id: resolvedParams.id },
+    include: { content: true },
   });
 
   if (!video) {
@@ -20,12 +20,12 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "ready": return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Ready</Badge>;
-      case "errored": return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Errored</Badge>;
-      case "processing":
-      case "preparing":
-      case "uploading": 
-        return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 capitalize">{status}</Badge>;
+      case "READY": return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Ready</Badge>;
+      case "ERRORED": return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Errored</Badge>;
+      case "PROCESSING":
+      case "PREPARING":
+      case "UPLOADING": 
+        return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 capitalize">{status.toLowerCase()}</Badge>;
       default: return <Badge variant="secondary">{status}</Badge>;
     }
   };
@@ -38,7 +38,7 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Video Details</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{video.content.title}</h1>
             <p className="text-gray-500 mt-1">Manage video properties and preview.</p>
           </div>
         </div>
@@ -46,11 +46,11 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
       </div>
 
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-xs">
-        {video.muxPlaybackId ? (
+        {video.playbackId ? (
           <div className="aspect-video bg-black w-full relative">
             <MuxPlayer
-              playbackId={video.muxPlaybackId}
-              metadata={{ video_title: video.title }}
+              playbackId={video.playbackId}
+              metadata={{ video_title: video.content.title }}
               style={{ width: "100%", height: "100%" }}
             />
           </div>
@@ -69,11 +69,6 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
             <h2 className="text-sm font-semibold text-gray-900 uppercase tracking-wider mb-4">Properties</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
               <div className="space-y-1">
-                <p className="text-sm text-gray-500 font-medium">Title</p>
-                <EditTitleForm videoId={video.id} initialTitle={video.title} />
-              </div>
-              
-              <div className="space-y-1">
                 <p className="text-sm text-gray-500 font-medium">Status</p>
                 <div>{getStatusBadge(video.status)}</div>
               </div>
@@ -82,10 +77,10 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
                 <p className="text-sm text-gray-500 font-medium">Playback ID</p>
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded inline-block truncate max-w-[200px]">
-                    {video.muxPlaybackId || "N/A"}
+                    {video.playbackId || "N/A"}
                   </p>
-                  {video.muxPlaybackId && (
-                    <CopyButton text={video.muxPlaybackId} label="Copy ID" />
+                  {video.playbackId && (
+                    <CopyButton text={video.playbackId} label="Copy ID" />
                   )}
                 </div>
               </div>
@@ -94,10 +89,10 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
                 <p className="text-sm text-gray-500 font-medium">Streaming URL (For Content)</p>
                 <div className="flex items-center gap-2">
                   <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded flex-1 truncate">
-                    {video.muxPlaybackId ? `https://stream.mux.com/${video.muxPlaybackId}.m3u8` : "Processing... check back soon."}
+                    {video.playbackId ? `https://stream.mux.com/${video.playbackId}.m3u8` : "Processing... check back soon."}
                   </p>
-                  {video.muxPlaybackId && (
-                    <CopyButton text={`https://stream.mux.com/${video.muxPlaybackId}.m3u8`} label="Copy URL" />
+                  {video.playbackId && (
+                    <CopyButton text={`https://stream.mux.com/${video.playbackId}.m3u8`} label="Copy URL" />
                   )}
                 </div>
               </div>
@@ -105,7 +100,7 @@ export default async function VideoDetailPage({ params }: { params: Promise<{ id
               <div className="space-y-1">
                 <p className="text-sm text-gray-500 font-medium">Asset ID</p>
                 <p className="text-sm font-mono bg-gray-50 px-2 py-1 rounded inline-block">
-                  {video.muxAssetId || "N/A"}
+                  {video.providerAssetId || "N/A"}
                 </p>
               </div>
 

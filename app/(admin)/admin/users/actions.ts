@@ -1,26 +1,27 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth-check";
+import { requireRole } from "@/lib/auth-check";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import type { UserRole } from "@prisma/client";
 
-export async function updateUserRole(userId: string, role: "ADMIN" | "EDITOR" | "STUDENT" | "SCHOOL_ADMIN" | null) {
-  const session = await requireAdmin();
+export async function updateUserRole(userId: string, role: UserRole | null) {
+  const currentUserId = await requireRole("ADMIN");
 
-  if (session.user.id === userId && role !== "ADMIN") {
+  if (currentUserId === userId && role !== "ADMIN") {
     return { success: false, error: "You cannot demote yourself." };
   }
 
   try {
     await prisma.user.update({
       where: { id: userId },
-      data: { role: role || null },
+      data: { role },
     });
     
     // Log audit action
     await prisma.auditLog.create({
       data: {
-        actorUserId: session.user.id,
+        actorId: currentUserId,
         action: "UPDATE_ROLE",
         entityType: "USER",
         entityId: userId,

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import MuxUploader from "@mux/mux-uploader-react";
-import { createDirectUpload, updateVideoTitle } from "@/app/(admin)/admin/videos/actions";
+import { createDirectUpload } from "@/app/(admin)/admin/videos/actions";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -14,10 +14,9 @@ export default function UploadVideoPage() {
   const [status, setStatus] = useState<"idle" | "uploading" | "success">("idle");
   const [title, setTitle] = useState("");
 
-
   const generateUploadUrl = async () => {
     try {
-      const res = await createDirectUpload();
+      const res = await createDirectUpload(title);
       if (res.success && res.uploadUrl && res.videoId) {
         setUploadData({ url: res.uploadUrl, videoId: res.videoId });
         return res.uploadUrl;
@@ -31,9 +30,6 @@ export default function UploadVideoPage() {
 
   const handleUploadSuccess = async () => {
     setStatus("success");
-    if (uploadData?.videoId && title) {
-      await updateVideoTitle(uploadData.videoId, title);
-    }
   };
 
   return (
@@ -67,7 +63,7 @@ export default function UploadVideoPage() {
                 disabled={status === "uploading"}
               />
               <p className="text-xs text-gray-500">
-                You can change this later. Make it descriptive so you can find it when creating content.
+                Make it descriptive so you can find it when managing content.
               </p>
             </div>
 

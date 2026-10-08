@@ -3,7 +3,10 @@ import { prisma } from "@/lib/prisma";
 import { Plus, Video as VideoIcon } from "lucide-react";
 
 export default async function VideosPage() {
-  const videos = await prisma.video.findMany({
+  const videos = await prisma.muxVideo.findMany({
+    include: {
+      content: true,
+    },
     orderBy: { createdAt: "desc" },
   });
 
@@ -34,7 +37,7 @@ export default async function VideosPage() {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Video</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Content Title</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Playback ID</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
@@ -50,20 +53,20 @@ export default async function VideosPage() {
                       <div className="w-10 h-10 rounded bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
                         <VideoIcon className="w-5 h-5" />
                       </div>
-                      <div className="text-sm font-medium text-gray-900">{video.title}</div>
+                      <div className="text-sm font-medium text-gray-900">{video.content.title}</div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      video.status === 'ready' ? 'bg-green-100 text-green-800' :
-                      video.status === 'errored' ? 'bg-red-100 text-red-800' :
+                      video.status === 'READY' ? 'bg-green-100 text-green-800' :
+                      video.status === 'ERRORED' ? 'bg-red-100 text-red-800' :
                       'bg-yellow-100 text-yellow-800'
                     }`}>
                       {video.status}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-mono">
-                    {video.muxPlaybackId || 'N/A'}
+                    {video.playbackId || 'N/A'}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {video.durationSeconds ? `${Math.round(video.durationSeconds)}s` : 'N/A'}
