@@ -11,8 +11,9 @@ export async function saveSettings(data: Record<string, string>) {
   // 1. Strip any keys not in the allowlist before parsing (defence in depth)
   const filtered: Record<string, string> = {};
   for (const key of ALLOWED_SETTING_KEYS) {
-    if (key in data) {
-      filtered[key] = data[key];
+    const val = data[key];
+    if (val !== undefined) {
+      filtered[key] = val;
     }
   }
 

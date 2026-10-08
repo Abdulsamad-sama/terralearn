@@ -99,7 +99,10 @@ function VerifyEmailForm() {
     if (pastedData) {
       const newOtpParts = [...otpParts];
       for (let i = 0; i < pastedData.length; i++) {
-        newOtpParts[i] = pastedData[i];
+        const char = pastedData[i];
+        if (char !== undefined) {
+          newOtpParts[i] = char;
+        }
       }
       setOtpParts(newOtpParts);
       if (pastedData.length < 6) {
