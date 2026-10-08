@@ -42,6 +42,7 @@ export const auth = betterAuth({
   },
   emailAndPassword: {
     enabled: true,
+    disableSignUp: true,
     sendResetPassword: async ({ user, url }) => {
       // Import dynamically to avoid circular dependencies if any, or just use normal import
       const { sendPasswordResetEmail } = await import("@/lib/email");

@@ -7,8 +7,8 @@ type Session = typeof auth.$Infer.Session;
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only protect /admin and /dashboard routes
-  if (!pathname.startsWith("/admin") && !pathname.startsWith("/dashboard")) {
+  // Only /admin is protected — /dashboard no longer exists
+  if (!pathname.startsWith("/admin")) {
     return NextResponse.next();
   }
 
@@ -39,5 +39,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*"],
+  matcher: ["/admin/:path*"],
 };

@@ -1,30 +1,15 @@
-import { auth } from "@/lib/auth";
+import "server-only";
 import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import type { UserRole } from "@prisma/client";
 
-export async function requireAdmin() {
-  const headersList = await headers();
-  const session = await auth.api.getSession({
-    headers: headersList,
-  });
-  
-  if (!session || session.user.role !== "ADMIN") {
-    throw new Error("Unauthorized: ADMIN role required");
-  }
-  
-  return session;
-}
-
-export async function requireEditor() {
-  const headersList = await headers();
-  const session = await auth.api.getSession({
-    headers: headersList,
-  });
-  
-  if (!session || (session.user.role !== "ADMIN" && session.user.role !== "EDITOR")) {
-    throw new Error("Unauthorized: ADMIN or EDITOR role required");
-  }
-  
-  return session;
+export async function requireRole(...roles: UserRole[]): Promise<string> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect("/login");
+  const role = session.user.role as UserRole | null;
+  if (!role || !roles.includes(role)) redirect("/");
+  return session.user.id;
 }
 
 export async function getSession() {
@@ -32,4 +17,12 @@ export async function getSession() {
   return await auth.api.getSession({
     headers: headersList,
   });
+}
+
+export async function requireAdmin() {
+  return requireRole("ADMIN");
+}
+
+export async function requireEditor() {
+  return requireRole("ADMIN", "EDITOR");
 }

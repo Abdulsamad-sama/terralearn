@@ -16,7 +16,7 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = searchParams.get("callbackUrl") || "/admin";
 
   const validatePassword = (pass: string) => {
     if (pass.length < 8) return "Password must be at least 8 characters long";
@@ -181,13 +181,6 @@ function LoginForm() {
           </button>
         </div>
       </div>
-      
-      <p className="mt-8 text-center text-sm text-gray-600">
-        Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-semibold text-teal-600 hover:text-teal-500">
-          Sign up
-        </Link>
-      </p>
     </>
   );
 }

@@ -1,116 +1,67 @@
-# TerraLearn Product Requirements Document (PRD)
+# TerraLearn V1 — Product Requirements Document
 
-## 1. Product Overview
-TerraLearn is an African environmental and developmental education platform that uses storytelling and video to help young people understand their environment and development-related issues. The initial public website is a content-led platform with a future learning application.
+## 1. Problem and goal
+TerraLearn bridges environmental and developmental education gaps with storytelling. V1 makes TerraLearn's educational media discoverable, accessible and professionally publishable without developer involvement.
 
-**Mission:** Bridge environmental and developmental education gaps with storytelling.
-**Initial market:** Nigeria, with planned expansion across Africa.
-**Primary audience:** Young people aged 5–17.
-**Customers/stakeholders:** Schools, libraries, parents, NGOs, government, donors and partners.
-**Preferred domain:** Terralearn.org.
+## 2. Personas
+- **Young person:** Watch/read → explore related content → return.
+- **Parent/teacher:** Explore → understand TerraLearn → contact/inquire.
+- **School:** Discover → Schools & Partners → inquiry.
+- **Donor/partner:** Mission → Impact → evidence/content → Get Involved/contact.
+- **CMS editor:** Login → create/edit → media → review → publish.
 
-## 2. Problem
-Environmental and developmental education can be difficult to access, contextualize and make engaging for young people. TerraLearn needs a credible digital home that makes its storytelling content discoverable while giving schools, families and institutions a clear path to engage.
+## 3. Public IA
+```text
+/
+/explore
+/explore/[slug]
+/about
+/impact
+/schools-partners
+/get-involved
+/contact
+/courses
+```
 
-## 3. Goals
-1. Establish credibility with donors and partners.
-2. Showcase TerraLearn's video storytelling.
-3. Build an email/community audience.
-4. Create a clear path to future program enrollment.
-5. Make the platform manageable by the founder without developer intervention.
-6. Establish an information architecture that can later support courses, accounts, payments and school access.
+## 4. Home
+Hero; featured/intro video; featured content; topic discovery; Why TerraLearn; programs/courses Coming Soon; Schools & Partners; newsletter CTA; footer. Sections are CMS-editable but developer-defined.
 
-## 4. Success Metrics
-- 5,000+ monthly visitors within six months.
-- 1,000+ email subscribers.
-- 50+ school/teacher inquiries.
-- 2+ partnership agreements.
-- At least one grant/funding commitment partly influenced by website credibility.
-- Year-one target: 30,000–50,000 monthly visitors.
-- Year-one target: 50 school/teacher signups.
-
-## 5. V1 Scope
-### Public
-- Home
-- Explore / content library
-- Content detail pages
-- Courses / waitlist
-- About
-- Impact
-- Schools & Partners
-- Get Involved
-- Contact/footer
-- Newsletter/email signup
-- Social links
-- Search and basic content filtering
-- Accessible captions/transcripts for video
-
-### Admin/CMS
-- Manage pages
-- Manage video/story content
-- Manage categories/topics
-- Manage team members
-- Manage courses/waitlist copy
-- Manage featured content
-- Review inquiries and subscribers
-
-### Future, not required for launch
-- Student accounts
-- School accounts
-- School-provided access codes
-- Course enrollment
-- Payments
-- Learning progress
-- Certificates
-- School reporting
-- Advanced analytics dashboard
-- Multilingual publishing beyond English
+## 5. Explore
+Central educational media library. Search/filter by type, topic and age range where appropriate. Initial types: All, Videos, Articles. Cards show thumbnail, title, excerpt, topic, age and video duration where relevant.
 
 ## 6. Content
-Initial video requirement: publish the first/introduction video. Add the 30-minute compilation when ready. TerraLearn publishes weekly and currently has approximately 15 social videos. Captions and transcripts are required.
+Central `Content` model supports `VIDEO` and `ARTICLE`. Articles can have formats `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS`. A How-To is a format, not a separate system.
 
-Content fields should include title, description, thumbnail, video URL, transcript, captions, topic, age range, duration, publication date, status and SEO metadata.
+Video detail: Mux playback, title, description, metadata, captions, transcript, related content, SEO/share metadata.
 
-## 7. Functional Requirements
-### FR-01 Navigation
-Users can reach every primary public section from the global navigation.
+Article detail: cover, title, author/date, BlockNote body, related content, SEO/share metadata.
 
-### FR-02 Content discovery
-Users can browse and search published content. Cards display thumbnail, title, topic, age range and duration.
+## 7. Editorial independence
+Permanent website information is a `Page`; recurring editorial material is `Content`. Developers build templates and section types once; staff manage copy, media, content references, CTA fields and SEO through the CMS.
 
-### FR-03 Content viewing
-A content detail page provides video, description, transcript/captions, related content and sharing.
+## 8. CMS roles
+**ADMIN:** full access, users/settings/audit/publishing. **EDITOR:** content, topics, pages, programs, media, video/article management and publishing in V1. `TeamMember` is a public profile, not a system role.
 
-### FR-04 Waitlist
-Visitors can submit an email to join the course/program waitlist. Duplicate submissions are handled gracefully.
+## 9. Workflow
+`DRAFT → READY_FOR_REVIEW → PUBLISHED`; review can send to `CHANGES_REQUESTED → DRAFT`; published content can become `ARCHIVED`. Save Draft never publishes. Publishing requires authorization and revalidation.
 
-### FR-05 School/partner inquiry
-Organizations can submit an inquiry with organization type, contact details, message and optional program interest.
+## 10. Video
+Mux is the video system of record. Browser uploads directly to Mux through a short-lived direct-upload URL created by the server. Mux webhooks update processing state.
 
-### FR-06 CMS
-Authorized staff can create, edit, publish, unpublish and feature content without developer assistance.
+## 11. Files
+R2 is for images/documents: team photos, covers, page media, OG images, reports, brochures and resources. Do not duplicate primary videos into R2.
 
-### FR-07 Accessibility
-Keyboard navigation, semantic HTML, visible focus states, sufficient contrast, captions and transcripts are required.
+## 12. Communication
+Newsletter: validation, duplicate handling, rate limiting, subscriber storage, Resend. Contact: validation, rate limiting/spam controls, Inquiry storage and email notification.
 
-### FR-08 Responsive design
-Core journeys work on mobile, tablet and desktop.
+## 13. Accessibility
+Semantic HTML, keyboard access, visible focus, labels/errors, contrast, captions, transcripts, alt text, screen-reader support and responsive design.
 
-### FR-09 SEO
-Pages have editable title, description, canonical URL, Open Graph metadata and structured content where appropriate.
+## 14. SEO
+Per-page/content title and description, canonical, OG/social metadata, sitemap, robots and indexability rules. Draft/archived content must not be publicly indexable.
 
-### FR-10 Analytics
-Track page views, content views, video interactions, waitlist submissions and school/partner inquiry submissions.
+## 15. Analytics
+PostHog events: `content_created`, `content_published`, `video_started`, `video_completed`, `newsletter_signup`, `contact_submitted`.
 
-## 8. Non-functional Requirements
-- Fast initial page load and optimized media.
-- CDN-backed image/video delivery.
-- Secure form handling and server-side validation.
-- Rate limiting on public forms.
-- Backups for application data.
-- WCAG-oriented accessibility.
-- Privacy-conscious analytics.
-- Scalable architecture for future 20,000+ participants.
-
-## 9. Acceptance
-V1 is launch-ready when all P0 journeys work on current major browsers and mobile sizes, content can be managed without code, forms are protected and persisted, the introduction video is accessible with captions/transcript, analytics events fire, SEO metadata is present, and there are no critical accessibility or security defects.
+## 16. Acceptance
+Public pages work responsively; CMS can create/edit/publish articles and videos; Mux direct upload/webhooks work; structured pages are editable; media is reusable; subscribers/inquiries are stored; captions/transcripts work; SEO/accessibility/analytics/security are implemented; no deferred LMS/school functionality is present.
