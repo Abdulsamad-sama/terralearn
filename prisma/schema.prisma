@@ -25,8 +25,32 @@ enum ContentStatus {
 enum UserRole {
   ADMIN
   EDITOR
-  STUDENT
-  SCHOOL_ADMIN
+}
+
+enum ContentType {
+  VIDEO
+  ARTICLE
+}
+
+enum ArticleFormat {
+  EXPLAINER
+  HOW_TO
+  GUIDE
+  STORY
+  NEWS
+}
+
+enum MuxVideoStatus {
+  PREPARING
+  UPLOADING
+  PROCESSING
+  READY
+  ERRORED
+}
+
+enum ProgramType {
+  COURSE
+  EVENT
 }
 
 enum MediaType {
@@ -99,15 +123,18 @@ model TeamMember {
 
 /// A CMS-managed static page (e.g. About, Impact, Privacy Policy).
 model Page {
-  id             String   @id @default(cuid())
-  slug           String   @unique
+  id             String    @id @default(cuid())
+  slug           String    @unique
   title          String
+  status         String    @default("DRAFT")
+  sections       Json?
   body           String?
   seoTitle       String?
   seoDescription String?
-  published      Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  published      Boolean   @default(false)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 model Media {
@@ -134,10 +161,13 @@ model Media {
 
 /// Newsletter subscriber
 model Subscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  source    String?
-  createdAt DateTime @default(now())
+  id             String    @id @default(cuid())
+  email          String    @unique
+  source         String?
+  status         String    @default("ACTIVE")
+  subscribedAt   DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
 }
 
 /// Course Waitlist entry
@@ -155,6 +185,7 @@ model Inquiry {
   name         String
   email        String
   organization String
+  category     String?
   message      String
   status       String   @default("PENDING")
   createdAt    DateTime @default(now())
@@ -165,9 +196,9 @@ model Inquiry {
 // ---------------------------------------------------------------------------
 
 model User {
-  id            String             @id
+  id            String      @id
   name          String
-  email         String             @unique
+  email         String      @unique
   emailVerified Boolean
   image         String?
   role          UserRole?
@@ -176,8 +207,6 @@ model User {
   sessions      Session[]
   accounts      Account[]
   teamProfile   TeamMember?
-  memberships   SchoolMembership[]
-  enrollments   Enrollment[]
 
   @@map("user")
 }
@@ -227,133 +256,31 @@ model Verification {
 }
 
 // ---------------------------------------------------------------------------
-// Future Learning (LMS) Models
+// Programs / Events
 // ---------------------------------------------------------------------------
 
 model Program {
-  id                String       @id @default(cuid())
-  name              String
-  slug              String       @unique
-  type              String       @default("COURSE") // COURSE, EVENT
-  description       String?
-  status            String       @default("COMING_SOON") // COMING_SOON, OPEN, CLOSED
-  price             Decimal?
-  currency          String?
-  imageUrl          String?
-  enrollmentOpensAt DateTime?
-  enrollments       Enrollment[]
-  lessons           Lesson[]
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-}
-
-model School {
-  id           String             @id @default(cuid())
-  name         String
-  code         String             @unique
-  contactEmail String
-  status       String             @default("ACTIVE")
-  memberships  SchoolMembership[]
-  accessCodes  AccessCode[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-}
-
-model SchoolMembership {
-  id        String   @id @default(cuid())
-  schoolId  String
-  userId    String
-  role      String   @default("STUDENT") // STUDENT, TEACHER, SCHOOL_ADMIN
-  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([schoolId, userId])
-}
-
-model Enrollment {
-  id          String           @id @default(cuid())
-  userId      String
-  programId   String
-  status      String           @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  program     Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  enrolledAt  DateTime         @default(now())
-  completedAt DateTime?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-
-  @@unique([userId, programId])
-}
-
-model Lesson {
-  id          String           @id @default(cuid())
-  programId   String
-  title       String
-  slug        String           @unique
-  description String?
-  content     String?
-  videoUrl    String?
-  orderIndex  Int              @default(0)
-  published   Boolean          @default(false)
-  program     Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-}
-
-model LessonProgress {
-  id              String     @id @default(cuid())
-  enrollmentId    String
-  lessonId        String
-  progressPercent Int        @default(0)
-  completedAt     DateTime?
-  enrollment      Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  lesson          Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-
-  @@unique([enrollmentId, lessonId])
-}
-
-model AccessCode {
-  id        String    @id @default(cuid())
-  schoolId  String
-  codeHash  String    @unique
-  expiresAt DateTime?
-  maxUses   Int?
-  uses      Int       @default(0)
-  active    Boolean   @default(true)
-  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-}
-
-model Payment {
-  id                String    @id @default(cuid())
-  userId            String
-  enrollmentId      String?
-  provider          String
-  providerReference String    @unique
-  amountMinor       Int
-  currency          String
-  status            String
-  paidAt            DateTime?
-  metadata          Json?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id             String      @id @default(cuid())
+  title          String
+  slug           String      @unique
+  type           ProgramType @default(COURSE)
+  description    String?
+  targetAudience String?
+  launchText     String?
+  published      Boolean     @default(false)
+  imageUrl       String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }
 
 model AuditLog {
-  id          String   @id @default(cuid())
-  actorUserId String?
-  action      String
-  entityType  String
-  entityId    String
-  metadata    Json?
-  createdAt   DateTime @default(now())
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entityType String
+  entityId  String
+  metadata  Json?
+  createdAt DateTime @default(now())
 }
 
 model Video {
@@ -362,7 +289,7 @@ model Video {
   muxUploadId     String?  @unique
   muxAssetId      String?  @unique
   muxPlaybackId   String?  @unique
-  status          String   @default("preparing") // preparing, uploading, processing, ready, errored
+  status          String   @default("preparing")
   durationSeconds Float?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
