@@ -10,9 +10,7 @@ export type NewsletterInput = z.infer<typeof newsletterSchema>;
 export const waitlistSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   email: z.string().email("Please enter a valid email address."),
-  role: z.enum(["STUDENT", "PARENT", "EDUCATOR", "OTHER"], {
-    message: "Please select a valid role.",
-  }),
+  role: z.string(),
 });
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>;

@@ -18,7 +18,7 @@ export default function CoursesPage() {
             Structured learning<br />for curious minds.
           </h1>
           <p className="text-xl md:text-2xl text-muted leading-relaxed mb-10 max-w-2xl mx-auto">
-            TerraLearn is building structured courses that combine our visual stories with active learning, assessments, and certificates.
+            TerraLearn is preparing structured educational storytelling programs designed for young people, schools, and partner organizations.
           </p>
         </Container>
       </section>

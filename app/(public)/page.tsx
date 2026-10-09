@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getFeaturedContent, getPublishedContent } from '@/lib/repositories/content.repository';
 import { SectionHeader } from '@/components/section-header';
 import { ContentCard } from '@/components/content-card';
-import { WaitlistFormSimple } from '@/components/waitlist-form-simple';
+import { WaitlistForm } from '@/components/waitlist-form';
 import { NewsletterForm } from '@/components/newsletter-form';
 export default async function Home() {
   const featuredContentList = await getFeaturedContent();
@@ -130,7 +130,7 @@ export default async function Home() {
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] my-4 font-bold">Courses will go live soon.</h2>
             <p className="text-[#d5e5de] mb-6 max-w-200">TerraLearn is preparing future programs for young people and partner organizations. Join the waitlist to hear when enrollment opens.</p>
             <div className="mt-8">
-              <WaitlistFormSimple />
+              <WaitlistForm />
             </div>
           </div>
         </div>

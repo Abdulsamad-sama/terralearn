@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>Identity Data</strong> includes first name, last name, username or similar identifier.</li>
               <li><strong>Contact Data</strong> includes email address and telephone numbers.</li>
-              <li><strong>Technical Data</strong> includes internet protocol (IP) address, your login data, browser type and version.</li>
+              <li><strong>Technical Data</strong> includes internet protocol (IP) address, browser type and device information (public visitors do not create user accounts).</li>
               <li><strong>Usage Data</strong> includes information about how you use our website, products and services.</li>
             </ul>
           </section>
