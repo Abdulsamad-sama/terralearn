@@ -13,14 +13,26 @@ export async function getAllPages() {
   });
 }
 
+import type { Prisma } from '@prisma/client';
+
 export async function createPage(data: PageInput) {
-  return prisma.page.create({ data });
+  const { sections, ...rest } = data;
+  return prisma.page.create({
+    data: {
+      ...rest,
+      sections: (sections ?? undefined) as Prisma.InputJsonValue | undefined,
+    },
+  });
 }
 
 export async function updatePage(id: string, data: Partial<PageInput>) {
+  const { sections, ...rest } = data;
   return prisma.page.update({
     where: { id },
-    data,
+    data: {
+      ...rest,
+      ...(sections !== undefined && { sections: (sections ?? undefined) as Prisma.InputJsonValue }),
+    },
   });
 }
 

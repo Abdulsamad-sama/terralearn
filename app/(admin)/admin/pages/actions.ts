@@ -1,8 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
 import { requireEditor } from "@/lib/auth-check";
 import { pageSchema } from "@/lib/validations/content";
+import { createPage, updatePage } from "@/lib/repositories/page.repository";
 import { revalidatePath } from "next/cache";
 
 export async function savePage(data: unknown, id?: string) {
@@ -16,14 +16,9 @@ export async function savePage(data: unknown, id?: string) {
 
   try {
     if (id) {
-      await prisma.page.update({
-        where: { id },
-        data: parsed.data,
-      });
+      await updatePage(id, parsed.data);
     } else {
-      await prisma.page.create({
-        data: parsed.data,
-      });
+      await createPage(parsed.data);
     }
 
     revalidatePath("/admin/pages");

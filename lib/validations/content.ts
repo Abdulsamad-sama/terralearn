@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
+
+/** Safe JSON value schema matching Prisma.InputJsonValue */
+const jsonValueSchema = z.custom<Prisma.InputJsonValue>();
 
 // ─── Reusable primitives ─────────────────────────────────────────────────────
 
@@ -44,7 +48,7 @@ export const contentSchema = z.object({
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   description: optionalText,
   articleFormat: z.enum(['EXPLAINER', 'HOW_TO', 'GUIDE', 'STORY', 'NEWS']).optional().nullable(),
-  body: z.any().optional().nullable(),
+  body: jsonValueSchema.optional().nullable(),
   coverMediaId: z.string().optional().nullable(),
   authorId: z.string().optional().nullable(),
   thumbnailUrl: optionalUrl,
@@ -100,7 +104,7 @@ export const pageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
   status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
-  sections: z.any().optional().nullable(),
+  sections: jsonValueSchema.optional().nullable(),
   body: z.string().max(100_000).optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   seoTitle: z.string().max(60, 'SEO title should be under 60 characters').optional().nullable()

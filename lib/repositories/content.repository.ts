@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { ContentInput } from '@/lib/validations/content';
+import type { Prisma } from '@prisma/client';
 
 const defaultContentInclude = {
   topics: {
@@ -64,7 +65,7 @@ export async function createContent(data: ContentInput) {
             })),
           }
         : undefined,
-    },
+    } as Prisma.ContentUncheckedCreateInput,
     include: defaultContentInclude,
   });
 }
@@ -83,7 +84,7 @@ export async function updateContent(id: string, data: Partial<ContentInput>) {
             })),
           }
         : undefined,
-    },
+    } as Prisma.ContentUncheckedUpdateInput,
     include: defaultContentInclude,
   });
 }

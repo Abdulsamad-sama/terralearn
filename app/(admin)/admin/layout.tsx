@@ -6,9 +6,18 @@ import { AdminUserMenu } from "@/components/admin/admin-user-menu";
 import { MobileNav } from "@/components/admin/mobile-nav";
 import { ADMIN_NAV, NavGroup } from "@/lib/config/admin-nav";
 import { getSession } from "@/lib/auth-check";
+import type { Metadata } from "next";
 import type { UserRole } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "TerraLearn CMS",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const GROUP_LABELS: Record<NavGroup, string> = {
   content: "Content",

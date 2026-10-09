@@ -38,5 +38,5 @@ export const ADMIN_NAV = [
   { label: "Users",            href: "/admin/users",      icon: Users,          group: "system",       roles: ["ADMIN"] },
   { label: "Audit Logs",       href: "/admin/audit-logs", icon: Activity,       group: "system",       roles: ["ADMIN"] },
   { label: "Settings",         href: "/admin/settings",   icon: Settings,       group: "system",       roles: ["ADMIN"] },
-  { label: "CMS Guide",        href: "/admin/docs",       icon: HelpCircle,     group: "system",       roles: ["ADMIN", "EDITOR"] },
+  { label: "CMS Guide",        href: "/admin/guide",      icon: HelpCircle,     group: "system",       roles: ["ADMIN", "EDITOR"] },
 ] satisfies readonly NavItem[];
