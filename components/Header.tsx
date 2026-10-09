@@ -1,84 +1,147 @@
-"use client"
+"use client";
 
-import React from 'react'
-import Link from 'next/link'
-import Image from 'next/image'
-import { Menu,  } from 'lucide-react'
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
   SheetTitle,
-} from "@/components/ui/sheet"
-import { Container } from "@/components/ui/Container"
-import { authClient } from "@/lib/auth-client"
+} from "@/components/ui/sheet";
+import { Container } from "@/components/ui/Container";
+import { SITE_NAV, SITE_CTA } from "@/lib/config/site-nav";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 
-
-const NavLinks = () => (
-  <>
-    <Link href="/explore" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Explore</Link>
-    <Link href="/courses" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Courses</Link>
-    <Link href="/about" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">About</Link>
-    <Link href="/partners" className="text-sm font-bold text-[#45615a] hover:text-green transition-colors">Schools & Partners</Link>
-    <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center mt-2 md:mt-0 md:hidden">
-      Join the community
-    </Link>
-  </>
-)
-
-import { UserMenu } from "@/components/UserMenu"
-import { AlertCircle } from "lucide-react"
-
-export default function Header({ settings = { siteName: "TerraLearn", logoUrl: null } }: { settings?: { siteName: string; logoUrl: string | null } }) {
-  const { data: session } = authClient.useSession()
+export default function Header({
+  settings = { siteName: "TerraLearn", logoUrl: null },
+}: {
+  settings?: { siteName: string; logoUrl: string | null };
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   return (
     <>
-      {session?.user && !session.user.emailVerified && (
-        <div className="bg-amber-500 text-amber-950 px-4 py-2 text-sm text-center font-medium flex items-center justify-center gap-2">
-          <AlertCircle className="w-4 h-4" />
-          <span>Your email is not verified.</span>
-          <Link href={`/verify-email?email=${encodeURIComponent(session.user.email)}&callbackUrl=/dashboard`} className="underline hover:text-amber-900 ml-1">
-            Verify now
-          </Link>
-        </div>
-      )}
+      {/* Accessibility skip-to-content link */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-ink focus:ring-2 focus:ring-primary focus:rounded-lg focus:shadow-md"
+      >
+        Skip to content
+      </a>
+
       <header className="sticky top-0 z-50 bg-paper/95 backdrop-blur-md border-b border-line">
-        <Container className="py-2 flex items-center justify-between gap-6">
-          <Link href="/" className="flex items-center">
+        <Container className="py-2.5 flex items-center justify-between gap-6">
+          <Link href="/" className="flex items-center" aria-label="TerraLearn home">
             {settings.logoUrl ? (
-              <Image src={settings.logoUrl} alt={settings.siteName} width={320} height={85} className="h-10 md:h-12 w-auto object-contain" priority crossOrigin="anonymous" />
+              <Image
+                src={settings.logoUrl}
+                alt={settings.siteName}
+                width={320}
+                height={85}
+                className="h-10 md:h-12 w-auto object-contain"
+                priority
+                crossOrigin="anonymous"
+              />
             ) : (
-              <Image src="/logo-transparent.png" alt={settings.siteName} width={320} height={85} className="h-10 md:h-12 w-auto" priority />
+              <Image
+                src="/logo-transparent.png"
+                alt={settings.siteName}
+                width={320}
+                height={85}
+                className="h-10 md:h-12 w-auto"
+                priority
+              />
             )}
           </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex gap-6 items-center flex-1 justify-end">
-          <NavLinks />
-          <Link href="/contact" className="bg-ink text-white px-4.5 py-3 rounded-full text-sm font-bold hover:bg-ink/90 transition-colors text-center ml-2">
-            Join the community
-          </Link>
-          <UserMenu />
-        </nav>
+          {/* Desktop Navigation */}
+          <nav aria-label="Main navigation" className="hidden lg:flex gap-6 items-center flex-1 justify-end">
+            {SITE_NAV.map((item) => {
+              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "text-sm font-bold transition-colors min-h-[44px] flex items-center px-1",
+                    isActive ? "text-primary font-black" : "text-muted hover:text-ink"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+            <Link
+              href={SITE_CTA.href}
+              className={buttonVariants({
+                variant: "default",
+                className: "rounded-full px-5 py-2.5 font-bold text-sm ml-2",
+              })}
+            >
+              {SITE_CTA.label}
+            </Link>
+          </nav>
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center gap-4">
-          <UserMenu />
-          <Sheet>
-            <SheetTrigger render={<button className="p-2 -mr-2 text-ink hover:text-green transition-colors" aria-label="Open menu" />}>
-              <Menu size={24} />
-            </SheetTrigger>
-            <SheetContent side="right" className="bg-paper border-l-line w-75 sm:w-100 p-10">
-              <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-              <nav className="flex flex-col gap-6 mt-8">
-                <NavLinks />
-              </nav>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </Container>
-    </header>
+          {/* Mobile Navigation */}
+          <div className="lg:hidden flex items-center">
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger
+                render={
+                  <button
+                    className="p-2.5 -mr-2 text-ink hover:text-primary transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+                    aria-label="Open navigation menu"
+                  />
+                }
+              >
+                <Menu size={24} />
+              </SheetTrigger>
+              <SheetContent side="right" className="bg-paper border-l-line w-75 sm:w-96 p-8 flex flex-col justify-between">
+                <div>
+                  <SheetTitle className="text-lg font-bold text-ink mb-6">Navigation</SheetTitle>
+                  <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+                    {SITE_NAV.map((item) => {
+                      const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={isActive ? "page" : undefined}
+                          className={cn(
+                            "text-base font-bold py-3 px-3 rounded-lg transition-colors min-h-[44px] flex items-center",
+                            isActive ? "bg-surface text-primary font-black" : "text-ink hover:bg-surface"
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </div>
+
+                <div className="pt-6 border-t border-line mt-auto">
+                  <Link
+                    href={SITE_CTA.href}
+                    onClick={() => setOpen(false)}
+                    className={buttonVariants({
+                      variant: "default",
+                      className: "w-full justify-center rounded-full py-3.5 font-bold text-base min-h-[44px]",
+                    })}
+                  >
+                    {SITE_CTA.label}
+                  </Link>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </Container>
+      </header>
     </>
-  )
+  );
 }

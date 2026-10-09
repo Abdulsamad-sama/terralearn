@@ -10,7 +10,7 @@ Warm, curious, optimistic, environmental, community-driven, youthful, credible, 
 Corporate/boring NGO aesthetic; overly childish UI; excessive gradients/animation; generic stock-photo layouts; dashboard-style public homepage; clutter; huge empty sections with little content.
 
 ## Navigation
-Explore, About, Impact, Schools & Partners, Get Involved, Courses, with prominent community CTA.
+Public header: Explore, About, Impact, Schools & Partners, Courses, plus a 'Get involved' CTA to /get-involved. No sign-in or account links anywhere in the public UI. Staff log in at /login via a footer link.
 
 ## Home
 Large hero, intro/featured video, content discovery, topic cards, Why TerraLearn, coming-soon programs, schools/partners, newsletter CTA.

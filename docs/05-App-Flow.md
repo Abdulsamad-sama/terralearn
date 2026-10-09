@@ -1,7 +1,7 @@
 # TerraLearn V1 — Application Flow
 
 ## Public
-`Home → Explore → Content → Related Content`; secondary routes are About, Impact, Schools & Partners, Get Involved, Contact and Courses. Courses shows future programs + waitlist, not enrollment.
+Public header: Explore, About, Impact, Schools & Partners, Courses, plus a 'Get involved' CTA to /get-involved. No sign-in or account links anywhere in the public UI. Staff log in at /login via a footer link. Secondary routes include Contact, Privacy Policy, and Terms of Service. Courses shows future programs + waitlist, not enrollment.
 
 ## CMS login
 `Login → session → server-side role check → ADMIN/EDITOR CMS`. Unauthorized mutations must fail even when API routes are called directly.

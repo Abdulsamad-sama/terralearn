@@ -14,6 +14,7 @@ V1 is a content platform + custom CMS. Student/school accounts, dashboards, enro
 8. Never expose secrets.
 9. Use migrations and indexes.
 10. Audit important CMS mutations.
+11. Public header: Explore, About, Impact, Schools & Partners, Courses, plus a 'Get involved' CTA to /get-involved. No sign-in or account links anywhere in the public UI. Staff log in at /login via a footer link.
 
 ## Content
 Use one central Content model with VIDEO/ARTICLE. Do not build separate CMS engines. How-To is an ArticleFormat.
