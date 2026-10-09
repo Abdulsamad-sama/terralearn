@@ -30,8 +30,7 @@ export async function middleware(request: NextRequest) {
   // Strictly protect /admin routes for ADMIN and EDITOR roles
   if (pathname.startsWith("/admin")) {
     if (session.user.role !== "ADMIN" && session.user.role !== "EDITOR") {
-      // Redirect unauthorized users to the home page or dashboard
-      return NextResponse.redirect(new URL("/", request.url));
+      return NextResponse.redirect(new URL("/login", request.url));
     }
   }
 

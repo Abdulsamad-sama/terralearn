@@ -83,7 +83,10 @@ const toc = [
   { id: "slug-guide", label: "URL Slug Rules" },
 ];
 
-export default function AdminDocsPage() {
+import { requireRole } from "@/lib/auth-check";
+
+export default async function AdminDocsPage() {
+  await requireRole("ADMIN", "EDITOR");
   return (
     <div className="max-w-5xl mx-auto">
       <div className="mb-8">

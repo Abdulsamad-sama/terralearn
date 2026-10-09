@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import { StatusSelect } from "./status-select";
 import {
   Table,
@@ -11,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export default async function InquiriesPage() {
+  await requireRole("ADMIN");
   const inquiries = await prisma.inquiry.findMany({
     orderBy: { createdAt: "desc" },
   });

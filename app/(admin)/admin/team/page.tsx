@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 
 export default async function AdminTeamPage() {
+  await requireRole("ADMIN", "EDITOR");
   const team = await prisma.teamMember.findMany({
     orderBy: { sortOrder: "asc" },
   });

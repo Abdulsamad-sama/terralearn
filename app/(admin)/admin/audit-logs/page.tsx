@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
-// import Link from "next/link";
+import { requireRole } from "@/lib/auth-check";
 
 export default async function AdminAuditLogPage() {
+  await requireRole("ADMIN");
   // Fetch latest 100 audit logs for V1
   const logs = await prisma.auditLog.findMany({
     orderBy: { createdAt: "desc" },

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import { LayoutDashboard } from "lucide-react";
-import { UserMenu } from "@/components/UserMenu";
+import { AdminUserMenu } from "@/components/admin/admin-user-menu";
 import { MobileNav } from "@/components/admin/mobile-nav";
 import { ADMIN_NAV, NavGroup } from "@/lib/config/admin-nav";
 import { getSession } from "@/lib/auth-check";
@@ -21,7 +22,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const session = await getSession();
-  const role = (session?.user?.role || "EDITOR") as UserRole;
+  if (!session?.user?.role || (session.user.role !== "ADMIN" && session.user.role !== "EDITOR")) {
+    redirect("/login");
+  }
+  const role = session.user.role as UserRole;
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden">
@@ -78,7 +82,7 @@ export default async function AdminLayout({
             </Link>
           </div>
           <div className="flex-1" />
-          <UserMenu />
+          <AdminUserMenu />
         </header>
         <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
           {children}

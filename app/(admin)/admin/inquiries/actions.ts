@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function updateInquiryStatus(inquiryId: string, status: string) {
-  const userId = await requireRole("ADMIN", "EDITOR");
+  const userId = await requireRole("ADMIN");
 
   try {
     await prisma.inquiry.update({

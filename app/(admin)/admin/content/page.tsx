@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
 export default async function AdminContentPage() {
+  await requireRole("ADMIN", "EDITOR");
   const contents = await prisma.content.findMany({
     orderBy: { createdAt: "desc" },
   });

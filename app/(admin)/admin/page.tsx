@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth-check";
+import { getSession, requireRole } from "@/lib/auth-check";
 import { BookOpen, Users, MessageSquare, Video, TrendingUp, Clock } from "lucide-react";
 import Link from "next/link";
 import { MuxVideoStatus } from "@prisma/client";
@@ -69,7 +69,9 @@ function timeAgo(date: Date): string {
 }
 
 export default async function AdminDashboardPage() {
+  await requireRole("ADMIN", "EDITOR");
   const session = await getSession();
+  const role = session?.user?.role;
   const userName = session?.user?.name?.split(" ")[0] || "Admin";
 
   // Parallel data fetching for speed
@@ -174,37 +176,41 @@ export default async function AdminDashboardPage() {
           />
         </StatGroup>
 
-        <StatGroup
-          title="Audience"
-          icon={<Users className="w-4 h-4 text-gray-400" />}
-          href="/admin/subscribers"
-        >
-          <StatCard
-            label="Subscribers"
-            value={subscriberCount}
-            icon={<Users className="w-4 h-4 text-teal-600" />}
-            color="bg-teal-50"
-          />
-        </StatGroup>
+        {role === "ADMIN" && (
+          <StatGroup
+            title="Audience"
+            icon={<Users className="w-4 h-4 text-gray-400" />}
+            href="/admin/subscribers"
+          >
+            <StatCard
+              label="Subscribers"
+              value={subscriberCount}
+              icon={<Users className="w-4 h-4 text-teal-600" />}
+              color="bg-teal-50"
+            />
+          </StatGroup>
+        )}
 
-        <StatGroup
-          title="Inquiries"
-          icon={<MessageSquare className="w-4 h-4 text-gray-400" />}
-          href="/admin/inquiries"
-        >
-          <StatCard
-            label="Pending"
-            value={inquiryStats.pending}
-            icon={<MessageSquare className="w-4 h-4 text-orange-600" />}
-            color="bg-orange-50"
-          />
-          <StatCard
-            label="Responded"
-            value={inquiryStats.responded}
-            icon={<MessageSquare className="w-4 h-4 text-green-600" />}
-            color="bg-green-50"
-          />
-        </StatGroup>
+        {role === "ADMIN" && (
+          <StatGroup
+            title="Inquiries"
+            icon={<MessageSquare className="w-4 h-4 text-gray-400" />}
+            href="/admin/inquiries"
+          >
+            <StatCard
+              label="Pending"
+              value={inquiryStats.pending}
+              icon={<MessageSquare className="w-4 h-4 text-orange-600" />}
+              color="bg-orange-50"
+            />
+            <StatCard
+              label="Responded"
+              value={inquiryStats.responded}
+              icon={<MessageSquare className="w-4 h-4 text-green-600" />}
+              color="bg-green-50"
+            />
+          </StatGroup>
+        )}
 
         <StatGroup
           title="Videos"

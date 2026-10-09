@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth-check";
+import { getSession, requireRole } from "@/lib/auth-check";
 import { RoleSelect } from "./role-select";
 import {
   Table,
@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export default async function AdminUsersPage() {
+  await requireRole("ADMIN");
   const session = await getSession();
   const currentUser = session?.user;
 

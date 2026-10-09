@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import { SettingsForm } from "@/components/admin/settings-form";
 
 export default async function AdminSettingsPage() {
+  await requireRole("ADMIN");
   const settingsRecords = await prisma.setting.findMany();
   
   const initialData: Record<string, string> = {};

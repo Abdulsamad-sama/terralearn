@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import { Plus, Video as VideoIcon } from "lucide-react";
 
 export default async function VideosPage() {
+  await requireRole("ADMIN", "EDITOR");
   const videos = await prisma.muxVideo.findMany({
     include: {
       content: true,

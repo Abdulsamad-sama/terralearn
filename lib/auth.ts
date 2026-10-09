@@ -37,6 +37,7 @@ export const auth = betterAuth({
       role: {
         type: "string",
         required: false,
+        input: false, // Prevents client-supplied role on signup
       }
     }
   },
@@ -44,7 +45,6 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
     sendResetPassword: async ({ user, url }) => {
-      // Import dynamically to avoid circular dependencies if any, or just use normal import
       const { sendPasswordResetEmail } = await import("@/lib/email");
       await sendPasswordResetEmail(user.email, user.name, url);
     },
@@ -63,12 +63,29 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          // Public sign-up is disabled in V1.
+          // Check if user has been pre-provisioned by an ADMIN in PostgreSQL
+          const { prisma } = await import("@/lib/prisma");
+          const existingUser = await prisma.user.findUnique({
+            where: { email: user.email },
+          });
+
+          // Allow user creation only if pre-provisioned by ADMIN
+          if (!existingUser) {
+            return false;
+          }
+        },
+      },
+    },
     session: {
       create: {
         after: async (session) => {
           try {
             const { prisma } = await import("@/lib/prisma");
-            const { sendLoginEmail, sendWelcomeEmail } = await import("@/lib/email");
+            const { sendWelcomeEmail } = await import("@/lib/email");
             
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
@@ -77,7 +94,7 @@ export const auth = betterAuth({
             
             if (!user || !user.email) return;
 
-            // 1. Welcome Email Logic (Idempotent)
+            // Welcome Email Logic (Idempotent for provisioned users)
             if (user.emailVerified) {
               const welcomeLog = await prisma.auditLog.findFirst({
                 where: {
@@ -100,43 +117,19 @@ export const auth = betterAuth({
               }
             }
 
-            // 2. New Device Detection Logic
-
-            const metadata = {
-              userAgent: session.userAgent || "unknown",
-              ipAddress: session.ipAddress || "unknown"
-            };
-
-            const previousLogins = await prisma.auditLog.findMany({
-              where: {
-                actorId: user.id,
-                action: "LOGIN",
-              },
-              orderBy: { createdAt: 'desc' },
-              take: 50
-            });
-
-            // Always log the new login
+            // Always log the login event in AuditLog
             await prisma.auditLog.create({
               data: {
                 actorId: user.id,
                 action: "LOGIN",
                 entityType: "USER",
                 entityId: user.id,
-                metadata: metadata,
+                metadata: {
+                  userAgent: session.userAgent || "unknown",
+                  ipAddress: session.ipAddress || "unknown"
+                },
               }
             });
-
-            if (previousLogins.length > 0) {
-              const isNewDevice = !previousLogins.some((log) => {
-                const logMeta = log.metadata as Record<string, unknown>;
-                return logMeta?.userAgent === metadata.userAgent;
-              });
-
-              if (isNewDevice) {
-                await sendLoginEmail(user.email, user.name || undefined);
-              }
-            }
           } catch (error) {
             console.error("Failed to process session create hook:", error);
           }

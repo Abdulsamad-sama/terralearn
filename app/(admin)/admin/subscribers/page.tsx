@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth-check";
 import {
   Table,
   TableBody,
@@ -11,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default async function SubscribersPage() {
+  await requireRole("ADMIN");
   const [subscribers, waitlist] = await Promise.all([
     prisma.subscriber.findMany({
       orderBy: { createdAt: "desc" },
