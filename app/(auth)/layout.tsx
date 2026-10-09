@@ -7,16 +7,16 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-        <div className="text-center flex justify-center">
+    <div className="min-h-screen flex items-center justify-center bg-slate-50/80 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-md w-full bg-white p-8 sm:p-10 rounded-2xl shadow-sm border border-gray-100">
+        <div className="text-center flex justify-center mb-6">
           <Link href="/">
             <Image 
               src="/logo-transparent.png" 
               alt="TerraLearn" 
-              width={320} 
-              height={85} 
-              className="h-20 w-auto object-contain" 
+              width={160} 
+              height={45} 
+              className="h-9 w-auto object-contain" 
               priority 
             />
           </Link>

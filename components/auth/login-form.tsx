@@ -4,7 +4,7 @@ import { useState } from "react";
 import { signIn } from "@/lib/auth-client";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export function LoginForm() {
@@ -58,62 +58,75 @@ export function LoginForm() {
 
   return (
     <>
-      <div>
-        <h2 className="mt-2 text-center text-3xl font-bold tracking-tight text-gray-900">
-          TerraLearn CMS staff login
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Sign in to manage editorial content and system administration.
+      <div className="text-center">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Welcome back
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Sign in to your account
         </p>
       </div>
-      <form className="mt-8 space-y-6" onSubmit={handleLogin}>
+
+      <form className="mt-8 space-y-5" onSubmit={handleLogin}>
         {error && (
-          <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm">
-            {error}
+          <div className="bg-red-50 border border-red-100 text-red-600 p-3 rounded-xl text-sm flex items-start gap-2" role="alert">
+            <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
+
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700" htmlFor="email">
+            <label className="block text-sm font-medium text-slate-700 mb-1.5" htmlFor="email">
               Email address
             </label>
             <input
               id="email"
               type="email"
               required
-              className="form-input mt-1"
+              autoFocus
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
+              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 disabled:opacity-50"
             />
           </div>
+
           <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-sm font-medium text-gray-700" htmlFor="password">
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-medium text-slate-700" htmlFor="password">
                 Password
               </label>
-              <Link href="/forgot-password" className="text-sm font-medium text-teal-600 hover:text-teal-500">
+              <Link 
+                href="/forgot-password" 
+                className="text-xs font-medium text-teal-600 hover:text-teal-700 transition-colors"
+              >
                 Forgot password?
               </Link>
             </div>
-            <div className="relative mt-1">
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 required
-                className="form-input pr-10"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 disabled:opacity-50 pr-10"
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-500"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
-                  <EyeOff className="h-5 w-5" aria-hidden="true" />
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-5 w-5" aria-hidden="true" />
+                  <Eye className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -124,9 +137,16 @@ export function LoginForm() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full justify-center rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-500 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            {loading ? "Signing in..." : "Sign in to CMS"}
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              <span>Sign in</span>
+            )}
           </button>
         </div>
       </form>
@@ -134,10 +154,10 @@ export function LoginForm() {
       <div className="mt-6">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-300" />
+            <div className="w-full border-t border-gray-200" />
           </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-2 text-gray-500">Or staff sign in with Google</span>
+          <div className="relative flex justify-center text-xs">
+            <span className="bg-white px-3 text-slate-400">Or continue with</span>
           </div>
         </div>
 
@@ -153,9 +173,9 @@ export function LoginForm() {
               });
               setLoading(false);
             }}
-            className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus-visible:outline-offset-2 focus-visible:outline-gray-200 disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-slate-700 py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                 fill="#4285F4"
@@ -173,7 +193,7 @@ export function LoginForm() {
                 fill="#EA4335"
               />
             </svg>
-            Sign in with Google
+            <span>Google</span>
           </button>
         </div>
       </div>
