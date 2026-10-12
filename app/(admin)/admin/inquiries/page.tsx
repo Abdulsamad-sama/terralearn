@@ -21,7 +21,7 @@ export default async function InquiriesPage() {
     switch (status) {
       case "PENDING": return <Badge variant="outline" className="bg-orange-50 text-orange-700 border-orange-200">Pending</Badge>;
       case "RESPONDED": return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Responded</Badge>;
-      case "CLOSED": return <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Closed</Badge>;
+      case "ARCHIVED": return <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-200">Archived</Badge>;
       default: return <Badge variant="secondary">{status}</Badge>;
     }
   };

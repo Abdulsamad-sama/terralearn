@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { updateInquiryStatus } from "./actions";
+import type { InquiryStatus } from "@prisma/client";
 import { 
   Select, 
   SelectContent, 
@@ -10,15 +11,15 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 
-export function StatusSelect({ inquiryId, currentStatus }: { inquiryId: string, currentStatus: string }) {
+export function StatusSelect({ inquiryId, currentStatus }: { inquiryId: string, currentStatus: InquiryStatus }) {
   const [loading, setLoading] = useState(false);
-  const [value, setValue] = useState(currentStatus);
+  const [value, setValue] = useState<string>(currentStatus);
 
   async function handleChange(newStatus: string | null) {
     if (!newStatus) return;
     setLoading(true);
     setValue(newStatus);
-    const result = await updateInquiryStatus(inquiryId, newStatus);
+    const result = await updateInquiryStatus(inquiryId, newStatus as InquiryStatus);
     setLoading(false);
     if (!result.success) {
       alert(result.error);
@@ -34,7 +35,7 @@ export function StatusSelect({ inquiryId, currentStatus }: { inquiryId: string, 
       <SelectContent>
         <SelectItem value="PENDING">Pending</SelectItem>
         <SelectItem value="RESPONDED">Responded</SelectItem>
-        <SelectItem value="CLOSED">Closed</SelectItem>
+        <SelectItem value="ARCHIVED">Archived</SelectItem>
       </SelectContent>
     </Select>
   );

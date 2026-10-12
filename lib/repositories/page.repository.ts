@@ -17,6 +17,7 @@ import type { Prisma } from '@prisma/client';
 
 export async function createPage(data: PageInput) {
   const { sections, ...rest } = data;
+  delete (rest as { published?: boolean }).published;
   return prisma.page.create({
     data: {
       ...rest,
@@ -27,6 +28,7 @@ export async function createPage(data: PageInput) {
 
 export async function updatePage(id: string, data: Partial<PageInput>) {
   const { sections, ...rest } = data;
+  delete (rest as { published?: boolean }).published;
   return prisma.page.update({
     where: { id },
     data: {

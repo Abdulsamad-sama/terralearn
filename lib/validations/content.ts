@@ -103,7 +103,7 @@ export type TeamMemberInput = z.infer<typeof teamMemberSchema>;
 export const pageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
-  status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
   sections: jsonValueSchema.optional().nullable(),
   body: z.string().max(100_000).optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),

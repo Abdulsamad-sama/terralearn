@@ -3,8 +3,9 @@
 import { requireRole } from "@/lib/auth-check";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import type { InquiryStatus } from "@prisma/client";
 
-export async function updateInquiryStatus(inquiryId: string, status: string) {
+export async function updateInquiryStatus(inquiryId: string, status: InquiryStatus) {
   const userId = await requireRole("ADMIN");
 
   try {
