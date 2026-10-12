@@ -55,6 +55,9 @@ export async function getAllContent() {
 
 export async function createContent(data: ContentInput) {
   const { topicIds, ...rest } = data;
+  delete rest.thumbnailUrl;
+  delete rest.videoUrl;
+  delete rest.durationSeconds;
   return prisma.content.create({
     data: {
       ...rest,
@@ -72,6 +75,9 @@ export async function createContent(data: ContentInput) {
 
 export async function updateContent(id: string, data: Partial<ContentInput>) {
   const { topicIds, ...rest } = data;
+  delete rest.thumbnailUrl;
+  delete rest.videoUrl;
+  delete rest.durationSeconds;
   return prisma.content.update({
     where: { id },
     data: {

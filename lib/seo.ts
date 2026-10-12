@@ -23,8 +23,23 @@ export function constructMetadata({
   defaultDescription = 'TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.',
 }: MetadataOptions = {}): Metadata {
   return {
-    title: title ? `${title} | ${siteName}` : defaultTitle,
+    title: title ? {
+      default: `${title} | ${siteName}`,
+      template: `%s | ${siteName}`,
+    } : {
+      default: defaultTitle,
+      template: `%s | ${siteName}`,
+    },
     description: description || defaultDescription,
+    keywords: [
+      'TerraLearn',
+      'Environmental Education',
+      'Developmental Education',
+      'African Storytelling',
+      'Youth Education',
+      'Nigeria',
+      'Learn through stories'
+    ],
     openGraph: {
       title: title ? `${title} | ${siteName}` : defaultTitle,
       description: description || defaultDescription,
@@ -50,5 +65,8 @@ export function constructMetadata({
       follow: !noIndex,
     },
     metadataBase: new URL(defaultUrl),
+    alternates: {
+      canonical: defaultUrl,
+    },
   };
 }

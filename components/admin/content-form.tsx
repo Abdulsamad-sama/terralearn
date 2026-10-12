@@ -10,14 +10,21 @@ import { Loader2 } from "lucide-react";
 export function ContentForm({ initialData, contentId }: { initialData?: Partial<ContentInput>; contentId?: string }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, overrideStatus?: string) => {
+  const [slugTouched, setSlugTouched] = useState(!!initialData?.slug);
+  const [seoTitleTouched, setSeoTitleTouched] = useState(!!initialData?.seoTitle);
+  const [seoDescTouched, setSeoDescTouched] = useState(!!initialData?.seoDescription);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>, overrideStatus?: string) => {
     e.preventDefault();
     setLoading(true);
+    setLoadingAction(overrideStatus || "DRAFT");
     setError("");
 
-    const formData = new FormData(e.currentTarget);
+    const form = document.getElementById("content-form") as HTMLFormElement;
+    const formData = new FormData(form);
     const data = {
       title: formData.get("title") as string,
       slug: formData.get("slug") as string,
@@ -41,6 +48,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
         description: res.error || "Something went wrong.",
       });
       setLoading(false);
+      setLoadingAction(null);
     } else {
       toast.success("Content saved successfully");
       router.push("/admin/content");
@@ -66,6 +74,17 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 required
                 placeholder="e.g. Why Climate Matters for Young Nigerians"
                 className="form-input mt-1"
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (!slugTouched) {
+                    const slugInput = document.getElementById("slug") as HTMLInputElement;
+                    if (slugInput) slugInput.value = val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)+/g, "");
+                  }
+                  if (!seoTitleTouched) {
+                    const seoInput = document.getElementById("seoTitle") as HTMLInputElement;
+                    if (seoInput) seoInput.value = val;
+                  }
+                }}
               />
               <p className="mt-1 text-xs text-gray-400">The headline readers will see. Make it clear, specific, and engaging.</p>
             </div>
@@ -79,6 +98,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 required
                 placeholder="e.g. why-climate-matters"
                 className="form-input mt-1"
+                onChange={() => setSlugTouched(true)}
               />
               <p className="mt-1 text-xs text-gray-400">Lowercase, hyphens only — no spaces or special characters. This becomes the page URL: /explore/<strong>your-slug</strong></p>
             </div>
@@ -91,6 +111,12 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 rows={3}
                 placeholder="e.g. A short, captivating summary shown on content cards — 1–2 sentences. Keep it under 160 characters."
                 className="form-input mt-1"
+                onChange={(e) => {
+                  if (!seoDescTouched) {
+                    const seoDescInput = document.getElementById("seoDescription") as HTMLTextAreaElement;
+                    if (seoDescInput) seoDescInput.value = e.target.value.slice(0, 160);
+                  }
+                }}
               />
               <p className="mt-1 text-xs text-gray-400">Shown on content cards and search results. Aim for 1–2 punchy sentences.</p>
             </div>
@@ -171,27 +197,27 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 type="button"
                 onClick={(e) => {
                   const form = document.getElementById("content-form") as HTMLFormElement;
-                  if (form.checkValidity()) handleSubmit(e as unknown as React.FormEvent<HTMLFormElement>, "DRAFT");
+                  if (form.checkValidity()) handleSubmit(e, "DRAFT");
                   else form.reportValidity();
                 }}
                 disabled={loading}
                 className="w-full flex justify-center items-center gap-2 bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
               >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {loading ? "Saving..." : "Save as Draft"}
+                {loading && loadingAction === "DRAFT" && <Loader2 className="w-4 h-4 animate-spin" />}
+                {loading && loadingAction === "DRAFT" ? "Saving..." : "Save as Draft"}
               </button>
               <button
                 type="button"
                 onClick={(e) => {
                   const form = document.getElementById("content-form") as HTMLFormElement;
-                  if (form.checkValidity()) handleSubmit(e as unknown as React.FormEvent<HTMLFormElement>, "READY_FOR_REVIEW");
+                  if (form.checkValidity()) handleSubmit(e, "READY_FOR_REVIEW");
                   else form.reportValidity();
                 }}
                 disabled={loading}
                 className="w-full flex justify-center items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed font-medium text-sm"
               >
-                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {loading ? "Submitting..." : "Submit for Review"}
+                {loading && loadingAction === "READY_FOR_REVIEW" && <Loader2 className="w-4 h-4 animate-spin" />}
+                {loading && loadingAction === "READY_FOR_REVIEW" ? "Submitting..." : "Submit for Review"}
               </button>
             </div>
           </div>
@@ -236,6 +262,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 defaultValue={initialData?.seoTitle || ""}
                 placeholder="e.g. Why Climate Matters | TerraLearn"
                 className="form-input mt-1"
+                onChange={() => setSeoTitleTouched(true)}
               />
               <p className="mt-1 text-xs text-gray-400">Appears in browser tabs and search results. Max 60 characters. Leave blank to use the Title.</p>
             </div>
@@ -248,6 +275,7 @@ export function ContentForm({ initialData, contentId }: { initialData?: Partial<
                 rows={3}
                 placeholder="e.g. Discover why climate change affects Nigerian communities and what young people can do. A TerraLearn story."
                 className="form-input mt-1"
+                onChange={() => setSeoDescTouched(true)}
               />
               <p className="mt-1 text-xs text-gray-400">Shown in Google search previews. Max 160 characters. Leave blank to use the Excerpt.</p>
             </div>
