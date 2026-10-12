@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { TopicForm } from "@/components/admin/topic-form";
-import { prisma } from "@/lib/prisma";
+import { getTopicById } from "@/lib/repositories/topic.repository";
+import { requireRole } from "@/lib/auth-check";
 import { notFound } from "next/navigation";
 
-export default async function EditTopicPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const topic = await prisma.topic.findUnique({
-    where: { id: resolvedParams.id },
-  });
+export default async function EditTopicPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requireRole("ADMIN", "EDITOR");
+  const { id } = await params;
+  const topic = await getTopicById(id);
 
   if (!topic) {
     notFound();
@@ -22,10 +26,12 @@ export default async function EditTopicPage({ params }: { params: Promise<{ id: 
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Edit Topic</h1>
-          <p className="text-gray-500 mt-1">Update category details.</p>
+          <p className="text-gray-500 mt-1">
+            Update <span className="font-medium">{topic.name}</span> and manage its videos.
+          </p>
         </div>
       </div>
-      
+
       <TopicForm initialData={topic} topicId={topic.id} />
     </div>
   );

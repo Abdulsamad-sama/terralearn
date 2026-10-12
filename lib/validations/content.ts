@@ -71,9 +71,21 @@ export const topicSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100).trim(),
   slug: slugField,
   description: optionalText,
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  coverMediaId: z.string().optional().nullable(),
 });
 
 export type TopicInput = z.infer<typeof topicSchema>;
+
+/** Schema for syncing video assignments to a topic (array of { contentId, sortOrder }). */
+export const topicVideoAssignmentSchema = z.array(
+  z.object({
+    contentId: z.string().min(1),
+    sortOrder: z.number().int().min(0),
+  })
+);
+
+export type TopicVideoAssignment = z.infer<typeof topicVideoAssignmentSchema>;
 
 // ─── Team Member ─────────────────────────────────────────────────────────────
 

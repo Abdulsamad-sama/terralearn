@@ -1,29 +1,29 @@
-import { prisma } from "@/lib/prisma";
+import { getAllTopics } from "@/lib/repositories/topic.repository";
 import { requireRole } from "@/lib/auth-check";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import Image from "next/image";
+import { Plus, ImageIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminTopicsPage() {
   await requireRole("ADMIN", "EDITOR");
-  const topics = await prisma.topic.findMany({
-    orderBy: { createdAt: "desc" },
-    include: {
-      _count: {
-        select: { contents: true },
-      },
-    },
-  });
+  const topics = await getAllTopics();
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Topics</h1>
-          <p className="text-gray-500 mt-1">Manage content tags and categories.</p>
+          <p className="text-gray-500 mt-1">
+            Manage content categories, cover images, and video assignments.
+          </p>
         </div>
         <Link
           href="/admin/topics/new"
-          className="inline-flex items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-500 text-sm font-medium transition-colors"
+          className={cn(buttonVariants({ variant: "default" }), "gap-2")}
         >
           <Plus className="w-4 h-4" />
           Add Topic
@@ -34,11 +34,17 @@ export default async function AdminTopicsPage() {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Name & Slug
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                #
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Content Count
+                Cover
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Name &amp; Slug
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Videos
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Actions
@@ -48,19 +54,46 @@ export default async function AdminTopicsPage() {
           <tbody className="bg-white divide-y divide-gray-200">
             {topics.length === 0 ? (
               <tr>
-                <td colSpan={3} className="px-6 py-12 text-center text-sm text-gray-500">
-                  No topics added yet.
+                <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
+                  No topics yet.{" "}
+                  <Link href="/admin/topics/new" className="text-teal-600 hover:underline">
+                    Add the first topic
+                  </Link>
+                  .
                 </td>
               </tr>
             ) : (
               topics.map((item) => (
-                <tr key={item.id} className="hover:bg-gray-50">
+                <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400 tabular-nums">
+                    {item.sortOrder}
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="relative w-16 h-10 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
+                      {item.cover?.url ? (
+                        <Image
+                          src={item.cover.url}
+                          alt={item.cover.altText ?? item.name}
+                          fill
+                          className="object-cover"
+                          sizes="64px"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <ImageIcon className="w-4 h-4 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">{item.name}</div>
-                    <div className="text-sm text-gray-500">/{item.slug}</div>
+                    <div className="text-xs text-gray-400 font-mono">/explore/topics/{item.slug}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {item._count.contents} items
+                    {item._count.contents}{" "}
+                    <span className="text-gray-400">
+                      {item._count.contents === 1 ? "video" : "videos"}
+                    </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     <Link
