@@ -47,11 +47,8 @@ export const contentSchema = z.object({
   body: jsonValueSchema.optional().nullable(),
   coverMediaId: z.string().optional().nullable(),
   authorId: z.string().optional().nullable(),
-  thumbnailUrl: optionalUrl,
-  videoUrl: optionalUrl,
   transcript: optionalText,
   captionsUrl: optionalUrl,
-  durationSeconds: z.number().int().nonnegative().max(86_400, 'Duration cannot exceed 24 hours').optional().nullable(),
   ageMin: z.number().int().min(0).max(100).optional().nullable(),
   ageMax: z.number().int().min(0).max(100).optional().nullable(),
   status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'CHANGES_REQUESTED', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
@@ -112,18 +109,33 @@ export const pageSchema = z.object({
 
 export type PageInput = z.infer<typeof pageSchema>;
 
-// ─── Program ─────────────────────────────────────────────────────────────────
-
-export const programSchema = z.object({
-  title: z.string().min(1, 'Title is required').max(255).trim(),
-  slug: slugField,
-  type: z.enum(['COURSE', 'EVENT'], { message: 'Invalid type' }).default('COURSE'),
-  description: optionalText,
-  targetAudience: shortOptionalText,
-  launchText: shortOptionalText,
-  imageUrl: optionalUrl,
-  published: z.boolean().default(false),
-});
+export const programSchema = z
+  .object({
+    title: z.string().min(1, 'Title is required').max(255).trim(),
+    slug: slugField,
+    type: z.enum(['COURSE', 'EVENT', 'CAMPAIGN', 'ANNOUNCEMENT'], { message: 'Invalid type' }).default('COURSE'),
+    description: optionalText,
+    targetAudience: shortOptionalText,
+    launchText: shortOptionalText,
+    startsAt: z.coerce.date().optional().nullable(),
+    endsAt: z.coerce.date().optional().nullable(),
+    ctaUrl: z
+      .string()
+      .max(2048)
+      .url('Must be a valid URL')
+      .startsWith('https://', 'CTA URL must use HTTPS')
+      .optional()
+      .nullable()
+      .or(z.literal('').transform(() => null)),
+    ctaLabel: shortOptionalText,
+    flyerMediaId: z.string().optional().nullable(),
+    imageUrl: optionalUrl,
+    published: z.boolean().default(false),
+  })
+  .refine(
+    (d) => !d.startsAt || !d.endsAt || d.endsAt >= d.startsAt,
+    { message: 'End date must be on or after start date', path: ['endsAt'] }
+  );
 
 export type ProgramInput = z.infer<typeof programSchema>;
 

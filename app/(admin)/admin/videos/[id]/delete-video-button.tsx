@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { deleteVideo } from "../actions";
-import { Trash2, Loader2 } from "lucide-react";
+import { deleteVideoAction } from "../actions";
+import { Trash2Icon, Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,20 +18,20 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function DeleteVideoButton({ videoId }: { videoId: string }) {
+export function DeleteVideoButton({ contentId }: { contentId: string }) {
   const router = useRouter();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    const result = await deleteVideo(videoId);
+    const result = await deleteVideoAction(contentId);
 
-    if (result.success) {
+    if (result.ok) {
       toast.success("Video deleted successfully");
       router.push("/admin/videos");
       router.refresh();
     } else {
-      toast.error(result.error || "Failed to delete video");
+      toast.error(result.error.message);
       setIsDeleting(false);
     }
   };
@@ -38,26 +39,30 @@ export function DeleteVideoButton({ videoId }: { videoId: string }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger
-        disabled={isDeleting}
-        className="inline-flex items-center gap-2 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 px-3 py-1.5 rounded text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        title="Delete Video"
-      >
-        {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-        Delete
-      </AlertDialogTrigger>
+        render={
+          <Button variant="destructive" size="sm" disabled={isDeleting}>
+            {isDeleting ? (
+              <Loader2Icon className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2Icon className="mr-2 h-4 w-4" />
+            )}
+            Delete
+          </Button>
+        }
+      />
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this video?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the video
-            from your database and remove the asset from Mux.
+            This will permanently remove the video record. For Mux videos, the asset will also be
+            deleted from Mux. This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction 
+          <AlertDialogAction
             onClick={handleDelete}
-            className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
             Delete Video
           </AlertDialogAction>

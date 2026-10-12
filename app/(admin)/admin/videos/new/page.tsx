@@ -1,107 +1,181 @@
 "use client";
 
 import { useState } from "react";
-import MuxUploader from "@mux/mux-uploader-react";
-import { createDirectUpload } from "@/app/(admin)/admin/videos/actions";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon, CheckCircle2Icon } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { VideoSourceField } from "@/components/admin/video-source-field";
+import { saveContentAction } from "@/app/(admin)/admin/content/actions";
+import { saveExternalVideoAction } from "@/app/(admin)/admin/videos/actions";
+import type { VideoSource } from "@/components/admin/video-source-field";
+import { toast } from "sonner";
 
-export default function UploadVideoPage() {
-  const [uploadData, setUploadData] = useState<{ url: string; videoId: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"idle" | "uploading" | "success">("idle");
+export default function NewVideoPage() {
+  const [videoSource, setVideoSource] = useState<VideoSource>(null);
   const [title, setTitle] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState(false);
+  const [doneContentId, setDoneContentId] = useState<string | null>(null);
 
-  const generateUploadUrl = async () => {
-    try {
-      const res = await createDirectUpload(title);
-      if (res.success && res.uploadUrl && res.videoId) {
-        setUploadData({ url: res.uploadUrl, videoId: res.videoId });
-        return res.uploadUrl;
-      }
-      throw new Error(res.error || "Failed to initialize upload.");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload error");
-      throw e;
+  async function handleSave() {
+    if (!title.trim()) {
+      toast.error("Please enter a video title.");
+      return;
     }
-  };
+    if (!videoSource) {
+      toast.error("Please choose a video source before saving.");
+      return;
+    }
 
-  const handleUploadSuccess = async () => {
-    setStatus("success");
-  };
+    setSaving(true);
+
+    try {
+      if (videoSource.type === "MUX") {
+        // Content row was already created by createMuxUploadAction
+        const res = await saveContentAction(
+          {
+            title: title.trim(),
+            slug: `video-${Date.now()}`,
+            type: "VIDEO",
+            status: "DRAFT",
+            featured: false,
+          },
+          videoSource.contentId
+        );
+        if (!res.ok) {
+          toast.error(res.error.message);
+          return;
+        }
+        setDoneContentId(videoSource.contentId);
+        setDone(true);
+        toast.success("Video created — processing will begin after upload completes.");
+      } else if (videoSource.type === "YOUTUBE") {
+        // Create content then link YouTube video
+        const contentRes = await saveContentAction({
+          title: title.trim(),
+          slug: `video-${Date.now()}`,
+          type: "VIDEO",
+          status: "DRAFT",
+          featured: false,
+          coverMediaId: videoSource.thumbnailMediaId ?? undefined,
+        });
+        if (!contentRes.ok) {
+          toast.error(contentRes.error.message);
+          return;
+        }
+
+        const extRes = await saveExternalVideoAction({
+          contentId: contentRes.data.id,
+          videoId: videoSource.videoId,
+          sourceUrl: videoSource.canonicalUrl,
+          isShort: videoSource.isShort,
+        });
+        if (!extRes.ok) {
+          toast.error(extRes.error.message);
+          return;
+        }
+
+        setDoneContentId(contentRes.data.id);
+        setDone(true);
+        toast.success("YouTube video linked successfully.");
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (done) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-6">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-line bg-surface p-10 text-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
+            <CheckCircle2Icon className="h-9 w-9 text-success" />
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-ink">Video Added</h2>
+            <p className="mt-1 text-sm text-muted">
+              Your video has been saved. You can now edit the full content record to add a description, topics, age range, and SEO metadata.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 justify-center">
+            {doneContentId && (
+              <Link
+                href={`/admin/videos/${doneContentId}`}
+                className={buttonVariants()}
+              >
+                Edit Video Details
+              </Link>
+            )}
+            <Button variant="outline" onClick={() => { setDone(false); setVideoSource(null); setTitle(""); }}>
+              Add Another Video
+            </Button>
+            <Link
+              href="/admin/videos"
+              className={buttonVariants({ variant: "ghost" })}
+            >
+              Back to Library
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <div className="flex items-center gap-4">
-        <Link href="/admin/videos" className="text-gray-500 hover:text-gray-900">
-          <ArrowLeft className="w-5 h-5" />
+    <div className="mx-auto max-w-2xl space-y-6">
+      {/* Back nav + header */}
+      <div className="flex items-center gap-3">
+        <Link
+          href="/admin/videos"
+          className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+          aria-label="Back to videos"
+        >
+          <ArrowLeftIcon className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Upload Video</h1>
-          <p className="text-gray-500 mt-1">Upload a video directly from your device to Mux.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Add Video</h1>
+          <p className="mt-0.5 text-sm text-muted">Upload to Mux or link a YouTube video.</p>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-8 shadow-xs">
-        {error && (
-          <div className="bg-red-50 text-red-600 p-4 rounded-lg text-sm mb-4">
-            {error}
-          </div>
-        )}
+      <div className="rounded-xl border border-line bg-surface p-6 shadow-sm space-y-6">
+        {/* Title */}
+        <div>
+          <Label htmlFor="video-title">Video Title <span className="text-error">*</span></Label>
+          <Input
+            id="video-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Why Clean Energy Matters"
+            className="mt-1.5"
+          />
+          <p className="mt-1 text-xs text-muted">
+            The headline shown on video cards. You can refine it after saving.
+          </p>
+        </div>
 
-        {status !== "success" && (
-          <div className="space-y-6 max-w-md mx-auto">
-            <div className="space-y-2">
-              <Label htmlFor="title">Video Title</Label>
-              <Input 
-                id="title"
-                placeholder="e.g. Intro to Climate Change"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                disabled={status === "uploading"}
-              />
-              <p className="text-xs text-gray-500">
-                Make it descriptive so you can find it when managing content.
-              </p>
-            </div>
+        {/* Video source */}
+        <VideoSourceField
+          onSourceResolved={setVideoSource}
+        />
 
-            <div className="border-t border-gray-200 pt-6 mt-6">
-              <MuxUploader 
-                endpoint={generateUploadUrl} 
-                onSuccess={handleUploadSuccess}
-                onUploadStart={() => setStatus("uploading")}
-                className="w-full"
-              />
-              {status === "idle" && (
-                <p className="text-sm text-center text-gray-500 mt-4">
-                  Select a local video file from your computer or phone to begin uploading directly to Mux.
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {status === "success" && (
-          <div className="py-12 space-y-4 text-center">
-            <div className="w-16 h-16 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center mx-auto">
-              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-semibold text-gray-900">Upload Complete!</h2>
-            <p className="text-gray-500">Your video is now being processed by Mux.</p>
-            <div className="pt-4 flex gap-4 justify-center">
-              <Link href={`/admin/videos/${uploadData?.videoId}`} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-200 font-medium text-sm">
-                View Video Details
-              </Link>
-              <button onClick={() => window.location.reload()} className="bg-teal-600 text-white px-4 py-2 rounded-md hover:bg-teal-500 font-medium text-sm">
-                Upload Another
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Save */}
+        <div className="border-t border-line pt-4 flex justify-end gap-3">
+          <Link
+            href="/admin/videos"
+            className={buttonVariants({ variant: "ghost" })}
+          >
+            Cancel
+          </Link>
+          <Button
+            onClick={handleSave}
+            disabled={saving || !videoSource || !title.trim()}
+          >
+            {saving ? "Saving…" : "Save Video"}
+          </Button>
+        </div>
       </div>
     </div>
   );

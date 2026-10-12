@@ -1,37 +1,214 @@
 "use server";
 
-import { requireRole } from "@/lib/auth-check";
-import { contentSchema } from "@/lib/validations/content";
-import { createContent, updateContent } from "@/lib/repositories/content.repository";
 import { revalidatePath } from "next/cache";
+import { requireRole } from "@/lib/auth-check";
+import { writeAudit } from "@/lib/audit";
+import { contentSchema } from "@/lib/validations/content";
+import { createContent, updateContent, deleteContent, publishContent, unpublishContent } from "@/lib/repositories/content.repository";
+import { prisma } from "@/lib/prisma";
+import type { ActionResult } from "@/types/action-result";
+import type { ContentStatus } from "@prisma/client";
 
-export async function saveContent(data: unknown, id?: string) {
-  await requireRole("ADMIN", "EDITOR");
+// ─── Save (create or update) ─────────────────────────────────────────────────
+
+export async function saveContentAction(
+  data: unknown,
+  id?: string
+): Promise<ActionResult<{ id: string; slug: string }>> {
+  const actorId = await requireRole("ADMIN", "EDITOR");
 
   const parsed = contentSchema.safeParse(data);
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0];
-    return { success: false, error: firstIssue?.message || "Validation failed", details: parsed.error.flatten() };
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Please fix the highlighted fields.",
+        fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+      },
+    };
   }
 
   try {
+    let record: { id: string; slug: string };
     if (id) {
-      await updateContent(id, parsed.data);
+      const updated = await updateContent(id, parsed.data);
+      record = { id: updated.id, slug: updated.slug };
+      await writeAudit({
+        actorId,
+        action: "content.update",
+        entityType: "Content",
+        entityId: updated.id,
+        metadata: { title: updated.title, status: updated.status, type: updated.type },
+      });
     } else {
-      await createContent(parsed.data);
+      const created = await createContent(parsed.data);
+      record = { id: created.id, slug: created.slug };
+      await writeAudit({
+        actorId,
+        action: "content.create",
+        entityType: "Content",
+        entityId: created.id,
+        metadata: { title: created.title, status: created.status, type: created.type },
+      });
     }
-    
-    // Explicit cache invalidation
+
     revalidatePath("/admin/content");
+    revalidatePath("/admin/videos");
     revalidatePath("/explore");
-    revalidatePath(`/explore/${parsed.data.slug}`);
-    
-    return { success: true };
+    revalidatePath(`/explore/${record.slug}`);
+
+    return { ok: true, data: record };
   } catch (err: unknown) {
-    console.error("Save content error:", err);
-    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === 'P2002') {
-      return { success: false, error: "Slug must be unique" };
+    if (
+      err instanceof Error &&
+      "code" in err &&
+      (err as { code?: string }).code === "P2002"
+    ) {
+      return {
+        ok: false,
+        error: {
+          code: "DUPLICATE_SLUG",
+          message: "A piece of content with this slug already exists.",
+          fieldErrors: { slug: ["This slug is already taken."] },
+        },
+      };
     }
-    return { success: false, error: "Database error occurred" };
+    console.error("[saveContentAction]", err);
+    return {
+      ok: false,
+      error: { code: "SERVER_ERROR", message: "Something went wrong. Please try again." },
+    };
+  }
+}
+
+// ─── Publish ─────────────────────────────────────────────────────────────────
+
+export async function publishContentAction(
+  id: string
+): Promise<ActionResult<void>> {
+  const actorId = await requireRole("ADMIN", "EDITOR");
+
+  try {
+    await publishContent(id);
+    await writeAudit({
+      actorId,
+      action: "content.publish",
+      entityType: "Content",
+      entityId: id,
+    });
+
+    revalidatePath("/admin/content");
+    revalidatePath("/admin/videos");
+    revalidatePath("/explore");
+
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "SERVER_ERROR", message: "Failed to publish content." } };
+  }
+}
+
+// ─── Unpublish ───────────────────────────────────────────────────────────────
+
+export async function unpublishContentAction(
+  id: string
+): Promise<ActionResult<void>> {
+  const actorId = await requireRole("ADMIN", "EDITOR");
+
+  try {
+    await unpublishContent(id);
+    await writeAudit({
+      actorId,
+      action: "content.unpublish",
+      entityType: "Content",
+      entityId: id,
+    });
+
+    revalidatePath("/admin/content");
+    revalidatePath("/admin/videos");
+    revalidatePath("/explore");
+
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "SERVER_ERROR", message: "Failed to unpublish content." } };
+  }
+}
+
+// ─── Delete ──────────────────────────────────────────────────────────────────
+
+export async function deleteContentAction(
+  id: string
+): Promise<ActionResult<void>> {
+  const actorId = await requireRole("ADMIN");
+
+  try {
+    const content = await prisma.content.findUnique({ where: { id }, select: { title: true, type: true } });
+    if (!content) {
+      return { ok: false, error: { code: "NOT_FOUND", message: "Content not found." } };
+    }
+
+    await deleteContent(id);
+    await writeAudit({
+      actorId,
+      action: "content.delete",
+      entityType: "Content",
+      entityId: id,
+      metadata: { title: content.title, type: content.type },
+    });
+
+    revalidatePath("/admin/content");
+    revalidatePath("/admin/videos");
+    revalidatePath("/explore");
+
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "SERVER_ERROR", message: "Failed to delete content." } };
+  }
+}
+
+// ─── Change workflow status ───────────────────────────────────────────────────
+
+export async function changeContentStatusAction(
+  id: string,
+  status: ContentStatus
+): Promise<ActionResult<void>> {
+  const actorId = await requireRole("ADMIN", "EDITOR");
+
+  const allowedTransitions: ContentStatus[] = [
+    "DRAFT",
+    "READY_FOR_REVIEW",
+    "CHANGES_REQUESTED",
+    "PUBLISHED",
+    "ARCHIVED",
+  ];
+
+  if (!allowedTransitions.includes(status)) {
+    return { ok: false, error: { code: "INVALID_STATUS", message: "Invalid status transition." } };
+  }
+
+  try {
+    await prisma.content.update({
+      where: { id },
+      data: {
+        status,
+        ...(status === "PUBLISHED" && { publishedAt: new Date() }),
+      },
+    });
+
+    await writeAudit({
+      actorId,
+      action: "content.statusChange",
+      entityType: "Content",
+      entityId: id,
+      metadata: { newStatus: status },
+    });
+
+    revalidatePath("/admin/content");
+    revalidatePath("/admin/videos");
+    revalidatePath("/explore");
+
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "SERVER_ERROR", message: "Failed to change status." } };
   }
 }

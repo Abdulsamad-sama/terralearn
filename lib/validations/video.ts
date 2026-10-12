@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { parseYouTubeUrl } from "@/lib/video/youtube";
+import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 
 export const youtubeUrlSchema = z
   .string()
