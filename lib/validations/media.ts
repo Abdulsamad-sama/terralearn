@@ -70,6 +70,18 @@ export function verifyMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
   return false;
 }
 
+/**
+ * Detects the MIME type of a byte buffer based on magic byte signatures.
+ */
+export function detectMimeFromBytes(bytes: Uint8Array): AllowedMimeType | null {
+  for (const mime of [...MEDIA_LIMITS.allowedImageMimes, ...MEDIA_LIMITS.allowedDocMimes]) {
+    if (verifyMagicBytes(bytes, mime)) {
+      return mime;
+    }
+  }
+  return null;
+}
+
 export const requestUploadUrlSchema = z.object({
   filename: z.string().min(1, "Filename is required").max(255).trim(),
   mimeType: z.string().refine(isAllowedMime, {

@@ -6,12 +6,8 @@ const jsonValueSchema = z.custom<Prisma.InputJsonValue>();
 
 // ─── Reusable primitives ─────────────────────────────────────────────────────
 
-/** URL slug: lowercase letters, digits, and hyphens only. */
-const slugField = z
-  .string()
-  .min(1, 'Slug is required')
-  .max(255)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, numbers, and hyphens only (e.g. my-story)');
+import { slugField, isReservedSlug, RESERVED_SLUGS } from './slug';
+export { slugField, isReservedSlug, RESERVED_SLUGS };
 
 /** Optional URL — coerces empty string to null, validates if present. */
 const optionalUrl = z
