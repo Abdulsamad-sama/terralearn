@@ -1,43 +1,85 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { requireRole } from "@/lib/auth-check";
+import { requireEditor } from "@/lib/auth-check";
+import { writeAudit } from "@/lib/audit";
 import { programSchema } from "@/lib/validations/content";
+import {
+  saveProgramRecord,
+  deleteProgramById,
+} from "@/lib/repositories/program.repository";
 import { revalidatePath } from "next/cache";
+import type { ActionResult } from "@/types/action-result";
 
-export async function saveProgram(data: unknown, id?: string) {
-  await requireRole("ADMIN", "EDITOR");
+// ---------------------------------------------------------------------------
+// saveProgramAction
+// ---------------------------------------------------------------------------
+
+export async function saveProgramAction(
+  data: unknown,
+  id?: string
+): Promise<ActionResult<{ id: string; slug: string }>> {
+  const actorId = await requireEditor();
 
   const parsed = programSchema.safeParse(data);
   if (!parsed.success) {
-    const firstError = parsed.error.issues[0];
-    return { success: false, error: firstError?.message ?? "Validation failed", details: parsed.error.flatten() };
+    return {
+      ok: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Invalid program data.",
+        fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+      },
+    };
   }
 
-  try {
-    const programData = parsed.data;
+  const result = await saveProgramRecord(parsed.data, id);
 
-    if (id) {
-      await prisma.program.update({
-        where: { id },
-        data: programData,
-      });
-    } else {
-      await prisma.program.create({
-        data: programData,
-      });
-    }
+  if (result.ok) {
+    await writeAudit({
+      actorId,
+      action: id ? "program.update" : "program.create",
+      entityType: "Program",
+      entityId: result.data.id,
+      metadata: {
+        type: parsed.data.type,
+        slug: result.data.slug,
+        published: parsed.data.published,
+      },
+    });
 
     revalidatePath("/admin/programs");
-    revalidatePath("/programs");
-    revalidatePath(`/programs/${parsed.data.slug}`);
-
-    return { success: true };
-  } catch (err: unknown) {
-    console.error("Save program error:", err);
-    if (err instanceof Error && 'code' in err && (err as { code?: string }).code === "P2002") {
-      return { success: false, error: "A program with this slug already exists" };
-    }
-    return { success: false, error: "Database error occurred" };
+    revalidatePath("/courses");
+    revalidatePath("/");
   }
+
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// deleteProgramAction
+// ---------------------------------------------------------------------------
+
+export async function deleteProgramAction(
+  id: string,
+  slug?: string
+): Promise<ActionResult<void>> {
+  const actorId = await requireEditor();
+
+  const result = await deleteProgramById(id);
+
+  if (result.ok) {
+    await writeAudit({
+      actorId,
+      action: "program.delete",
+      entityType: "Program",
+      entityId: id,
+      metadata: { slug: slug ?? null },
+    });
+
+    revalidatePath("/admin/programs");
+    revalidatePath("/courses");
+    revalidatePath("/");
+  }
+
+  return result;
 }

@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProgramForm } from "@/components/admin/program-form";
-import { prisma } from "@/lib/prisma";
+import { getProgramById } from "@/lib/repositories/program.repository";
+import { requireRole } from "@/lib/auth-check";
 import { notFound } from "next/navigation";
 
-export default async function EditProgramPage({ params }: { params: Promise<{ id: string }> }) {
-  const resolvedParams = await params;
-  const program = await prisma.program.findUnique({
-    where: { id: resolvedParams.id },
-  });
+export default async function EditProgramPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  await requireRole("ADMIN", "EDITOR");
+  const { id } = await params;
+  const program = await getProgramById(id);
 
   if (!program) {
     notFound();
@@ -22,10 +26,12 @@ export default async function EditProgramPage({ params }: { params: Promise<{ id
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Edit Program</h1>
-          <p className="text-gray-500 mt-1">Update program details.</p>
+          <p className="text-gray-500 mt-1">
+            Update <span className="font-medium">{program.title}</span>.
+          </p>
         </div>
       </div>
-      
+
       <ProgramForm initialData={program} programId={program.id} />
     </div>
   );
