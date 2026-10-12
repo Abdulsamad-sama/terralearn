@@ -1,13 +1,12 @@
 # TerraLearn V1 — Custom CMS Specification
 
 ## Sidebar
-Grouped navigation. The sidebar is rendered from one typed config (see "Navigation implementation").
+Grouped navigation. The sidebar is rendered from one typed config (`src/config/admin-nav.ts`).
 
 ```text
 Dashboard                 /admin
 
 CONTENT
-  Content                 /admin/content
   Videos                  /admin/videos
   Topics                  /admin/topics
   Courses & Events        /admin/programs
@@ -25,16 +24,16 @@ SYSTEM
   Settings                /admin/settings
   CMS Guide               /admin/guide
 ```
+*Note: "Content" is kept in route/config for later but hidden from the sidebar while only videos exist; Videos is the direct entry point. "Articles" will be added in Phase 8.*
 
 | Item | Backed by | ADMIN | EDITOR |
 |---|---|:-:|:-:|
 | Dashboard | Aggregates (role-filtered cards) | Yes | Yes (content cards only) |
-| Content | `Content` (VIDEO + ARTICLE) | Yes | Yes |
-| Videos | `Content` where type = VIDEO, plus `MuxVideo` status | Yes | Yes |
-| Topics | `Topic` | Yes | Yes |
-| Courses & Events | `Program` (coming-soon records only) | Yes | Yes |
-| Pages | `Page` (approved sections) | Yes | Yes |
-| Media | `Media` (R2, non-video) | Yes | Yes |
+| Videos | `Content` (type = VIDEO) + `MuxVideo` / `ExternalVideo` | Yes | Yes |
+| Topics | `Topic` + `ContentTopic` | Yes | Yes |
+| Courses & Events | `Program` (Events, Campaigns, Announcements, Courses) | Yes | Yes |
+| Pages | `Page` (fixed home slots + approved sections) | Yes | Yes |
+| Media | `Media` (R2, images/docs only) | Yes | Yes |
 | Team | `TeamMember` | Yes | Yes |
 | Subscribers | `Subscriber` | Yes | No |
 | Inquiries | `Inquiry` | Yes | No |
@@ -43,21 +42,81 @@ SYSTEM
 | Settings | Operational settings | Yes | No |
 | CMS Guide | Static in-app help | Yes | Yes |
 
-**Content:** one list for all content. Type (All / Videos / Articles) and status (All / Draft / Ready for Review / Changes Requested / Published / Archived) are filters, not sidebar items. Videos and Articles are filtered views of central Content, not separate publishing engines.
+## Videos Flow (`/admin/videos`)
+A video is an item in a single video library (`Content` with `type = VIDEO`). Everything else references library videos by ID.
 
-**Videos:** a shortcut to Content pre-filtered to `type = VIDEO`, with a Mux status column (Uploading, Processing, Ready, Failed) and the "New Video" direct-upload flow. Same record, same Draft -> Review -> Publish workflow as articles. Articles have no separate sidebar item; use the Content list's type filter and "New Article".
+### New Video (`/admin/videos/new`)
+Two tabs (shadcn Tabs): **Paste link** and **Upload file**.
+1. **Paste link (YouTube)**:
+   - Single URL input supporting watch, youtu.be, shorts, embed, or live URLs.
+   - On paste/blur: validates regex and parses 11-char ID and `isShort`.
+   - Calls server-side oEmbed (`https://www.youtube.com/oembed?url=...`) to preview title and author (rejects private/deleted/unembeddable videos with clear error).
+   - Shows preview card: thumbnail, title (editable), and "Short" badge if applicable.
+   - Duplicate detection: checks `[provider, providerVideoId]` uniqueness and links to existing item if duplicate.
+   - Save action: downloads thumbnail (`maxresdefault.jpg` falling back to `hqdefault.jpg`), uploads to R2 as `Media` (IMAGE, alt text = title), creates `Content` (type VIDEO, status DRAFT, coverMediaId) and `ExternalVideo`, then redirects to the video editor.
+2. **Upload file (Mux direct upload)**:
+   - Creates DRAFT `Content` record first.
+   - Requests short-lived Mux direct-upload URL and creates associated `MuxVideo` referencing `contentId`.
+   - Browser uploads directly to Mux; Mux webhooks update processing state to `READY`.
+   - Duration is read-only from Mux. No manual video URL or duration input fields.
 
-**Courses & Events:** the label for `Program` records at `/admin/programs`. Records are coming-soon announcements only: title, description, audience, image, launch/date text and waitlist CTA. An "event" in V1 is an announcement with a waitlist or interest CTA. No registration, ticketing, calendar sync, attendance or payment. Do not add an Event model in V1. If courses and events later need different fields, add a `kind` field to `Program` by migration.
+### Video Editor (`/admin/videos/[id]`)
+- Fields: Title, description, topics (multi-select with inline topic creation), cover override (Media picker), age range, SEO metadata.
+- Mux videos: transcript/captions configuration.
+- Preview: uses the identical production video player (click-to-load facade for YouTube; Mux player for Mux).
+- Workflow: DRAFT → READY_FOR_REVIEW → PUBLISHED (enforces exactly one valid video source).
+- Deletion: blocked if video is referenced in home slots, topic rows, or article blocks. Shows references; recommends Archive instead.
 
-**Media:** the media library for browsing, editing alt text, reuse and deletion. It is also opened as a picker from content and page editors.
+### Video List
+- Displays thumbnail, title, source badge (`Mux` / `YouTube` / `Short`), status badge, assigned topics, updated date.
+- Search by title; filters for source, topic, and status.
 
-## Navigation implementation
-- **One config.** `src/config/admin-nav.ts` defines every item: `label`, `href`, `icon`, `group`, `roles: UserRole[]`. The sidebar, mobile drawer, breadcrumbs, page titles and route guards all read this config. Do not hard-code links anywhere else.
-- **Hiding is cosmetic; the server decides.** The sidebar only shows items whose `roles` include the user's role, but every `/admin/*` route, server action and API handler also enforces the role with `requireRole(...)`. A direct URL to a hidden page returns a clear "not authorized" state, not an empty page.
-- **Adding an admin page** requires all of: the route, a nav config entry, a row in the permission matrix, a server-side guard, and loading/empty/error states.
-- **Behaviour:** active item highlighted by route prefix (`/admin/content/123` keeps Content active); group headings are static labels; the sidebar scrolls independently of the page; on small screens it becomes a drawer.
-- **Accessibility:** `<nav aria-label="CMS">`, `aria-current="page"` on the active link, visible focus, icons never the only label.
-- **Styling:** tokens and shared primitives only (see 08-AGENTS-V1).
+### `VideoPicker` Component
+- Reusable modal dialog with search, topic filtering, and thumbnail cards.
+- Used in Home page slots, Topic video assignment, and BlockNote article blocks.
+- Returns `contentId`. Warns if selected video is not currently published.
+
+## Topics & Ordering (`/admin/topics`)
+- Topic editor: name, slug, description, cover image (Media picker; optional, falls back to first video cover on public site).
+- **Videos in this topic**:
+  - Add videos via `VideoPicker`.
+  - Remove video association.
+  - **Drag-and-drop reorder** adjusting `ContentTopic.sortOrder`, with keyboard-accessible up/down controls.
+  - Adding/removing videos from topic editor or video editor modifies the same `ContentTopic` join table.
+  - Deleting a topic never deletes videos.
+
+## Courses & Events (`/admin/programs`)
+- Tabbed interface: **Events | Campaigns | Announcements | Courses**.
+- Types: `EVENT`, `CAMPAIGN`, `ANNOUNCEMENT`, `COURSE`.
+- Form:
+  - Type, title, description, flyer image (Media picker with alt text validation).
+  - `startsAt` and `endsAt` dates (stored in UTC, displayed in `Africa/Lagos`).
+  - Validation: `endsAt >= startsAt`.
+  - External registration: `ctaUrl` (`https` only) + `ctaLabel` (e.g. "Register on Eventbrite").
+  - Published toggle.
+- Courses tab: coming-soon announcements with waitlist CTA only. No prices, no payments, no enrollment.
+
+## Page Editor (`/admin/pages`)
+No free-form page builder. The Home page has fixed slots filled from the CMS:
+1. Hero: headline, subtext, primary CTA.
+2. Announcements: on/off toggle (automatically queries active announcements by date).
+3. Featured video: single video selected via `VideoPicker` (`FEATURED_VIDEO { contentId }`).
+4. Video rows by topic: `VIDEO_ROW { topicId | contentIds[] }`.
+5. Why TerraLearn / Partners / Newsletter CTA.
+
+Slots can be reordered by drag-and-drop. Other pages (About, Impact, Terms, Privacy) use approved text/media section schemas.
+
+## Media Library (`/admin/media`)
+- **Scope**: Images and documents only (flyers, event photos, covers, article images, PDFs). **Videos are never stored in Media.**
+- Upload: drag-and-drop with client + server validation (images max 5MB, documents max 10MB). Stored in Cloudflare R2 under non-guessable keys.
+- **Alt text required** for images before they can be inserted or linked.
+- Deletion is blocked if referenced anywhere in the system (content cover, flyer, topic cover, article block).
+- All uploads and deletions are recorded in `AuditLog`.
+
+## Navigation Implementation
+- **Single configuration**: `src/config/admin-nav.ts` defines all navigation items, icons, paths, and allowed roles.
+- **Server-side enforcement**: every admin page route, server action, and API route verifies permissions with `requireRole(...)`.
+- **Accessibility**: semantic `<nav>`, `aria-current="page"`, visible focus ring, and text labels.
 
 ## Dashboard
 Route `/admin`. Greets the user by name. Cards are filtered by role: EDITOR sees content and video cards only.
@@ -83,21 +142,6 @@ A static in-app help page at `/admin/guide`. Content is written in the repo (Mar
 ## Settings (ADMIN only)
 Operational settings only. No feature flags for deferred V1 scope.
 
-## Content editor
-Common: type, title, slug, excerpt, description, cover, topic, age range, author, featured, SEO. Video: Mux asset, captions, transcript. Article: format + BlockNote JSON body.
-
-## Block editor
-Use BlockNote core. Store structured JSON in PostgreSQL. Media is managed separately through TerraLearn Media.
-
-## Page editor
-Approved sections can include `HERO`, `FEATURED_VIDEO`, `FEATURED_CONTENT`, `TOPIC_GRID`, `TEXT_MEDIA`, `WHY_TERRALEARN`, `COMING_SOON`, `SCHOOLS_PARTNERS`, `NEWSLETTER_CTA`, `CTA`. The catalog is controlled by engineering. CMS users cannot inject arbitrary JS/HTML.
-
-## Media
-Media picker supports upload/select, alt text, metadata and reuse. R2 stores non-video files. Video picker displays Mux readiness, thumbnail and duration.
-
-## Courses & Events (Programs)
-Programs are coming-soon records only. Manage title, description, audience, image, launch text and waitlist CTA. No enrollment/payment.
-
 ## Team
 Manage name, public title, bio, photo, social link, order, published state and optional linked CMS user.
 
@@ -110,11 +154,11 @@ Unpublished preview must require authorization, not be indexable and use the rea
 ## Permission matrix
 | Area | ADMIN | EDITOR |
 |---|---:|---:|
-| Content | Full | Full |
+| Content (hidden in sidebar) | Full | Full |
+| Videos | Yes | Yes |
 | Topics | Yes | Yes |
 | Pages | Yes | Yes |
 | Programs (Courses & Events) | Yes | Yes |
-| Videos | Yes | Yes |
 | Team | Yes | Yes |
 | Media | Yes | Yes |
 | Publish | Yes | Yes in V1 |
@@ -127,4 +171,6 @@ Unpublished preview must require authorization, not be indexable and use the rea
 | Dashboard | Yes | Yes (role-filtered cards) |
 
 ## Publish validation
-Video: title, slug, description, video, topic, cover/thumbnail and required accessibility fields. Article: title, slug, excerpt, body, author, cover and topic. Exact validation can be adjusted by content type.
+- **Video**: title, slug, description, topic, cover image (Media), and **exactly one** valid video source: either `muxVideo` (status = `READY`) OR `externalVideo` (provider = `YOUTUBE`). Enforced via Zod publish schema and `assertVideoSource`.
+- **Article**: title, slug, excerpt, body (BlockNote JSON), author, cover, and topic.
+- In both cases, validation rejects publish if required fields or sources are missing.

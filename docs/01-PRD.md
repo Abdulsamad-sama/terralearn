@@ -15,29 +15,39 @@ TerraLearn bridges environmental and developmental education gaps with storytell
 /
 /explore
 /explore/[slug]
+/topics/[slug]
 /about
 /impact
 /schools-partners
+/partners
 /get-involved
 /contact
 /courses
+/privacy
+/terms
 ```
+Note: `/events` is NOT added as a standalone top-level route; events, campaigns, and announcements live on `/courses` tabs (`?tab=events`).
 
 ## 4. Home
-Hero; featured/intro video; featured content; topic discovery; Why TerraLearn; programs/courses Coming Soon; Schools & Partners; newsletter CTA; footer. Sections are CMS-editable but developer-defined.
+Hero; announcements strip directly below hero (published announcements active by date); featured video slot; content discovery and topic video rows; Why TerraLearn; programs/courses Coming Soon; Schools & Partners; newsletter CTA; footer. Home page has fixed slots filled from the CMS; no free-form page builder.
 
 ## 5. Explore
-Central educational media library. Search/filter by type, topic and age range where appropriate. Initial types: All, Videos, Articles. Cards show thumbnail, title, excerpt, topic, age and video duration where relevant.
+Central educational media library. Search/filter by type, topic, and age range where appropriate. Grouped by topic on `/explore`. Clicking a video opens a modal player (lightbox) via route interception, while `/explore/[slug]` provides the full permanent page for SEO and direct links. Individual topic pages at `/topics/[slug]` display videos ordered by topic sequence.
 
-## 6. Content
-Central `Content` model supports `VIDEO` and `ARTICLE`. Articles can have formats `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS`. A How-To is a format, not a separate system.
+## 6. Content & Video Library
+A video is an item in a single video library (`Content` with `type = VIDEO`). It has a title, thumbnail, topics, and a source:
+1. **Mux direct upload**
+2. **External link** (YouTube; Shorts supported)
 
-Video detail: Mux playback, title, description, metadata, captions, transcript, related content, SEO/share metadata.
+Everything else (home page slots, explore, topic pages, articles) REFERENCES library videos by id (`contentId`). Never hard-code a video or paste a video URL into a page.
+Articles have formats `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS` authored with BlockNote, with custom blocks referencing library videos and Media images.
 
+Video detail: Mux playback or YouTube click-to-load facade, title, description, metadata, captions/transcript (Mux), related content, SEO/share metadata.
 Article detail: cover, title, author/date, BlockNote body, related content, SEO/share metadata.
 
-## 7. Editorial independence
+## 7. Editorial independence & Programs
 Permanent website information is a `Page`; recurring editorial material is `Content`. Developers build templates and section types once; staff manage copy, media, content references, CTA fields and SEO through the CMS.
+Events, campaigns, and announcements are time-sensitive `Program` records with flyer images and optional external registration links (`https` only). Courses remain coming-soon waitlist records. No registration or attendee management in V1.
 
 ## 8. CMS roles
 **ADMIN:** full access, users/settings/audit/publishing. **EDITOR:** content, topics, pages, programs, media, video/article management and publishing in V1. `TeamMember` is a public profile, not a system role.
@@ -46,10 +56,14 @@ Permanent website information is a `Page`; recurring editorial material is `Cont
 `DRAFT → READY_FOR_REVIEW → PUBLISHED`; review can send to `CHANGES_REQUESTED → DRAFT`; published content can become `ARCHIVED`. Save Draft never publishes. Publishing requires authorization and revalidation.
 
 ## 10. Video
-Mux is the video system of record. Browser uploads directly to Mux through a short-lived direct-upload URL created by the server. Mux webhooks update processing state.
+A video is an item in a single video library (`Content` with `type = VIDEO`). It supports two sources:
+1. **Mux direct upload**: Direct browser upload via short-lived Mux Direct Upload URLs; webhooks update processing state; duration is read-only from Mux; supports captions and transcripts.
+2. **External link (YouTube)**: Admin pastes any standard YouTube URL (watch, youtu.be, shorts, embed, live). Validated and parsed server-side. oEmbed fetches title/author; thumbnail is fetched and saved to R2 as Media so no requests to YouTube occur until playback. Shorts display vertical 9:16 aspect ratio.
 
-## 11. Files
-R2 is for images/documents: team photos, covers, page media, OG images, reports, brochures and resources. Do not duplicate primary videos into R2.
+Click-to-load facade is used on the public site to prevent tracking before user interaction.
+
+## 11. Files & Media
+Cloudflare R2 is for images and documents only: flyers, event photos, covers, article images, OG images, reports, brochures, and downloadable resources. Videos are NEVER stored in Media. Alt text is mandatory for images before use.
 
 ## 12. Communication
 Newsletter: validation, duplicate handling, rate limiting, subscriber storage, Resend. Contact: validation, rate limiting/spam controls, Inquiry storage and email notification.

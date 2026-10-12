@@ -16,17 +16,22 @@ V1 is a content platform + custom CMS. Student/school accounts, dashboards, enro
 10. Audit important CMS mutations.
 11. Public header: Explore, About, Impact, Schools & Partners, Courses, plus a 'Get involved' CTA to /get-involved. No sign-in or account links anywhere in the public UI. Staff log in at /login via a footer link.
 
-## Content
-Use one central Content model with VIDEO/ARTICLE. Do not build separate CMS engines. How-To is an ArticleFormat.
+## Content & Video Library
+- A video is one item in a single video library (`Content` with `type = VIDEO`).
+- A video source is **Mux direct upload** OR **external link (YouTube)**. A video is **never a raw URL on Content**.
+- Everything else (home page slots, explore, topic pages, articles) REFERENCES library videos by id (`contentId`). Never hard-code a video or paste a video URL into a page or section.
+- Exactly one valid video source is required to publish: either `muxVideo` (status = `READY`) OR `externalVideo` (provider = `YOUTUBE`). Enforced via Zod publish schema and the server function `assertVideoSource`.
+- Video Player: YouTube uses a **click-to-load facade** (cover image + play button; no iframe until click, loaded from `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1`). Mux player is used for Mux videos when status is READY. Define theme aspect tokens for 16:9 and 9:16 (Shorts); never use arbitrary aspect classes.
+- Articles support formats `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS` authored via BlockNote, referencing library videos by `contentId` and Media images by `mediaId`.
 
 ## Pages
-CMS JSON may select only approved section types. Never permit arbitrary imports, scripts or executable code.
+Fixed slots for Home (`FEATURED_VIDEO { contentId }`, `VIDEO_ROW { topicId | contentIds[] }`, `ANNOUNCEMENTS`), approved section types for other pages. Never permit arbitrary imports, scripts or executable code.
 
 ## Publishing
 Explicit publish action only. Workflow: DRAFT → READY_FOR_REVIEW → PUBLISHED; CHANGES_REQUESTED returns to DRAFT; PUBLISHED → ARCHIVED.
 
 ## API mutation contract
-Authenticate → authorize → validate → execute → audit where appropriate → predictable result.
+Authenticate → authorize → validate → execute → audit where appropriate → predictable result. Every server action and API endpoint returns `ActionResult<T>`.
 
 ## Webhooks
 Verify authenticity; handle retries/idempotency; avoid duplicate mutation; log actionable failures.
@@ -36,9 +41,10 @@ Inspect existing implementation first; reuse patterns (search for an existing ty
 
 ## Admin navigation rules
 - The CMS sidebar, mobile drawer, page titles and route guards read one typed config (`src/config/admin-nav.ts`). Never hard-code admin links elsewhere.
-- Hiding a nav item is cosmetic. Every admin route, server action and API handler must still enforce the role server-side.
+- `Videos` is the primary entry point while only videos exist; `Content` is hidden in the sidebar for now (route and nav config entry preserved for later).
+- Hiding a nav item is cosmetic. Every admin route, server action and API handler must still enforce the role server-side via `requireRole(...)`.
 - A new admin page needs: route, nav config entry, permission-matrix row in 03-CMS-Specification, server guard, and loading/empty/error states.
-- Videos and Articles stay filtered views of `Content`. Courses & Events stays `Program` (coming-soon only); do not add an Event model or registration.
+- Courses & Events manages `Program` (coming-soon waitlist, events, campaigns, announcements); do not add an Event model or ticket registration.
 - Audit log UI shows human-readable entity labels, not raw IDs.
 
 ## TypeScript rules
