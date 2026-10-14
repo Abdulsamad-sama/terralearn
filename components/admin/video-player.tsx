@@ -6,7 +6,7 @@
  */
 
 import { useState } from "react";
-import { buildYouTubeEmbedUrl } from "@/lib/video/youtube";
+import { buildYouTubeEmbedUrl } from "@/lib/video/youtube-shared";
 import { PlayCircleIcon, AlertCircleIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
