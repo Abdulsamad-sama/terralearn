@@ -5,6 +5,8 @@ describe("Slug Utilities & Reserved Slugs", () => {
   it("correctly identifies reserved slugs", () => {
     expect(isReservedSlug("topics")).toBe(true);
     expect(isReservedSlug("TOPICS")).toBe(true);
+    expect(isReservedSlug("categories")).toBe(true);
+    expect(isReservedSlug("CATEGORIES")).toBe(true);
     expect(isReservedSlug("explore")).toBe(true);
     expect(isReservedSlug("admin")).toBe(true);
     expect(isReservedSlug("courses")).toBe(true);
@@ -30,9 +32,10 @@ describe("Slug Utilities & Reserved Slugs", () => {
     }
   });
 
-  it("blocks reserved 'topics' slug in slugField schema", () => {
+  it("blocks the legacy topics and new categories route slugs in slugField schema", () => {
     const reservedResult = slugField.safeParse("topics");
     expect(reservedResult.success).toBe(false);
+    expect(slugField.safeParse("categories").success).toBe(false);
     if (!reservedResult.success) {
       expect(reservedResult.error.issues[0]?.message).toContain("reserved");
     }

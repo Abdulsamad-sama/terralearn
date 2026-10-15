@@ -1,9 +1,9 @@
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
 import { getPublishedContent, getFeaturedContent } from "@/lib/repositories/content.repository";
-import { getAllTopics } from "@/lib/repositories/topic.repository";
+import { getPublicCategories } from "@/lib/repositories/payload-category.repository";
 import { ContentCard } from "@/components/content-card";
-import { TopicFilter } from "@/components/topic-filter";
+import { CategoryFilter } from "@/components/category-filter";
 
 export const metadata = constructMetadata({
   title: "Explore",
@@ -16,12 +16,12 @@ interface ExplorePageProps {
 
 export default async function ExplorePage(props: ExplorePageProps) {
   const searchParams = await props.searchParams;
-  const topicSlug = typeof searchParams.topic === 'string' ? searchParams.topic : undefined;
+  const categorySlug = typeof searchParams.category === 'string' ? searchParams.category : undefined;
   
-  const [allContent, topics, featuredContentList] = await Promise.all([
-    getPublishedContent({ topicSlug }),
-    getAllTopics(),
-    !topicSlug ? getFeaturedContent() : Promise.resolve([])
+  const [allContent, categories, featuredContentList] = await Promise.all([
+    getPublishedContent({ topicSlug: categorySlug }),
+    getPublicCategories(),
+    !categorySlug ? getFeaturedContent() : Promise.resolve([])
   ]);
 
   const featuredIds = new Set(featuredContentList.slice(0, 4).map(item => item.id));
@@ -36,9 +36,9 @@ export default async function ExplorePage(props: ExplorePageProps) {
         </p>
       </div>
 
-      <TopicFilter topics={topics} />
+      <CategoryFilter categories={categories} />
 
-      {!topicSlug && featuredContentList.length > 0 && (
+      {!categorySlug && featuredContentList.length > 0 && (
         <div className="mb-16">
           <h2 className="text-2xl font-bold mb-6">Featured Stories</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -59,8 +59,8 @@ export default async function ExplorePage(props: ExplorePageProps) {
         <div className="text-center py-20 bg-card border border-line rounded-[30px]">
           <h2 className="text-2xl font-bold mb-2">No stories found</h2>
           <p className="text-muted max-w-md mx-auto">
-            {topicSlug 
-              ? "We don't have any stories for this topic yet. Check back soon!" 
+            {categorySlug
+              ? "We don't have any stories for this category yet. Check back soon!"
               : "We're currently working on our first stories. Check back soon!"}
           </p>
         </div>

@@ -33,18 +33,18 @@ export function parseYouTubeUrl(rawUrl: string): ParsedYouTubeVideo | null {
     const parsed = new URL(trimmed);
     const host = parsed.hostname.toLowerCase();
     const pathname = parsed.pathname;
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.port) return null;
 
     let videoId: string | null = null;
     let isShort = false;
 
-    if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+    if (host === "youtu.be") {
       // e.g. https://youtu.be/<id>
       videoId = pathname.slice(1).split("/")[0] ?? null;
     } else if (
       host === "youtube.com" ||
       host === "www.youtube.com" ||
-      host === "m.youtube.com" ||
-      host.endsWith(".youtube.com")
+      host === "m.youtube.com"
     ) {
       if (pathname === "/watch") {
         videoId = parsed.searchParams.get("v");

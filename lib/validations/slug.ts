@@ -2,10 +2,12 @@ import { z } from "zod";
 
 /**
  * Slugs reserved for public top-level routes, dynamic endpoints, and system paths.
- * These may NOT be used as content, topic, or program slugs.
+ * These may NOT be used as content, category, or program slugs.
  */
 export const RESERVED_SLUGS = [
+  // Keep the legacy path reserved until the public route cutover is complete.
   "topics",
+  "categories",
   "explore",
   "admin",
   "api",

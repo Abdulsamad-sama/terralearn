@@ -1,9 +1,15 @@
-import * as phase1RolesAccess from "./20261014_230157_phase1_roles_access";
+import * as migration_20261014_230157_phase1_roles_access from './20261014_230157_phase1_roles_access';
+import * as migration_20261015_021957_phase2_videos_categories from './20261015_021957_phase2_videos_categories';
 
 export const migrations = [
   {
-    up: phase1RolesAccess.up,
-    down: phase1RolesAccess.down,
-    name: "20261014_230157_phase1_roles_access",
+    up: migration_20261014_230157_phase1_roles_access.up,
+    down: migration_20261014_230157_phase1_roles_access.down,
+    name: '20261014_230157_phase1_roles_access',
+  },
+  {
+    up: migration_20261015_021957_phase2_videos_categories.up,
+    down: migration_20261015_021957_phase2_videos_categories.down,
+    name: '20261015_021957_phase2_videos_categories',
   },
 ];

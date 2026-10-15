@@ -28,6 +28,28 @@ function slugFromDocument(value: unknown): string | null {
   return typeof slug === "string" ? slug : null;
 }
 
+function relationshipIds(value: unknown): number[] {
+  const values = Array.isArray(value) ? value : [value];
+  return values.flatMap((entry) => {
+    if (typeof entry === "number" && Number.isSafeInteger(entry)) return [entry];
+    if (typeof entry !== "object" || entry === null || Array.isArray(entry)) return [];
+    const id = Reflect.get(entry, "id");
+    return typeof id === "number" && Number.isSafeInteger(id) ? [id] : [];
+  });
+}
+
+async function revalidateVideoCategoryPaths(req: Parameters<CollectionAfterChangeHook>[0]["req"], ...docs: unknown[]): Promise<void> {
+  const ids = new Set(docs.flatMap((doc) => {
+    if (typeof doc !== "object" || doc === null || Array.isArray(doc)) return [];
+    return relationshipIds(Reflect.get(doc, "categories"));
+  }));
+
+  for (const id of ids) {
+    const category = await req.payload.findByID({ collection: "categories", id, depth: 0, overrideAccess: true, req }).catch(() => null);
+    if (category && typeof category.slug === "string") revalidatePath(`/categories/${category.slug}`);
+  }
+}
+
 function collectionRevalidationPaths(resourceSlug: string, doc: unknown, previousDoc?: unknown): Set<string> {
   const paths = new Set(PUBLIC_PATHS_BY_RESOURCE[resourceSlug] ?? []);
   if (resourceSlug === "pages") {
@@ -44,18 +66,20 @@ function collectionRevalidationPaths(resourceSlug: string, doc: unknown, previou
 }
 
 function collectionRevalidationHook(resourceSlug: string): CollectionAfterChangeHook {
-  return ({ context, doc, previousDoc }) => {
+  return async ({ context, doc, previousDoc, req }) => {
     if (context.skipRevalidate !== true) {
       for (const path of collectionRevalidationPaths(resourceSlug, doc, previousDoc)) revalidatePath(path);
+      if (resourceSlug === "videos") await revalidateVideoCategoryPaths(req, previousDoc, doc);
     }
     return doc;
   };
 }
 
 function collectionDeleteRevalidationHook(resourceSlug: string): CollectionAfterDeleteHook {
-  return ({ context, doc }) => {
+  return async ({ context, doc, req }) => {
     if (context.skipRevalidate !== true) {
       for (const path of collectionRevalidationPaths(resourceSlug, doc)) revalidatePath(path);
+      if (resourceSlug === "videos") await revalidateVideoCategoryPaths(req, doc);
     }
     return doc;
   };

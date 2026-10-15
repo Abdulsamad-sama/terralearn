@@ -10,14 +10,16 @@ import { createPayloadEmailAdapter } from "@/lib/mail";
 import { applyCollectionPolicies, applyGlobalPolicies } from "@/payload/access/collection-policies";
 import { buildPermissionResources } from "@/payload/access/resources";
 import { AuditLogs } from "@/payload/collections/audit-logs";
+import { Categories } from "@/payload/collections/categories";
 import { Media } from "@/payload/collections/media";
 import { createRolesCollection } from "@/payload/collections/roles";
 import { seedSystemRoles } from "@/payload/collections/seed-system-roles";
 import { Users } from "@/payload/collections/users";
+import { Videos } from "@/payload/collections/videos";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const phaseOneCollections = [Users, Media, AuditLogs];
-const permissionResources = buildPermissionResources(phaseOneCollections, []);
+const phaseTwoCollections = [Users, Media, AuditLogs, Videos, Categories];
+const permissionResources = buildPermissionResources(phaseTwoCollections, []);
 const Roles = createRolesCollection(permissionResources);
 
 export default buildConfig({
@@ -28,7 +30,7 @@ export default buildConfig({
       importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),
     },
   },
-  collections: applyCollectionPolicies([...phaseOneCollections, Roles], permissionResources),
+  collections: applyCollectionPolicies([...phaseTwoCollections, Roles], permissionResources),
   db: postgresAdapter({
     pool: {
       connectionString: env.PAYLOAD_DATABASE_URL,

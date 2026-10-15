@@ -1,8 +1,10 @@
 import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
+import { env } from '@/lib/env'
+import { getPublicCategories } from '@/lib/repositories/payload-category.repository'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://terralearn.org'
+  const baseUrl = env.NEXT_PUBLIC_SERVER_URL
 
   const staticRoutes = [
     '',
@@ -23,10 +25,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   try {
-    const content = await prisma.content.findMany({
-      where: { status: 'PUBLISHED' },
-      select: { slug: true, updatedAt: true },
-    })
+    const [content, categories] = await Promise.all([
+      prisma.content.findMany({
+        where: { status: 'PUBLISHED' },
+        select: { slug: true, updatedAt: true },
+      }),
+      getPublicCategories().catch(() => []),
+    ])
 
     const contentRoutes = content.map((item) => ({
       url: `${baseUrl}/explore/${item.slug}`,
@@ -35,7 +40,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }))
 
-    return [...staticRoutes, ...contentRoutes]
+    const categoryRoutes = categories.map((category) => ({
+      url: `${baseUrl}/categories/${category.slug}`,
+      lastModified: new Date(category.updatedAt),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    }))
+
+    return [...staticRoutes, ...contentRoutes, ...categoryRoutes]
   } catch (error) {
     console.error("Error generating sitemap dynamic routes", error)
     return staticRoutes

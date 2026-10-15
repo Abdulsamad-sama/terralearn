@@ -85,6 +85,14 @@ describe("YouTube URL Parser & Embed Utilities", () => {
     ).toBeNull();
   });
 
+  it("rejects unapproved YouTube subdomains, userinfo, HTTP, and nonstandard ports", () => {
+    expect(parseYouTubeUrl("https://evil.youtube.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTubeUrl("https://www.youtu.be/dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTubeUrl("https://user@youtube.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTubeUrl("http://youtube.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTubeUrl("https://youtube.com:8443/watch?v=dQw4w9WgXcQ")).toBeNull();
+  });
+
   it("rejects userinfo credential trick (youtube.com@attacker.com)", () => {
     // URL.hostname resolves the host as attacker.com, not youtube.com
     expect(

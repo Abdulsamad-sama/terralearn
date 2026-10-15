@@ -17,6 +17,8 @@
   --color-border-muted: #cbd9d0;
   --radius-tl: 22px;
   --radius-input: 0.8125rem;
+  --aspect-portrait: 9 / 16;
+  --aspect-classic: 4 / 3;
   --font-sans: var(--font-sans);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);

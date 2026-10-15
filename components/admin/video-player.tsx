@@ -6,9 +6,11 @@
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import { buildYouTubeEmbedUrl } from "@/lib/video/youtube-shared";
-import { PlayCircleIcon, AlertCircleIcon } from "lucide-react";
+import { AlertCircleIcon, PlayCircleIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { Button } from "@/components/ui/button";
 
 export interface VideoPlayerProps {
   /** Mux playback ID (for Mux video) */
@@ -29,8 +31,8 @@ export interface VideoPlayerProps {
 
 const ASPECT_CLASSES: Record<NonNullable<VideoPlayerProps["aspectRatio"]>, string> = {
   "16/9": "aspect-video",
-  "9/16": "aspect-[9/16]",
-  "4/3": "aspect-[4/3]",
+  "9/16": "aspect-portrait",
+  "4/3": "aspect-classic",
   "1/1": "aspect-square",
 };
 
@@ -44,6 +46,7 @@ export function VideoPlayer({
   aspectRatio = "16/9",
 }: VideoPlayerProps) {
   const [error, setError] = useState(false);
+  const [youtubeStarted, setYoutubeStarted] = useState(false);
   const aspectClass = ASPECT_CLASSES[aspectRatio];
 
   // No source available
@@ -82,20 +85,37 @@ export function VideoPlayer({
 
   // YouTube embed
   if (youtubeVideoId) {
-    const embedUrl = buildYouTubeEmbedUrl(youtubeVideoId, { controls: true });
     const finalAspect = isShort ? ASPECT_CLASSES["9/16"] : aspectClass;
 
     return (
       <div className={cn("overflow-hidden rounded-lg bg-black", finalAspect, className)}>
-        <iframe
-          src={embedUrl}
-          title={title}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          onError={() => setError(true)}
-          loading="lazy"
-        />
+        {youtubeStarted ? (
+          <iframe
+            src={buildYouTubeEmbedUrl(youtubeVideoId, { autoplay: true, controls: true })}
+            title={title}
+            className="h-full w-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            onError={() => setError(true)}
+            loading="lazy"
+          />
+        ) : (
+          <div className="relative grid h-full w-full place-items-center bg-ink">
+            {posterUrl ? (
+              <Image src={posterUrl} alt="" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
+            ) : null}
+            <Button
+              type="button"
+              variant="default"
+              size="icon-lg"
+              className="relative z-10 size-16 rounded-full border border-paper/60 bg-ink/80 text-paper hover:bg-ink"
+              aria-label={`Play ${title}`}
+              onClick={() => setYoutubeStarted(true)}
+            >
+              <PlayCircleIcon className="size-9" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
       </div>
     );
   }

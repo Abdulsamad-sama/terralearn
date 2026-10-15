@@ -9,6 +9,7 @@ interface ContentCardProps {
     durationSeconds?: number | null;
     ageMin?: number | null;
     ageMax?: number | null;
+    categories?: { name: string }[] | null;
     topics?: (
       | { name: string }
       | { topic: { name: string } }
@@ -31,13 +32,15 @@ function formatDuration(seconds: number | null | undefined) {
 }
 
 export function ContentCard({ content }: ContentCardProps) {
+  const primaryCategory = content.categories?.[0]?.name;
   const firstTopic = content.topics?.[0];
-  const primaryTopic =
+  const legacyTopic =
     firstTopic && 'topic' in firstTopic
       ? firstTopic.topic.name
       : firstTopic && 'name' in firstTopic
       ? firstTopic.name
-      : 'STORY';
+      : null;
+    const primaryLabel = primaryCategory ?? legacyTopic ?? "STORY";
 
   const thumbnail =
     content.cover?.url ||
@@ -73,7 +76,7 @@ export function ContentCard({ content }: ContentCardProps) {
       </Link>
       <div className="flex-1">
         <div className="text-xs font-black text-green uppercase tracking-[0.08em] mb-2 flex flex-wrap gap-2">
-          <span>{primaryTopic}</span>
+          <span>{primaryLabel}</span>
           {metadata && <span>· {metadata}</span>}
         </div>
         <Link href={`/explore/${content.slug}`}>
