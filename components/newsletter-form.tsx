@@ -8,6 +8,7 @@ import { subscribeToNewsletter } from "@/actions/conversion";
 import { Loader2 } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 interface NewsletterFormProps {
@@ -38,7 +39,7 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
     try {
       const result = await subscribeToNewsletter(data);
 
-      if (result.success) {
+      if (result.ok) {
         setSuccess(true);
         reset();
         posthog?.capture("newsletter_subscribed", { source });
@@ -46,9 +47,9 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
           description: "We've sent a welcome email to your inbox.",
         });
       } else {
-        setError(result.error || "Something went wrong.");
+        setError(result.error.message || "Something went wrong.");
         toast.error("Subscription Error", {
-          description: result.error || "Something went wrong.",
+          description: result.error.message || "Something went wrong.",
         });
       }
     } catch (err) {
@@ -83,13 +84,13 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
             error={errors.email?.message}
           />
         </div>
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting}
-          className="bg-green text-white font-bold px-6 py-3 rounded-xl hover:bg-green/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center min-w-30 shrink-0"
+          className="min-w-30 shrink-0"
         >
           {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Subscribe"}
-        </button>
+        </Button>
       </div>
 
       {error && (

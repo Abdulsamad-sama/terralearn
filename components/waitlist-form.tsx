@@ -36,7 +36,7 @@ export function WaitlistForm() {
 
     const result = await joinWaitlist(data);
 
-    if (result.success) {
+    if (result.ok) {
       setSuccess(true);
       reset();
 
@@ -47,9 +47,9 @@ export function WaitlistForm() {
         description: "We've sent a confirmation email to your inbox.",
       });
     } else {
-      setError(result.error || "Something went wrong.");
+      setError(result.error.message || "Something went wrong.");
       toast.error("Waitlist Error", {
-        description: result.error || "Something went wrong.",
+        description: result.error.message || "Something went wrong.",
       });
     }
   };

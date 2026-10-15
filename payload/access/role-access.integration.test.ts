@@ -118,6 +118,31 @@ integration("Payload Local API access matrix", () => {
     await expect(payload.find({ collection: "users", limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
   });
 
+  it("allows Admin audience reads while denying Editors and client writes", async () => {
+    for (const collection of ["subscribers", "inquiries", "waitlist"] as const) {
+      await payload.find({ collection, limit: 1, overrideAccess: false, user: adminUser });
+      await expect(payload.find({ collection, limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
+    }
+    await expect(payload.create({
+      collection: "subscribers",
+      data: { email: `denied-${randomUUID()}@example.invalid`, status: "ACTIVE" },
+      overrideAccess: false,
+      user: adminUser,
+    })).rejects.toThrow();
+    await expect(payload.create({
+      collection: "inquiries",
+      data: { name: "Denied test", email: "denied@example.invalid", organization: "Denied test", message: "This is a denied test inquiry.", status: "PENDING" },
+      overrideAccess: false,
+      user: adminUser,
+    })).rejects.toThrow();
+    await expect(payload.create({
+      collection: "waitlist",
+      data: { email: `denied-${randomUUID()}@example.invalid`, role: "OTHER" },
+      overrideAccess: false,
+      user: adminUser,
+    })).rejects.toThrow();
+  });
+
   it("rejects REST-style user creation and Editor role updates through Local API access checks", async () => {
     await expect(payload.create({
       collection: "users",

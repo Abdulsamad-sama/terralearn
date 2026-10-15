@@ -16,21 +16,24 @@ import { createRolesCollection } from "@/payload/collections/roles";
 import { seedSystemRoles } from "@/payload/collections/seed-system-roles";
 import { Users } from "@/payload/collections/users";
 import { Videos } from "@/payload/collections/videos";
+import { CollectionDefinitions } from "@/payload/collections/programs";
+import { AudienceCollections } from "@/payload/collections/audience";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const phaseTwoCollections = [Users, Media, AuditLogs, Videos, Categories];
-const permissionResources = buildPermissionResources(phaseTwoCollections, []);
+const phaseThreeCollections = [Users, Media, AuditLogs, Videos, Categories, ...CollectionDefinitions, ...AudienceCollections];
+const permissionResources = buildPermissionResources(phaseThreeCollections, []);
 const Roles = createRolesCollection(permissionResources);
 
 export default buildConfig({
   admin: {
     user: "users",
+    timezones: { defaultTimezone: "Africa/Lagos" },
     importMap: {
       baseDir: dirname,
       importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),
     },
   },
-  collections: applyCollectionPolicies([...phaseTwoCollections, Roles], permissionResources),
+  collections: applyCollectionPolicies([...phaseThreeCollections, Roles], permissionResources),
   db: postgresAdapter({
     pool: {
       connectionString: env.PAYLOAD_DATABASE_URL,

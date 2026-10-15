@@ -1,152 +1,178 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
-import { 
+import { getPayload } from "payload";
+import config from "@/payload.config";
+import {
   newsletterSchema, 
   waitlistSchema, 
   simpleWaitlistSchema,
   inquirySchema, 
-  NewsletterInput, 
-  WaitlistInput,
-  SimpleWaitlistInput,
-  InquiryInput 
+  type NewsletterInput,
+  type WaitlistInput,
+  type SimpleWaitlistInput,
+  type InquiryInput,
 } from "@/lib/validations/conversion";
-import { 
+import {
   sendNewsletterConfirmation, 
   sendWaitlistConfirmation, 
   sendInquiryNotification 
 } from "@/lib/email";
-import { Prisma } from "@prisma/client";
 import { headers } from "next/headers";
 import { checkRateLimit } from "@/lib/rate-limit";
+import type { ActionResult } from "@/types/action-result";
 
-export async function subscribeToNewsletter(data: NewsletterInput) {
+export async function subscribeToNewsletter(data: NewsletterInput): Promise<ActionResult<void>> {
   const result = newsletterSchema.safeParse(data);
 
   if (!result.success) {
-    return { success: false, error: "Invalid email address." };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid email address.", fieldErrors: result.error.flatten().fieldErrors } };
   }
 
   const headerStore = await headers();
   const ip = headerStore.get("x-forwarded-for") ?? "127.0.0.1";
   if (!checkRateLimit(ip, 3, 60000)) { // 3 per minute
-    return { success: false, error: "Too many requests. Please try again later." };
+    return { ok: false, error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } };
   }
 
   try {
-    const subscriber = await prisma.subscriber.create({
-      data: {
-        email: result.data.email,
-        source: result.data.source,
-      },
+    const payload = await getPayload({ config });
+    const email = result.data.email.trim().toLowerCase();
+    const existing = await payload.find({
+      collection: "subscribers",
+      where: { email: { equals: email } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    });
+    if (existing.totalDocs > 0) return { ok: false, error: { code: "DUPLICATE_ENTRY", message: "You are already subscribed!" } };
+
+    const subscriber = await payload.create({
+      collection: "subscribers",
+      data: { email, source: result.data.source, status: "ACTIVE", subscribedAt: new Date().toISOString() },
+      overrideAccess: true,
     });
 
     // Send confirmation email
     await sendNewsletterConfirmation(subscriber.email);
 
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return { success: false, error: "You are already subscribed!" };
-      }
-    }
-    return { success: false, error: "Something went wrong. Please try again." };
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
 
-export async function joinWaitlist(data: WaitlistInput) {
+export async function joinWaitlist(data: WaitlistInput): Promise<ActionResult<void>> {
   const result = waitlistSchema.safeParse(data);
 
   if (!result.success) {
-    return { success: false, error: "Invalid waitlist details provided." };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid waitlist details provided.", fieldErrors: result.error.flatten().fieldErrors } };
   }
 
   const headerStore = await headers();
   const ip = headerStore.get("x-forwarded-for") ?? "127.0.0.1";
   if (!checkRateLimit(ip, 3, 60000)) { // 3 per minute
-    return { success: false, error: "Too many requests. Please try again later." };
+    return { ok: false, error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } };
   }
 
   try {
-    const entry = await prisma.waitlistEntry.create({
+    const payload = await getPayload({ config });
+    const email = result.data.email.trim().toLowerCase();
+    const existing = await payload.find({
+      collection: "waitlist",
+      where: { email: { equals: email } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    });
+    if (existing.totalDocs > 0) return { ok: false, error: { code: "DUPLICATE_ENTRY", message: "You are already on the waitlist!" } };
+
+    const entry = await payload.create({
+      collection: "waitlist",
       data: {
         name: result.data.name,
-        email: result.data.email,
+        email,
         role: result.data.role,
       },
+      overrideAccess: true,
     });
 
     // Send confirmation email
-    await sendWaitlistConfirmation(entry.email, entry.name);
+    await sendWaitlistConfirmation(entry.email, entry.name ?? undefined);
 
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return { success: false, error: "You are already on the waitlist!" };
-      }
-    }
-    return { success: false, error: "Something went wrong. Please try again." };
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
 
-export async function joinWaitlistSimple(data: SimpleWaitlistInput) {
+export async function joinWaitlistSimple(data: SimpleWaitlistInput): Promise<ActionResult<void>> {
   const result = simpleWaitlistSchema.safeParse(data);
 
   if (!result.success) {
-    return { success: false, error: "Please enter a valid email address." };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Please enter a valid email address.", fieldErrors: result.error.flatten().fieldErrors } };
   }
 
   const headerStore = await headers();
   const ip = headerStore.get("x-forwarded-for") ?? "127.0.0.1";
   if (!checkRateLimit(ip, 3, 60000)) {
-    return { success: false, error: "Too many requests. Please try again later." };
+    return { ok: false, error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } };
   }
 
   try {
-    const entry = await prisma.waitlistEntry.create({
+    const payload = await getPayload({ config });
+    const email = result.data.email.trim().toLowerCase();
+    const existing = await payload.find({
+      collection: "waitlist",
+      where: { email: { equals: email } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    });
+    if (existing.totalDocs > 0) return { ok: false, error: { code: "DUPLICATE_ENTRY", message: "You are already on the waitlist!" } };
+
+    const entry = await payload.create({
+      collection: "waitlist",
       data: {
         name: "",
-        email: result.data.email,
+        email,
         role: "OTHER",
       },
+      overrideAccess: true,
     });
 
     await sendWaitlistConfirmation(entry.email, "there");
 
-    return { success: true };
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        return { success: false, error: "You are already on the waitlist!" };
-      }
-    }
-    return { success: false, error: "Something went wrong. Please try again." };
+    return { ok: true, data: undefined };
+  } catch {
+    return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
 
-export async function submitInquiry(data: InquiryInput) {
+export async function submitInquiry(data: InquiryInput): Promise<ActionResult<void>> {
   const result = inquirySchema.safeParse(data);
 
   if (!result.success) {
-    return { success: false, error: "Invalid inquiry details provided." };
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Invalid inquiry details provided.", fieldErrors: result.error.flatten().fieldErrors } };
   }
 
   const headerStore = await headers();
   const ip = headerStore.get("x-forwarded-for") ?? "127.0.0.1";
   if (!checkRateLimit(ip, 3, 60000)) { // 3 per minute
-    return { success: false, error: "Too many requests. Please try again later." };
+    return { ok: false, error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } };
   }
 
   try {
-    const inquiry = await prisma.inquiry.create({
+    const payload = await getPayload({ config });
+    const inquiry = await payload.create({
+      collection: "inquiries",
       data: {
         name: result.data.name,
         email: result.data.email,
         organization: result.data.organization,
         message: result.data.message,
+        status: "PENDING",
       },
+      overrideAccess: true,
     });
 
     // Send notification to the internal team
@@ -157,8 +183,8 @@ export async function submitInquiry(data: InquiryInput) {
       inquiry.message
     );
 
-    return { success: true };
+    return { ok: true, data: undefined };
   } catch {
-    return { success: false, error: "Something went wrong. Please try again." };
+    return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }

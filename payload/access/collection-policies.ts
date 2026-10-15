@@ -121,12 +121,12 @@ export function applyCollectionPolicies(
     if (resource.drafts) beforeChange.push(publishGate(resource.slug));
     const afterChange = [
       ...(collection.hooks?.afterChange ?? []),
-      auditAfterChange(resource.slug),
+      ...(!audience ? [auditAfterChange(resource.slug)] : []),
       collectionRevalidationHook(resource.slug),
     ];
     const afterDelete = [
       ...(collection.hooks?.afterDelete ?? []),
-      auditAfterDelete(resource.slug),
+      ...(!audience ? [auditAfterDelete(resource.slug)] : []),
       collectionDeleteRevalidationHook(resource.slug),
     ];
 
