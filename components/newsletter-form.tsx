@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { newsletterSchema, NewsletterInput } from "@/lib/validations/conversion";
 import { subscribeToNewsletter } from "@/actions/conversion";
-import { Loader2 } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -87,10 +86,11 @@ export function NewsletterForm({ source = "footer", buttonLabel = "Subscribe" }:
         </div>
         <Button
           type="submit"
-          disabled={isSubmitting}
+          loading={isSubmitting}
+          loadingLabel="Submitting your subscription"
           className="min-w-30 shrink-0"
         >
-          {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : buttonLabel}
+          {buttonLabel}
         </Button>
       </div>
 

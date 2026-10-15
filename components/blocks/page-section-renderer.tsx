@@ -5,14 +5,14 @@ import { getPayload } from "payload";
 import type { Where } from "payload";
 import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InquiryForm } from "@/components/inquiry-form";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { VideoPlayer } from "@/components/admin/video-player";
 import { cn } from "@/lib/cn";
-import { safePageLink } from "@/payload/blocks/validation";
+import { safePageLink } from "@/components/payload/blocks/validation";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Media, Page, Testimonial, Video } from "@/payload-types";
 

@@ -1,10 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { APIError, type Access, type CollectionAfterChangeHook, type CollectionAfterDeleteHook, type CollectionConfig, type GlobalConfig, type Where } from "payload";
-import { can, canRequest, publishedOnly } from "@/payload/access/role-access";
-import type { PermissionResource } from "@/payload/access/resources";
-import { auditAfterChange, auditAfterDelete } from "@/payload/audit/write-audit";
-import { publishGate } from "@/payload/access/publish-gate";
-import { pageRevalidationPaths } from "@/payload/collections/page-validation";
+import { can, canRequest, publishedOnly } from "@/components/payload/access/role-access";
+import type { PermissionResource } from "@/components/payload/access/resources";
+import { auditAfterChange, auditAfterDelete } from "@/components/payload/audit/write-audit";
+import { publishGate } from "@/components/payload/access/publish-gate";
+import { pageRevalidationPaths } from "@/components/payload/collections/page-validation";
 
 const PRIVATE_SYSTEM_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);
 const PUBLIC_PATHS_BY_RESOURCE: Record<string, string[]> = {

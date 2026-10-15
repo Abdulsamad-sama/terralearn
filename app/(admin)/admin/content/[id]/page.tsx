@@ -4,7 +4,7 @@ import { ContentForm } from "@/components/admin/content-form";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth-check";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 export default async function EditContentPage({
   params,

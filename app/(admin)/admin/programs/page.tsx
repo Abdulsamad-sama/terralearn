@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth-check";
 import Link from "next/link";
 import Image from "next/image";
 import { Plus, ImageIcon } from "lucide-react";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 import type { ProgramType } from "@prisma/client";
 

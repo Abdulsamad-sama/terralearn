@@ -11,7 +11,7 @@ import { WaitlistForm } from "@/components/waitlist-form";
 import { Container } from "@/components/ui/Container";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Home, Page, Video } from "@/payload-types";
-import { safePageLink } from "@/payload/blocks/validation";
+import { safePageLink } from "@/components/payload/blocks/validation";
 
 type Sections = Page["sections"] | Home["sections"];
 type Section = NonNullable<Sections>[number];

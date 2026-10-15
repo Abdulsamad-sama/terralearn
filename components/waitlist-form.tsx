@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlist } from "@/actions/conversion";
-import { Loader2 } from "lucide-react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -116,11 +115,11 @@ export function WaitlistForm({ heading = "Join the Waitlist" }: WaitlistFormProp
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        loading={isSubmitting}
+        loadingLabel="Submitting your waitlist request"
         className="w-full font-bold py-3.5 rounded-xl h-auto"
       >
-        {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-        {isSubmitting ? "Submitting..." : "Join the Waitlist"}
+        Join the Waitlist
       </Button>
     </form>
   );

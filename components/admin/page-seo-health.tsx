@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import { useFormFields } from "@payloadcms/ui";
 import { usePathname } from "next/navigation";
-import { calculateSEOHealth, type SEOHealthStatus } from "@/payload/collections/seo-health";
+import { calculateSEOHealth, type SEOHealthStatus } from "@/components/payload/collections/seo-health";
 
 function fieldValue(fields: Record<string, { value?: unknown }>, path: string): unknown {
   return fields[path]?.value;

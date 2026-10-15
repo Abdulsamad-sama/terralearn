@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import type { PublicProgram } from "@/lib/repositories/payload-program.repository";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 import { WaitlistForm } from "@/components/waitlist-form";
 
@@ -66,7 +66,7 @@ export function CoursesTabs({
   return (
     <>
       <div className="sticky top-0 z-10 border-b border-line bg-white">
-        <nav className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-4" aria-label="Program categories">
+        <nav className="mx-auto flex justify-center max-w-6xl gap-6 overflow-x-auto px-4" aria-label="Program categories">
           {TABS.map((tab) => <a key={tab.id} href={`/courses?tab=${tab.id}`} className={cn("whitespace-nowrap border-b-2 py-4 text-sm font-medium transition-colors", activeTab.id === tab.id ? "border-green text-green" : "border-transparent text-muted hover:border-line hover:text-ink")} aria-current={activeTab.id === tab.id ? "page" : undefined}>{tab.label}</a>)}
         </nav>
       </div>

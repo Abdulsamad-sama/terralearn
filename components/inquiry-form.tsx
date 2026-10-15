@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inquirySchema, InquiryInput } from "@/lib/validations/conversion";
 import { submitInquiry } from "@/actions/conversion";
-import { Loader2 } from "lucide-react";
 import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -137,11 +136,11 @@ export function InquiryForm({
 
       <Button
         type="submit"
-        disabled={isSubmitting}
+        loading={isSubmitting}
+        loadingLabel="Sending your inquiry"
         className="w-full md:w-auto"
       >
-        {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-        {isSubmitting ? "Sending..." : buttonLabel}
+        {buttonLabel}
       </Button>
     </form>
   );

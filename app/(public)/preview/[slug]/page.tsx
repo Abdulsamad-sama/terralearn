@@ -3,7 +3,7 @@ import Link from "next/link";
 import { draftMode, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { LivePagePreview } from "@/components/blocks/live-page-preview";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 import config from "@/payload.config";
 import { getPayload } from "payload";

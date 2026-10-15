@@ -8,7 +8,7 @@ import { NewsletterForm } from '@/components/newsletter-form';
 import { getActiveAnnouncements } from '@/lib/repositories/payload-program.repository';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { cn } from '@/lib/cn';
 import { PageSectionRenderer } from '@/components/blocks/page-section-renderer';
 import { getPublishedHome } from '@/lib/repositories/payload-page.repository';

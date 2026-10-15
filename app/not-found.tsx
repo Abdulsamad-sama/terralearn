@@ -3,7 +3,7 @@ import { Container } from '@/components/ui/Container'
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="h-screen">
       <main className="flex-1 grid place-items-center bg-paper">
         <Container className="text-center max-w-lg">
           <div className="w-20 h-20 bg-green/10 text-green rounded-full flex items-center justify-center mx-auto mb-6 text-3xl font-black">

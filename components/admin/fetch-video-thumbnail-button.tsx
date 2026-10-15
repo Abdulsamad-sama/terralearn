@@ -34,9 +34,9 @@ export function FetchVideoThumbnailButton() {
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={fetchThumbnail} disabled={isFetching || id === undefined}>
+    <Button type="button" variant="outline" size="sm" onClick={fetchThumbnail} loading={isFetching} loadingLabel="Fetching video thumbnail" disabled={id === undefined}>
       <ImagePlus aria-hidden="true" />
-      {isFetching ? "Fetching thumbnail…" : "Fetch thumbnail again"}
+      Fetch thumbnail again
     </Button>
   );
 }

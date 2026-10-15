@@ -1,4 +1,7 @@
 import config from "@payload-config";
+import "@fontsource/ubuntu/latin-400.css";
+import "@fontsource/ubuntu/latin-500.css";
+import "@fontsource/ubuntu/latin-700.css";
 import "@payloadcms/next/css";
 import "./custom.scss";
 import type { ServerFunctionClient } from "payload";

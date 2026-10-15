@@ -3,7 +3,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { ContentForm } from "@/components/admin/content-form";
 import { requireRole } from "@/lib/auth-check";
 import { prisma } from "@/lib/prisma";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 export default async function NewContentPage() {
   await requireRole("ADMIN", "EDITOR");

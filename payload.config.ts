@@ -7,23 +7,23 @@ import sharp from "sharp";
 import { buildConfig } from "payload";
 import { env } from "@/lib/env";
 import { createPayloadEmailAdapter } from "@/lib/mail";
-import { applyCollectionPolicies, applyGlobalPolicies } from "@/payload/access/collection-policies";
-import { buildPermissionResources } from "@/payload/access/resources";
-import { AuditLogs } from "@/payload/collections/audit-logs";
-import { Categories } from "@/payload/collections/categories";
-import { FAQ } from "@/payload/collections/faq";
-import { Logos } from "@/payload/collections/logos";
-import { Media } from "@/payload/collections/media";
-import { Pages } from "@/payload/collections/pages";
-import { createRolesCollection } from "@/payload/collections/roles";
-import { seedSystemRoles } from "@/payload/collections/seed-system-roles";
-import { Testimonials } from "@/payload/collections/testimonials";
-import { Users } from "@/payload/collections/users";
-import { Videos } from "@/payload/collections/videos";
-import { CollectionDefinitions } from "@/payload/collections/programs";
-import { AudienceCollections } from "@/payload/collections/audience";
-import { Home } from "@/payload/globals/home";
-import { SiteSettings } from "@/payload/globals/site-settings";
+import { applyCollectionPolicies, applyGlobalPolicies } from "@/components/payload/access/collection-policies";
+import { buildPermissionResources } from "@/components/payload/access/resources";
+import { AuditLogs } from "@/components/payload/collections/audit-logs";
+import { Categories } from "@/components/payload/collections/categories";
+import { FAQ } from "@/components/payload/collections/faq";
+import { Logos } from "@/components/payload/collections/logos";
+import { Media } from "@/components/payload/collections/media";
+import { Pages } from "@/components/payload/collections/pages";
+import { createRolesCollection } from "@/components/payload/collections/roles";
+import { seedSystemRoles } from "@/components/payload/collections/seed-system-roles";
+import { Testimonials } from "@/components/payload/collections/testimonials";
+import { Users } from "@/components/payload/collections/users";
+import { Videos } from "@/components/payload/collections/videos";
+import { CollectionDefinitions } from "@/components/payload/collections/programs";
+import { AudienceCollections } from "@/components/payload/collections/audience";
+import { Home } from "@/components/payload/globals/home";
+import { SiteSettings } from "@/components/payload/globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const phaseFourCollections = [
@@ -37,9 +37,28 @@ const Roles = createRolesCollection(permissionResources);
 export default buildConfig({
   admin: {
     user: "users",
+    theme: "light",
     timezones: { defaultTimezone: "Africa/Lagos" },
+    meta: {
+      titleSuffix: " - TerraLearn CMS",
+      robots: "noindex, nofollow",
+      icons: [
+        { rel: "icon", type: "image/png", url: "/favicon-32x32.png" },
+        { rel: "apple-touch-icon", type: "image/png", url: "/apple-touch-icon.png" },
+      ],
+    },
     components: {
       actions: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      Nav: "@/components/admin/payload-admin-nav#PayloadAdminNav",
+      graphics: {
+        Icon: "@/components/admin/terralearn-admin-graphics#TerraLearnAdminIcon",
+        Logo: "@/components/admin/terralearn-admin-graphics#TerraLearnAdminLogo",
+      },
+      views: {
+        dashboard: { Component: "@/components/admin/cms-dashboard#CMSDashboard" },
+        guide: { Component: "@/components/admin/cms-guide#CMSGuide", path: "/guide", exact: true },
+        inviteUser: { Component: "@/components/admin/invite-user-view#InviteUserView", path: "/invite-user", exact: true },
+      },
     },
     importMap: {
       baseDir: dirname,

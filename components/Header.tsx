@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/sheet";
 import { Container } from "@/components/ui/Container";
 import { SITE_NAV, SITE_CTA } from "@/lib/config/site-nav";
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 
 export default function Header({
