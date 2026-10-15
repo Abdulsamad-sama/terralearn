@@ -1,0 +1,163 @@
+import { revalidatePath } from "next/cache";
+import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, GlobalConfig, Where } from "payload";
+import { can, canRequest, publishedOnly } from "@/payload/access/role-access";
+import type { PermissionResource } from "@/payload/access/resources";
+import { auditAfterChange, auditAfterDelete } from "@/payload/audit/write-audit";
+import { publishGate } from "@/payload/access/publish-gate";
+
+const PRIVATE_SYSTEM_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);
+const PUBLIC_PATHS_BY_RESOURCE: Record<string, string[]> = {
+  announcements: ["/", "/courses"],
+  campaigns: ["/", "/courses"],
+  categories: ["/", "/explore", "/categories"],
+  courses: ["/", "/courses"],
+  events: ["/", "/courses"],
+  faq: ["/courses", "/schools-partners", "/get-involved"],
+  home: ["/"],
+  logos: ["/", "/partners", "/schools-partners"],
+  media: ["/", "/explore", "/categories", "/courses"],
+  pages: ["/"],
+  siteSettings: ["/", "/about", "/impact", "/contact"],
+  testimonials: ["/", "/about", "/impact", "/schools-partners"],
+  videos: ["/", "/explore", "/categories"],
+};
+
+function slugFromDocument(value: unknown): string | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const slug = Reflect.get(value, "slug");
+  return typeof slug === "string" ? slug : null;
+}
+
+function collectionRevalidationPaths(resourceSlug: string, doc: unknown, previousDoc?: unknown): Set<string> {
+  const paths = new Set(PUBLIC_PATHS_BY_RESOURCE[resourceSlug] ?? []);
+  if (resourceSlug === "pages") {
+    for (const slug of [slugFromDocument(previousDoc), slugFromDocument(doc)]) {
+      if (slug) paths.add(`/${slug}`);
+    }
+  }
+  if (resourceSlug === "categories") {
+    for (const slug of [slugFromDocument(previousDoc), slugFromDocument(doc)]) {
+      if (slug) paths.add(`/categories/${slug}`);
+    }
+  }
+  return paths;
+}
+
+function collectionRevalidationHook(resourceSlug: string): CollectionAfterChangeHook {
+  return ({ context, doc, previousDoc }) => {
+    if (context.skipRevalidate !== true) {
+      for (const path of collectionRevalidationPaths(resourceSlug, doc, previousDoc)) revalidatePath(path);
+    }
+    return doc;
+  };
+}
+
+function collectionDeleteRevalidationHook(resourceSlug: string): CollectionAfterDeleteHook {
+  return ({ context, doc }) => {
+    if (context.skipRevalidate !== true) {
+      for (const path of collectionRevalidationPaths(resourceSlug, doc)) revalidatePath(path);
+    }
+    return doc;
+  };
+}
+
+function combineAccess(first: Access | undefined, second: Access): Access {
+  if (!first) return second;
+  return async (args) => {
+    const [firstResult, secondResult] = await Promise.all([first(args), second(args)]);
+    if (firstResult === false || secondResult === false) return false;
+    if (typeof firstResult === "object" && typeof secondResult === "object") {
+      return { and: [firstResult, secondResult] } satisfies Where;
+    }
+    if (typeof firstResult === "object") return firstResult;
+    if (typeof secondResult === "object") return secondResult;
+    return firstResult && secondResult;
+  };
+}
+
+function resourceReadAccess(collection: CollectionConfig): Access {
+  return collection.versions
+    ? publishedOnly
+    : can(collection.slug, "read");
+}
+
+export function applyCollectionPolicies(
+  collections: readonly CollectionConfig[],
+  resources: readonly PermissionResource[],
+): CollectionConfig[] {
+  return collections.map((collection) => {
+    if (PRIVATE_SYSTEM_COLLECTIONS.has(collection.slug)) return collection;
+    const resource = resources.find((candidate) => candidate.slug === collection.slug);
+    if (!resource) return collection;
+
+    const audience = resource.audience;
+    const originalReadAccess = collection.access?.read;
+    const permissionReadAccess = combineAccess(originalReadAccess, resourceReadAccess(collection));
+    const beforeChange = [...(collection.hooks?.beforeChange ?? [])];
+    if (resource.drafts) beforeChange.push(publishGate(resource.slug));
+    const afterChange = [
+      ...(collection.hooks?.afterChange ?? []),
+      auditAfterChange(resource.slug),
+      collectionRevalidationHook(resource.slug),
+    ];
+    const afterDelete = [
+      ...(collection.hooks?.afterDelete ?? []),
+      auditAfterDelete(resource.slug),
+      collectionDeleteRevalidationHook(resource.slug),
+    ];
+
+    return {
+      ...collection,
+      access: {
+        ...collection.access,
+        admin: async ({ req }) => canRequest(req, resource.slug, "read"),
+        create: audience ? () => false : combineAccess(collection.access?.create, can(resource.slug, "create")),
+        read: resource.slug === "media"
+          ? async (args) => args.isReadingStaticFile
+            ? originalReadAccess ? originalReadAccess(args) : true
+            : permissionReadAccess(args)
+          : permissionReadAccess,
+        update: audience ? () => false : combineAccess(collection.access?.update, can(resource.slug, "update")),
+        delete: audience ? () => false : combineAccess(collection.access?.delete, can(resource.slug, "delete")),
+      },
+      hooks: {
+        ...collection.hooks,
+        afterChange,
+        afterDelete,
+        beforeChange,
+      },
+    };
+  });
+}
+
+export function applyGlobalPolicies(
+  globals: readonly GlobalConfig[],
+  resources: readonly PermissionResource[],
+): GlobalConfig[] {
+  return globals.map((global) => {
+    const resource = resources.find((candidate) => candidate.slug === global.slug);
+    if (!resource) return global;
+
+    return {
+      ...global,
+      access: {
+        ...global.access,
+        read: combineAccess(global.access?.read, async ({ req }) => req.user
+          ? canRequest(req, resource.slug, "read")
+          : true),
+        update: combineAccess(global.access?.update, can(resource.slug, "update")),
+      },
+      hooks: {
+        ...global.hooks,
+        afterChange: [
+          ...(global.hooks?.afterChange ?? []),
+          ({ context }) => {
+            if (context.skipRevalidate !== true) {
+              for (const path of PUBLIC_PATHS_BY_RESOURCE[resource.slug] ?? ["/"]) revalidatePath(path);
+            }
+          },
+        ],
+      },
+    };
+  });
+}

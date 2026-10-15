@@ -6,10 +6,19 @@ import { s3Storage } from "@payloadcms/storage-s3";
 import sharp from "sharp";
 import { buildConfig } from "payload";
 import { env } from "@/lib/env";
+import { createPayloadEmailAdapter } from "@/lib/mail";
+import { applyCollectionPolicies, applyGlobalPolicies } from "@/payload/access/collection-policies";
+import { buildPermissionResources } from "@/payload/access/resources";
+import { AuditLogs } from "@/payload/collections/audit-logs";
 import { Media } from "@/payload/collections/media";
+import { createRolesCollection } from "@/payload/collections/roles";
+import { seedSystemRoles } from "@/payload/collections/seed-system-roles";
 import { Users } from "@/payload/collections/users";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+const phaseOneCollections = [Users, Media, AuditLogs];
+const permissionResources = buildPermissionResources(phaseOneCollections, []);
+const Roles = createRolesCollection(permissionResources);
 
 export default buildConfig({
   admin: {
@@ -19,13 +28,17 @@ export default buildConfig({
       importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),
     },
   },
-  collections: [Users, Media],
+  collections: applyCollectionPolicies([...phaseOneCollections, Roles], permissionResources),
   db: postgresAdapter({
     pool: {
       connectionString: env.PAYLOAD_DATABASE_URL,
     },
+    push: false,
+    migrationDir: path.resolve(dirname, "migrations"),
   }),
+  email: createPayloadEmailAdapter(),
   editor: lexicalEditor(),
+  globals: applyGlobalPolicies([], permissionResources),
   plugins: [
     s3Storage({
       bucket: env.R2_BUCKET_NAME,
@@ -47,6 +60,7 @@ export default buildConfig({
   routes: {
     admin: "/cms",
   },
+  onInit: (payload) => seedSystemRoles(payload, permissionResources),
   serverURL: env.NEXT_PUBLIC_SERVER_URL,
   secret: env.PAYLOAD_SECRET,
   sharp,

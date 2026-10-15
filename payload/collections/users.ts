@@ -1,40 +1,51 @@
-import type { Access, CollectionBeforeChangeHook, CollectionConfig } from "payload";
+import type { Access, CollectionConfig, PayloadRequest } from "payload";
+import { buildPasswordResetEmail } from "@/lib/mail";
+import { inviteUserEndpoint } from "@/payload/collections/invite-user";
+import { isSystemAdminRequest, userHasAssignedRole } from "@/payload/access/role-access";
+import {
+  userAfterChange,
+  userAfterDelete,
+  userAfterLogin,
+  userBeforeChange,
+  userBeforeDelete,
+  userBeforeLogin,
+} from "@/payload/collections/user-lifecycle";
 
-const adminOnly: Access = ({ req }) => req.user?.role === "ADMIN";
-
-const setFirstUserAsAdmin: CollectionBeforeChangeHook = async ({ data, operation, req }) => {
-  if (operation !== "create") return data;
-
-  const existingUsers = await req.payload.find({
-    collection: "users",
-    depth: 0,
-    limit: 1,
-    overrideAccess: true,
-    req,
-  });
-
-  return existingUsers.docs.length === 0 ? { ...data, role: "ADMIN" } : data;
-};
+const panelAccess = async ({ req }: { req: PayloadRequest }): Promise<boolean> => userHasAssignedRole(req, req.user);
+const adminOnly: Access = ({ req }) => isSystemAdminRequest(req);
 
 export const Users: CollectionConfig = {
   slug: "users",
-  auth: true,
+  auth: {
+    depth: 1,
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    forgotPassword: {
+      generateEmailHTML: (args) => buildPasswordResetEmail(args?.token).html,
+      generateEmailSubject: () => buildPasswordResetEmail(undefined).subject,
+    },
+  },
+  endpoints: [inviteUserEndpoint],
   admin: {
+    group: "Settings",
     useAsTitle: "name",
-    defaultColumns: ["name", "email", "role", "updatedAt"],
+    defaultColumns: ["name", "email", "roleAssignment", "status", "updatedAt"],
+    listSearchableFields: ["name", "email"],
   },
   access: {
-    admin: ({ req }) => {
-      const role = req.user?.role;
-      return role === "ADMIN" || role === "EDITOR";
-    },
-    create: adminOnly,
+    admin: panelAccess,
+    create: () => false,
     delete: adminOnly,
     read: adminOnly,
     update: adminOnly,
   },
   hooks: {
-    beforeChange: [setFirstUserAsAdmin],
+    afterChange: [userAfterChange],
+    afterDelete: [userAfterDelete],
+    afterLogin: [userAfterLogin],
+    beforeChange: [userBeforeChange],
+    beforeDelete: [userBeforeDelete],
+    beforeLogin: [userBeforeLogin],
   },
   fields: [
     {
@@ -45,11 +56,33 @@ export const Users: CollectionConfig = {
     {
       name: "role",
       type: "select",
-      required: true,
+      required: false,
       options: ["ADMIN", "EDITOR"],
-      admin: {
-        position: "sidebar",
+      enumName: "enum_users_role",
+      access: { create: () => false, read: () => false, update: () => false },
+      admin: { hidden: true, readOnly: true, position: "sidebar" },
+    },
+    {
+      name: "roleAssignment",
+      type: "relationship",
+      relationTo: "roles",
+      admin: { position: "sidebar" },
+      access: {
+        create: async ({ req }) => isSystemAdminRequest(req),
+        update: async ({ req }) => isSystemAdminRequest(req),
       },
+    },
+    {
+      name: "status",
+      type: "select",
+      required: true,
+      defaultValue: "invited",
+      options: [
+        { label: "Invited", value: "invited" },
+        { label: "Active", value: "active" },
+        { label: "Disabled", value: "disabled" },
+      ],
+      admin: { position: "sidebar" },
     },
   ],
 };

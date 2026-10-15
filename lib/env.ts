@@ -76,5 +76,5 @@ export const env = {
     return `https://${accountId}.r2.cloudflarestorage.com`;
   },
   get RESEND_API_KEY()             { return requireEnv("RESEND_API_KEY"); },
-  get RESEND_FROM_EMAIL()          { return process.env.RESEND_FROM_EMAIL ?? "hello@terralearn.org"; },
+  get EMAIL_FROM()                 { return requireEnv("EMAIL_FROM"); },
 } as const;
