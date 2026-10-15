@@ -29,7 +29,7 @@ const PERMISSION_RESOURCE_CATALOG = [
   { slug: "subscribers", label: "Subscribers", drafts: false, audience: true },
   { slug: "inquiries", label: "Inquiries", drafts: false, audience: true },
   { slug: "waitlist", label: "Waitlist", drafts: false, audience: true },
-  { slug: "home", label: "Home", drafts: false, kind: "global" },
+  { slug: "home", label: "Home", drafts: true, kind: "global" },
   { slug: "siteSettings", label: "Site Settings", drafts: false, kind: "global" },
 ] as const;
 
@@ -46,6 +46,11 @@ export function isKnownPermissionResource(
 }
 
 function hasDrafts(versions: CollectionConfig["versions"]): boolean {
+  if (versions === true) return true;
+  return typeof versions === "object" && versions !== null && versions.drafts === true;
+}
+
+function hasGlobalDrafts(versions: GlobalConfig["versions"]): boolean {
   if (versions === true) return true;
   return typeof versions === "object" && versions !== null && versions.drafts === true;
 }
@@ -94,7 +99,7 @@ export function buildPermissionResources(
     resources.set(global.slug, {
       label: known?.label ?? (typeof global.label === "string" ? global.label : global.slug),
       slug: global.slug,
-      drafts: false,
+      drafts: hasGlobalDrafts(global.versions),
       kind: "global",
       audience: false,
     });
@@ -145,6 +150,7 @@ export function createDefaultPermissions(
   const editorContent = new Set([
     "videos", "categories", "pages", "faq", "testimonials", "logos",
     "announcements", "events", "campaigns", "courses", "media",
+    "home",
   ]);
 
   return resources.flatMap((resource) => {

@@ -12,7 +12,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function InquiryForm() {
+export interface InquiryFormProps {
+  heading?: string;
+  description?: string;
+  buttonLabel?: string;
+  successMessage?: string;
+}
+
+export function InquiryForm({
+  heading = "Partner Inquiry",
+  description,
+  buttonLabel = "Submit Inquiry",
+  successMessage = "Thank you for reaching out! A member of the TerraLearn team will get back to you shortly.",
+}: InquiryFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +58,7 @@ export function InquiryForm() {
     return (
       <div className="bg-green-50 text-green-800 p-6 rounded-2xl border border-green-200 text-center">
         <h3 className="text-xl font-bold mb-2">Inquiry Received</h3>
-        <p>Thank you for reaching out! A member of the TerraLearn team will get back to you shortly.</p>
+        <p>{successMessage}</p>
       </div>
     );
   }
@@ -56,7 +68,8 @@ export function InquiryForm() {
       onSubmit={handleSubmit(onSubmit)} 
       className="w-full bg-surface p-6 md:p-8 rounded-[30px] border border-line shadow-sm"
     >
-      <h3 className="text-2xl font-bold text-ink mb-6">Partner Inquiry</h3>
+      <h3 className="text-2xl font-bold text-ink mb-6">{heading}</h3>
+      {description && <p className="mb-6 text-muted">{description}</p>}
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div>
@@ -128,7 +141,7 @@ export function InquiryForm() {
         className="w-full md:w-auto"
       >
         {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-        {isSubmitting ? "Sending..." : "Submit Inquiry"}
+        {isSubmitting ? "Sending..." : buttonLabel}
       </Button>
     </form>
   );

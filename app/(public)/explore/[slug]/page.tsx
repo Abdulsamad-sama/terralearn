@@ -3,8 +3,8 @@ import { Container } from '@/components/ui/Container';
 import { getContentBySlug, getPublishedContent } from '@/lib/repositories/content.repository';
 import { constructMetadata } from '@/lib/seo';
 import { ContentCard } from '@/components/content-card';
+import { VideoPlayer } from '@/components/admin/video-player';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
 
 interface ContentDetailPageProps {
@@ -53,8 +53,10 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       ? `${content.ageMin}+`
       : null;
 
-  const thumbnailUrl = content.cover?.url || content.muxVideo?.thumbnailUrl || null;
-  const playbackId = content.muxVideo?.playbackId;
+  const thumbnailUrl = content.cover?.url ?? content.muxVideo?.thumbnailUrl ?? null;
+  const muxPlaybackId = content.muxVideo?.playbackId ?? null;
+  const youtubeVideoId = content.externalVideo?.providerVideoId ?? null;
+  const isShort = content.externalVideo?.isShort ?? false;
 
   return (
     <main className="pb-20">
@@ -88,30 +90,14 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       </div>
 
       <Container className="max-w-4xl -mt-8 relative z-10">
-        <div className="aspect-video bg-black rounded-[24px] overflow-hidden shadow-2xl mb-12 relative">
-          {playbackId ? (
-            <iframe
-              src={`https://stream.mux.com/${playbackId}.m3u8`}
-              className="w-full h-full border-0"
-              allow="autoplay; fullscreen; encrypted-media"
-              allowFullScreen
-            />
-          ) : (
-            <>
-              {thumbnailUrl && (
-                <Image src={thumbnailUrl} alt={content.title} fill className="object-cover opacity-50" />
-              )}
-              <div className="absolute inset-0 grid place-items-center">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                    <div className="w-0 h-0 border-t-8 border-b-8 border-l-14 border-y-transparent border-l-white ml-1" />
-                  </div>
-                  <p className="font-bold text-white">Video processing or unavailable</p>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+        <VideoPlayer
+            muxPlaybackId={muxPlaybackId}
+            youtubeVideoId={youtubeVideoId}
+            isShort={isShort}
+            posterUrl={thumbnailUrl}
+            title={content.title}
+            className="rounded-[24px] shadow-2xl mb-12"
+          />
 
         <div className="prose prose-lg max-w-none text-ink">
           {content.excerpt && (

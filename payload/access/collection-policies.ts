@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import type { Access, CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, GlobalConfig, Where } from "payload";
+import { APIError, type Access, type CollectionAfterChangeHook, type CollectionAfterDeleteHook, type CollectionConfig, type GlobalConfig, type Where } from "payload";
 import { can, canRequest, publishedOnly } from "@/payload/access/role-access";
 import type { PermissionResource } from "@/payload/access/resources";
 import { auditAfterChange, auditAfterDelete } from "@/payload/audit/write-audit";
@@ -16,11 +16,16 @@ const PUBLIC_PATHS_BY_RESOURCE: Record<string, string[]> = {
   home: ["/"],
   logos: ["/", "/partners", "/schools-partners"],
   media: ["/", "/explore", "/categories", "/courses"],
-  pages: ["/"],
+  pages: ["/sitemap.xml"],
   siteSettings: ["/", "/about", "/impact", "/contact"],
   testimonials: ["/", "/about", "/impact", "/schools-partners"],
   videos: ["/", "/explore", "/categories"],
 };
+
+const ROUTE_REVALIDATION_COLLECTIONS = new Set([
+  "videos", "categories", "pages", "faq", "testimonials", "logos",
+  "announcements", "events", "campaigns", "courses", "media",
+]);
 
 function slugFromDocument(value: unknown): string | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
@@ -65,20 +70,40 @@ function collectionRevalidationPaths(resourceSlug: string, doc: unknown, previou
   return paths;
 }
 
-function collectionRevalidationHook(resourceSlug: string): CollectionAfterChangeHook {
+export function collectionRevalidationHook(resourceSlug: string): CollectionAfterChangeHook {
   return async ({ context, doc, previousDoc, req }) => {
     if (context.skipRevalidate !== true) {
       for (const path of collectionRevalidationPaths(resourceSlug, doc, previousDoc)) revalidatePath(path);
+      if (ROUTE_REVALIDATION_COLLECTIONS.has(resourceSlug) && resourceSlug !== "pages") {
+        const pages = await req.payload.find({
+          collection: "pages",
+          depth: 0,
+          limit: 500,
+          overrideAccess: true,
+          req,
+        });
+        for (const page of pages.docs) revalidatePath(`/${page.slug}`);
+      }
       if (resourceSlug === "videos") await revalidateVideoCategoryPaths(req, previousDoc, doc);
     }
     return doc;
   };
 }
 
-function collectionDeleteRevalidationHook(resourceSlug: string): CollectionAfterDeleteHook {
+export function collectionDeleteRevalidationHook(resourceSlug: string): CollectionAfterDeleteHook {
   return async ({ context, doc, req }) => {
     if (context.skipRevalidate !== true) {
       for (const path of collectionRevalidationPaths(resourceSlug, doc)) revalidatePath(path);
+      if (ROUTE_REVALIDATION_COLLECTIONS.has(resourceSlug) && resourceSlug !== "pages") {
+        const pages = await req.payload.find({
+          collection: "pages",
+          depth: 0,
+          limit: 500,
+          overrideAccess: true,
+          req,
+        });
+        for (const page of pages.docs) revalidatePath(`/${page.slug}`);
+      }
       if (resourceSlug === "videos") await revalidateVideoCategoryPaths(req, doc);
     }
     return doc;
@@ -100,9 +125,10 @@ function combineAccess(first: Access | undefined, second: Access): Access {
 }
 
 function resourceReadAccess(collection: CollectionConfig): Access {
-  return collection.versions
-    ? publishedOnly
-    : can(collection.slug, "read");
+  if (!collection.versions) return can(collection.slug, "read");
+  return async (args) => args.req.user
+    ? canRequest(args.req, collection.slug, "read")
+    : publishedOnly(args);
 }
 
 export function applyCollectionPolicies(
@@ -122,12 +148,12 @@ export function applyCollectionPolicies(
     const afterChange = [
       ...(collection.hooks?.afterChange ?? []),
       ...(!audience ? [auditAfterChange(resource.slug)] : []),
-      collectionRevalidationHook(resource.slug),
+      ...(!audience && !ROUTE_REVALIDATION_COLLECTIONS.has(resource.slug) ? [collectionRevalidationHook(resource.slug)] : []),
     ];
     const afterDelete = [
       ...(collection.hooks?.afterDelete ?? []),
       ...(!audience ? [auditAfterDelete(resource.slug)] : []),
-      collectionDeleteRevalidationHook(resource.slug),
+      ...(!audience && !ROUTE_REVALIDATION_COLLECTIONS.has(resource.slug) ? [collectionDeleteRevalidationHook(resource.slug)] : []),
     ];
 
     return {
@@ -166,13 +192,23 @@ export function applyGlobalPolicies(
       ...global,
       access: {
         ...global.access,
-        read: combineAccess(global.access?.read, async ({ req }) => req.user
-          ? canRequest(req, resource.slug, "read")
-          : true),
+        read: combineAccess(global.access?.read, async ({ req }) => {
+          if (req.user) return canRequest(req, resource.slug, "read");
+          return global.versions ? false : true;
+        }),
         update: combineAccess(global.access?.update, can(resource.slug, "update")),
       },
       hooks: {
         ...global.hooks,
+        beforeChange: [
+          ...(global.hooks?.beforeChange ?? []),
+          async ({ data, req }) => {
+            if (resource.drafts && Reflect.get(data, "_status") === "published" && !(await canRequest(req, resource.slug, "publish"))) {
+              throw new APIError("You do not have permission to publish this resource.", 403);
+            }
+            return data;
+          },
+        ],
         afterChange: [
           ...(global.hooks?.afterChange ?? []),
           ({ context }) => {

@@ -86,8 +86,8 @@ export function createRolesCollection(resources: readonly PermissionResource[]):
       beforeDelete: [roleBeforeDelete],
     },
     fields: [
-      { name: "name", type: "text", required: true, unique: true, access: { update: editableRoleFields } },
-      { name: "description", type: "textarea", access: { update: editableRoleFields } },
+      { name: "name", type: "text", required: true, unique: true, access: { update: editableRoleFields }, admin: { placeholder: "e.g. Communications Editor" } },
+      { name: "description", type: "textarea", access: { update: editableRoleFields }, admin: { placeholder: "Describe what this role can manage." } },
       {
         name: "isSystem",
         type: "checkbox",

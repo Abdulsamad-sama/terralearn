@@ -261,17 +261,37 @@ export function MediaPicker({
 
       const { uploadUrl, storageKey } = urlRes.data;
 
-      // 2. Direct binary PUT upload to Cloudflare R2
-      const putRes = await fetch(uploadUrl, {
-        method: "PUT",
-        body: uploadFile,
-        headers: {
-          "Content-Type": uploadFile.type,
-        },
-      });
+      // 2. Upload to R2.
+      // Strategy: try direct presigned PUT (works in production with R2 CORS configured);
+      // fall back to server-side proxy (works in dev / when CORS is not yet configured).
+      let uploadOk = false;
+      try {
+        const directRes = await fetch(uploadUrl, {
+          method: "PUT",
+          body: uploadFile,
+          headers: { "Content-Type": uploadFile.type },
+        });
+        uploadOk = directRes.ok;
+      } catch {
+        // Direct PUT blocked (CORS or network) — fall through to proxy
+        uploadOk = false;
+      }
 
-      if (!putRes.ok) {
-        throw new Error("Failed to upload binary asset to Cloudflare storage.");
+      if (!uploadOk) {
+        // Proxy fallback: server streams the binary to R2
+        const proxyForm = new FormData();
+        proxyForm.append("file", uploadFile);
+        proxyForm.append("key", storageKey);
+        proxyForm.append("contentType", uploadFile.type);
+
+        const proxyRes = await fetch("/api/admin/r2-upload-proxy", {
+          method: "POST",
+          body: proxyForm,
+        });
+
+        if (!proxyRes.ok) {
+          throw new Error("Failed to upload file to storage.");
+        }
       }
 
       // Read image dimensions if image

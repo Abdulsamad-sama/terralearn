@@ -17,8 +17,10 @@ export async function generateMetadata() {
 
 export default async function PublicLayout({
   children,
+  modal,
 }: {
   children: React.ReactNode;
+  modal: React.ReactNode;
 }) {
   const settings = await getSiteSettings();
 
@@ -55,6 +57,7 @@ export default async function PublicLayout({
         <main className="flex-1">
           {children}
         </main>
+        {modal}
         <Footer settings={{ siteName: settings.siteName, supportEmail: settings.supportEmail }} />
       </div>
     </FrontendRootLayout>

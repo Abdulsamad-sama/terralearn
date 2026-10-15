@@ -26,11 +26,10 @@ export function TopicFilter({ topics }: TopicFilterProps) {
     <div className="flex flex-wrap gap-3 mb-[42px]">
       <button
         onClick={() => handleTopicClick(null)}
-        className={`px-5 py-2.5 rounded-full font-bold text-sm transition-colors ${
-          !currentTopic
+        className={`px-5 py-2.5 rounded-full font-bold text-sm transition-colors ${!currentTopic
             ? 'bg-ink text-white'
             : 'bg-paper text-muted hover:text-ink border border-line'
-        }`}
+          }`}
       >
         All Topics
       </button>
@@ -38,11 +37,10 @@ export function TopicFilter({ topics }: TopicFilterProps) {
         <button
           key={topic.id}
           onClick={() => handleTopicClick(topic.slug)}
-          className={`px-5 py-2.5 rounded-full font-bold text-sm transition-colors ${
-            currentTopic === topic.slug
-              ? 'bg-green text-ink'
+          className={`px-5 py-2.5 rounded-full font-bold text-sm transition-colors ${currentTopic === topic.slug
+              ? 'bg-ink text-white'
               : 'bg-paper text-muted hover:text-ink border border-line'
-          }`}
+            }`}
         >
           {topic.name}
         </button>

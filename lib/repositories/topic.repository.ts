@@ -79,7 +79,38 @@ export async function getTopicById(id: string): Promise<TopicWithVideos | null> 
 }
 
 export async function getTopicBySlug(slug: string) {
-  return prisma.topic.findUnique({ where: { slug } });
+  return prisma.topic.findUnique({
+    where: { slug },
+    include: {
+      cover: { select: { id: true, url: true, altText: true } },
+      contents: {
+        where: {
+          content: { status: "PUBLISHED", type: "VIDEO" },
+        },
+        orderBy: { sortOrder: "asc" },
+        include: {
+          content: {
+            select: {
+              id: true,
+              title: true,
+              slug: true,
+              excerpt: true,
+              ageMin: true,
+              ageMax: true,
+              publishedAt: true,
+              cover: { select: { url: true, altText: true } },
+              muxVideo: {
+                select: { playbackId: true, thumbnailUrl: true, durationSeconds: true },
+              },
+              externalVideo: {
+                select: { providerVideoId: true, isShort: true },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------

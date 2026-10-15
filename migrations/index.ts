@@ -1,6 +1,7 @@
 import * as migration_20261014_230157_phase1_roles_access from './20261014_230157_phase1_roles_access';
 import * as migration_20261015_021957_phase2_videos_categories from './20261015_021957_phase2_videos_categories';
 import * as migration_20261015_024602_phase3_programs_audience from './20261015_024602_phase3_programs_audience';
+import * as migration_20261015_042145_phase4_pages_home_blocks from './20261015_042145_phase4_pages_home_blocks';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261015_024602_phase3_programs_audience.up,
     down: migration_20261015_024602_phase3_programs_audience.down,
-    name: '20261015_024602_phase3_programs_audience'
+    name: '20261015_024602_phase3_programs_audience',
+  },
+  {
+    up: migration_20261015_042145_phase4_pages_home_blocks.up,
+    down: migration_20261015_042145_phase4_pages_home_blocks.down,
+    name: '20261015_042145_phase4_pages_home_blocks',
   },
 ];

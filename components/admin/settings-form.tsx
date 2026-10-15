@@ -100,8 +100,8 @@ export function SettingsForm({ initialData }: { initialData: Record<string, stri
               <input
                 type="url"
                 name="logoUrl"
-                defaultValue={initialData?.logoUrl || "/logo-transparent.png"}
-                placeholder="e.g. https://cdn.example.com/terralearn-logo.png — or /logo-transparent.png for a local file"
+                defaultValue={initialData?.logoUrl || "/assets/logo.png"}
+                placeholder="e.g. https://cdn.example.com/terralearn-logo.png — or /terralearn-logo.png for a local file"
                 className="form-input mt-1"
               />
               <p className="mt-1 text-xs text-gray-400">Full URL or relative path to the site logo. Used in the header and footer.</p>

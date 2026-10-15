@@ -12,7 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function WaitlistForm() {
+export interface WaitlistFormProps {
+  heading?: string;
+}
+
+export function WaitlistForm({ heading = "Join the Waitlist" }: WaitlistFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -70,7 +74,7 @@ export function WaitlistForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-lg bg-surface p-8 rounded-[30px] border border-line shadow-sm"
     >
-      <h3 className="text-2xl font-bold text-ink mb-6">Join the Waitlist</h3>
+      <h3 className="text-2xl font-bold text-ink mb-6">{heading}</h3>
 
       <div className="space-y-4 mb-6">
         <div>

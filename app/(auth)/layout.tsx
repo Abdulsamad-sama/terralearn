@@ -14,7 +14,7 @@ export default function AuthLayout({
           <div className="text-center flex justify-center mb-6">
             <Link href="/">
               <Image
-                src="/logo-transparent.png"
+                src="/assets/logo.png"
                 alt="TerraLearn"
                 width={160}
                 height={45}

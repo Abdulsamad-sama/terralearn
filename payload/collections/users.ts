@@ -52,6 +52,7 @@ export const Users: CollectionConfig = {
       name: "name",
       type: "text",
       required: true,
+      admin: { placeholder: "e.g. Amina Okafor" },
     },
     {
       name: "role",

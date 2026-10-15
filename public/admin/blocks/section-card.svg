@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" role="img" aria-labelledby="title">
+  <title id="title">TerraLearn content section preview</title>
+  <rect width="480" height="320" rx="24" fill="honeydew"/>
+  <rect x="38" y="38" width="404" height="244" rx="18" fill="white"/>
+  <rect x="64" y="68" width="98" height="12" rx="6" fill="goldenrod"/>
+  <rect x="64" y="98" width="220" height="20" rx="10" fill="darkslategray"/>
+  <rect x="64" y="136" width="190" height="10" rx="5" fill="slategray"/>
+  <rect x="64" y="156" width="156" height="10" rx="5" fill="slategray"/>
+  <rect x="64" y="198" width="112" height="36" rx="18" fill="seagreen"/>
+  <rect x="300" y="78" width="108" height="148" rx="14" fill="mintcream"/>
+  <circle cx="354" cy="132" r="24" fill="goldenrod"/>
+  <path d="M347 120v24l20-12z" fill="darkslategray"/>
+</svg>

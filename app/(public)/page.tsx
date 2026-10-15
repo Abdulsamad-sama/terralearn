@@ -10,9 +10,16 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { PageSectionRenderer } from '@/components/blocks/page-section-renderer';
+import { getPublishedHome } from '@/lib/repositories/payload-page.repository';
 
 export const revalidate = 300;
 export default async function Home() {
+  const home = await getPublishedHome();
+  if (home?.sections?.length) {
+    return <PageSectionRenderer sections={home.sections} fallbackTitle="TerraLearn" />;
+  }
+
   const featuredContentList = await getFeaturedContent();
   const featuredContent = featuredContentList[0] || null;
   

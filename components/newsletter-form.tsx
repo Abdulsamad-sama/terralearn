@@ -13,9 +13,10 @@ import { Input } from "@/components/ui/input";
 
 interface NewsletterFormProps {
   source?: string;
+  buttonLabel?: string;
 }
 
-export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
+export function NewsletterForm({ source = "footer", buttonLabel = "Subscribe" }: NewsletterFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const posthog = usePostHog();
@@ -89,7 +90,7 @@ export function NewsletterForm({ source = "footer" }: NewsletterFormProps) {
           disabled={isSubmitting}
           className="min-w-30 shrink-0"
         >
-          {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : "Subscribe"}
+          {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : buttonLabel}
         </Button>
       </div>
 

@@ -42,7 +42,7 @@ export default async function AdminLayout({
       <aside className="w-64 bg-white border-r border-gray-200 hidden md:flex md:flex-col overflow-y-auto shrink-0">
         <div className="p-6 border-b border-gray-200">
           <Link href="/" className="flex items-center">
-            <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-12 md:h-16 w-auto" priority />
+            <Image src="/assets/logo.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-10 w-auto" priority />
           </Link>
           <div className="mt-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">CMS Administration</div>
         </div>
@@ -54,7 +54,7 @@ export default async function AdminLayout({
             <LayoutDashboard className="w-5 h-5 text-teal-600" aria-hidden="true" />
             Dashboard
           </Link>
-          
+
           {(["content", "organization", "system"] as const).map((group) => {
             const items = ADMIN_NAV.filter(
               (item) => item.group === group && item.roles.includes(role)
@@ -87,7 +87,7 @@ export default async function AdminLayout({
           <div className="md:hidden flex items-center gap-2">
             <MobileNav role={role} />
             <Link href="/" className="flex items-center">
-              <Image src="/logo-transparent.png" alt="TerraLearn" width={320} height={85} className="h-8 w-auto" priority />
+              <Image src="/assets/logo.png" alt="TerraLearn" width={320} height={85} className="h-8 w-auto" priority />
             </Link>
           </div>
           <div className="flex-1" />

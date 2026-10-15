@@ -45,28 +45,29 @@ export const validateProgramFields: CollectionBeforeChangeHook = async ({ data, 
 
 export function createProgramFields(): Field[] {
   return [
-  { name: "title", type: "text", required: true, maxLength: 255 },
-  { name: "slug", type: "text", required: true, unique: true, index: true },
-  { name: "description", type: "textarea", maxLength: 10000 },
-  { name: "targetAudience", type: "text", maxLength: 255 },
-  { name: "launchText", type: "text", maxLength: 120 },
+  { name: "title", type: "text", required: true, maxLength: 255, admin: { placeholder: "e.g. Community Climate Workshop" } },
+  { name: "slug", type: "text", required: true, unique: true, index: true, admin: { placeholder: "community-climate-workshop" } },
+  { name: "description", type: "textarea", maxLength: 10000, admin: { placeholder: "What is this event or program about?" } },
+  { name: "targetAudience", type: "text", maxLength: 255, admin: { placeholder: "e.g. Teachers and school leaders" } },
+  { name: "launchText", type: "text", maxLength: 120, admin: { placeholder: "e.g. Registration is open" } },
   { name: "flyer", type: "upload", relationTo: "media" },
   {
     name: "startsAt",
     type: "date",
     timezone: true,
-    admin: { date: { pickerAppearance: "dayAndTime" } },
+    admin: { date: { pickerAppearance: "dayAndTime" }, description: "Choose the local Africa/Lagos start time." },
   },
   {
     name: "endsAt",
     type: "date",
     timezone: true,
-    admin: { date: { pickerAppearance: "dayAndTime" } },
+    admin: { date: { pickerAppearance: "dayAndTime" }, description: "Choose the local Africa/Lagos end time; it cannot be before the start." },
   },
   {
     name: "ctaUrl",
     type: "text",
     maxLength: 2048,
+    admin: { placeholder: "https://example.org/register" },
     validate: (value: unknown) => value === undefined || value === null || value === "" || isValidHttpsUrl(value)
       ? true
       : "Registration links must use HTTPS.",
@@ -75,6 +76,10 @@ export function createProgramFields(): Field[] {
     name: "ctaLabel",
     type: "text",
     maxLength: 120,
+    admin: {
+      placeholder: "e.g. Register on Eventbrite",
+      description: "Required whenever a registration URL is provided.",
+    },
   },
   ];
 }

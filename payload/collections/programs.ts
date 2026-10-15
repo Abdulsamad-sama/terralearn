@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { createProgramFields, validateProgramFields } from "@/payload/collections/program-fields";
+import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/payload/access/collection-policies";
 
 function programCollection(slug: "announcements" | "events" | "campaigns" | "courses", label: string): CollectionConfig {
   return {
@@ -13,7 +14,11 @@ function programCollection(slug: "announcements" | "events" | "campaigns" | "cou
       description: `${label} content. External registration links must use HTTPS.`,
     },
     versions: { drafts: true },
-    hooks: { beforeChange: [validateProgramFields] },
+    hooks: {
+      beforeChange: [validateProgramFields],
+      afterChange: [collectionRevalidationHook(slug)],
+      afterDelete: [collectionDeleteRevalidationHook(slug)],
+    },
     fields: createProgramFields(),
   };
 }

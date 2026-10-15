@@ -5,6 +5,7 @@ import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 import { isReservedSlug } from "@/lib/validations/slug";
 import { canRequest } from "@/payload/access/role-access";
 import { fetchYouTubeOEmbed, fetchYouTubeThumbnail } from "@/payload/video/youtube";
+import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/payload/access/collection-policies";
 
 function relationshipId(value: unknown): number | null {
   if (typeof value === "number" && Number.isSafeInteger(value)) return value;
@@ -180,18 +181,19 @@ export const Videos: CollectionConfig = {
   endpoints: [retryThumbnailEndpoint],
   versions: { drafts: true },
   hooks: {
-    afterChange: [videoAfterChange],
+    afterChange: [videoAfterChange, collectionRevalidationHook("videos")],
+    afterDelete: [collectionDeleteRevalidationHook("videos")],
     beforeChange: [videoBeforeChange],
     beforeValidate: [videoBeforeValidate],
   },
   fields: [
-    { name: "title", type: "text", required: true, maxLength: 255 },
-    { name: "slug", type: "text", required: true, unique: true, index: true, validate: validateVideoSlug },
+    { name: "title", type: "text", required: true, maxLength: 255, admin: { placeholder: "e.g. The River That Feeds Our Community" } },
+    { name: "slug", type: "text", required: true, unique: true, index: true, validate: validateVideoSlug, admin: { placeholder: "river-community" } },
     {
       name: "youtubeUrl",
       type: "text",
       required: true,
-      admin: { description: "Paste a YouTube watch, youtu.be, Shorts, embed, or live link." },
+      admin: { description: "Paste a YouTube watch, youtu.be, Shorts, embed, or live link. The title can be filled from YouTube when you save.", placeholder: "https://youtu.be/abcdefghijk" },
       validate: (value: unknown) => typeof value === "string" && parseYouTubeUrl(value)
         ? true
         : "Enter a valid HTTPS YouTube URL or 11-character video ID.",
@@ -217,7 +219,7 @@ export const Videos: CollectionConfig = {
       ],
       admin: { position: "sidebar", readOnly: true },
     },
-    { name: "description", type: "textarea", maxLength: 10000 },
+    { name: "description", type: "textarea", maxLength: 10000, admin: { placeholder: "What will viewers discover in this story?" } },
     { name: "categories", type: "relationship", relationTo: "categories", hasMany: true, admin: { position: "sidebar" } },
     { name: "sortOrder", type: "number", required: true, defaultValue: 0, min: 0, admin: { position: "sidebar" } },
     { name: "ageMin", type: "number", min: 0, max: 100, admin: { position: "sidebar" } },
@@ -231,6 +233,6 @@ export const Videos: CollectionConfig = {
         { name: "description", type: "textarea", maxLength: 160 },
       ],
     },
-    { name: "transcript", type: "textarea", maxLength: 100000 },
+    { name: "transcript", type: "textarea", maxLength: 100000, admin: { placeholder: "Paste the video transcript here.", rows: 8 } },
   ],
 };

@@ -10,6 +10,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "seed:pages": "NODE_OPTIONS=--conditions=react-server tsx scripts/seed-pages.ts",
     "payload": "NODE_OPTIONS=--conditions=react-server payload",
     "postinstall": "prisma generate"
   },
@@ -27,6 +28,7 @@
     "@mux/mux-uploader-react": "^1.5.0",
     "@payloadcms/db-postgres": "^3.90.2",
     "@payloadcms/email-resend": "3.90.2",
+    "@payloadcms/live-preview-react": "3.90.2",
     "@payloadcms/next": "^3.90.2",
     "@payloadcms/richtext-lexical": "^3.90.2",
     "@payloadcms/storage-s3": "^3.90.2",
@@ -66,6 +68,7 @@
     "eslint-config-next": "16.3.0",
     "prisma": "5.22.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.0.3"
   }

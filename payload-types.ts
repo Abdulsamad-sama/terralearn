@@ -72,6 +72,10 @@ export interface Config {
     'audit-logs': AuditLog;
     videos: Video;
     categories: Category;
+    pages: Page;
+    faq: Faq;
+    testimonials: Testimonial;
+    logos: Logo;
     announcements: Announcement;
     events: Event;
     campaigns: Campaign;
@@ -96,6 +100,10 @@ export interface Config {
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    faq: FaqSelect<false> | FaqSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    logos: LogosSelect<false> | LogosSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     campaigns: CampaignsSelect<false> | CampaignsSelect<true>;
@@ -113,8 +121,14 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+    siteSettings: SiteSetting;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -316,25 +330,229 @@ export interface Category {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Announcement content. External registration links must use HTTPS.
+ * Build public pages from approved, accessible sections.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "announcements".
+ * via the `definition` "pages".
  */
-export interface Announcement {
+export interface Page {
   id: number;
   title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
   slug: string;
-  description?: string | null;
-  targetAudience?: string | null;
-  launchText?: string | null;
-  flyer?: (number | null) | Media;
-  startsAt?: string | null;
-  startsAt_tz?: SupportedTimezones;
-  endsAt?: string | null;
-  endsAt_tz?: SupportedTimezones;
-  ctaUrl?: string | null;
-  ctaLabel?: string | null;
+  sections?:
+    | (
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            subheading: string;
+            primaryLink: {
+              label: string;
+              url: string;
+            };
+            secondaryLink: {
+              label: string;
+              url: string;
+            };
+            /**
+             * Choose an image whose Media record includes descriptive alt text.
+             */
+            image?: (number | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            heading: string;
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            /**
+             * Choose an image whose Media record includes descriptive alt text.
+             */
+            image?: (number | null) | Media;
+            imageSide: 'left' | 'right';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textMedia';
+          }
+        | {
+            video: number | Video;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featuredVideo';
+          }
+        | {
+            title: string;
+            source: 'category' | 'selected';
+            category?: (number | null) | Category;
+            videos?: (number | Video)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'videoRow';
+          }
+        | {
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'announcements';
+          }
+        | {
+            title?: string | null;
+            programType: 'events' | 'campaigns' | 'announcements' | 'courses';
+            selection: 'upcoming' | 'selected';
+            items?:
+              | (
+                  | {
+                      relationTo: 'events';
+                      value: number | Event;
+                    }
+                  | {
+                      relationTo: 'campaigns';
+                      value: number | Campaign;
+                    }
+                  | {
+                      relationTo: 'announcements';
+                      value: number | Announcement;
+                    }
+                  | {
+                      relationTo: 'courses';
+                      value: number | Course;
+                    }
+                )[]
+              | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'programs';
+          }
+        | {
+            selection: 'placement' | 'selected';
+            placement?: ('general' | 'courses' | 'schools-partners' | 'get-involved')[] | null;
+            items?: (number | Faq)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            title?: string | null;
+            selection: 'all' | 'selected';
+            items?: (number | Testimonial)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            title?: string | null;
+            logos?: (number | Logo)[] | null;
+            showAll?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoStrip';
+          }
+        | {
+            heading: string;
+            description: string;
+            benefits: {
+              title: string;
+              text: string;
+              id?: string | null;
+            }[];
+            link: {
+              label: string;
+              url: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'schoolsPartners';
+          }
+        | {
+            heading: string;
+            description: string;
+            buttonLabel: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsletterCta';
+          }
+        | {
+            heading: string;
+            description: string;
+            buttonLabel: string;
+            successMessage: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactForm';
+          }
+        | {
+            heading: string;
+            description: string;
+            showWaitlist?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'comingSoon';
+          }
+        | {
+            heading: string;
+            text: string;
+            link: {
+              label: string;
+              url: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ctaBanner';
+          }
+      )[]
+    | null;
+  seo?: {
+    /**
+     * Recommended: 30–60 characters.
+     */
+    metaTitle?: string | null;
+    /**
+     * Recommended: 70–160 characters.
+     */
+    metaDescription?: string | null;
+    shareImage?: (number | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -388,6 +606,30 @@ export interface Campaign {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Announcement content. External registration links must use HTTPS.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcements".
+ */
+export interface Announcement {
+  id: number;
+  title: string;
+  slug: string;
+  description?: string | null;
+  targetAudience?: string | null;
+  launchText?: string | null;
+  flyer?: (number | null) | Media;
+  startsAt?: string | null;
+  startsAt_tz?: SupportedTimezones;
+  endsAt?: string | null;
+  endsAt_tz?: SupportedTimezones;
+  ctaUrl?: string | null;
+  ctaLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * Course content. External registration links must use HTTPS.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -407,6 +649,76 @@ export interface Course {
   endsAt_tz?: SupportedTimezones;
   ctaUrl?: string | null;
   ctaLabel?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  placement: ('general' | 'courses' | 'schools-partners' | 'get-involved')[];
+  sortOrder: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  quote: string;
+  /**
+   * Use an adult's first name or initials only. Never enter a child's name.
+   */
+  name: string;
+  roleOrganization?: string | null;
+  /**
+   * Optional adult photo only. Never upload a child's photo.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * Required before publishing; retain consent records outside this field.
+   */
+  consentConfirmed: boolean;
+  sortOrder: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos".
+ */
+export interface Logo {
+  id: number;
+  name: string;
+  /**
+   * The related Media record must have descriptive alt text.
+   */
+  logo: number | Media;
+  link?: string | null;
+  sortOrder: number;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -495,6 +807,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'faq';
+        value: number | Faq;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'logos';
+        value: number | Logo;
       } | null)
     | ({
         relationTo: 'announcements';
@@ -671,6 +999,237 @@ export interface CategoriesSelect<T extends boolean = true> {
   cover?: T;
   sortOrder?: T;
   videos?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  sections?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              subheading?: T;
+              primaryLink?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              secondaryLink?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              image?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+        textMedia?:
+          | T
+          | {
+              heading?: T;
+              content?: T;
+              image?: T;
+              imageSide?: T;
+              id?: T;
+              blockName?: T;
+            };
+        featuredVideo?:
+          | T
+          | {
+              video?: T;
+              id?: T;
+              blockName?: T;
+            };
+        videoRow?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              category?: T;
+              videos?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        announcements?:
+          | T
+          | {
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        programs?:
+          | T
+          | {
+              title?: T;
+              programType?: T;
+              selection?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              selection?: T;
+              placement?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              title?: T;
+              selection?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        logoStrip?:
+          | T
+          | {
+              title?: T;
+              logos?: T;
+              showAll?: T;
+              id?: T;
+              blockName?: T;
+            };
+        schoolsPartners?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              benefits?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        newsletterCta?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactForm?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              buttonLabel?: T;
+              successMessage?: T;
+              id?: T;
+              blockName?: T;
+            };
+        comingSoon?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              showWaitlist?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ctaBanner?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        shareImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq_select".
+ */
+export interface FaqSelect<T extends boolean = true> {
+  question?: T;
+  answer?: T;
+  placement?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  quote?: T;
+  name?: T;
+  roleOrganization?: T;
+  photo?: T;
+  consentConfirmed?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "logos_select".
+ */
+export interface LogosSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  link?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -858,6 +1417,450 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: number;
+  sections?:
+    | (
+        | {
+            eyebrow?: string | null;
+            heading: string;
+            subheading: string;
+            primaryLink: {
+              label: string;
+              url: string;
+            };
+            secondaryLink: {
+              label: string;
+              url: string;
+            };
+            /**
+             * Choose an image whose Media record includes descriptive alt text.
+             */
+            image?: (number | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'hero';
+          }
+        | {
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'richText';
+          }
+        | {
+            heading: string;
+            content: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            };
+            /**
+             * Choose an image whose Media record includes descriptive alt text.
+             */
+            image?: (number | null) | Media;
+            imageSide: 'left' | 'right';
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'textMedia';
+          }
+        | {
+            video: number | Video;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'featuredVideo';
+          }
+        | {
+            title: string;
+            source: 'category' | 'selected';
+            category?: (number | null) | Category;
+            videos?: (number | Video)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'videoRow';
+          }
+        | {
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'announcements';
+          }
+        | {
+            title?: string | null;
+            programType: 'events' | 'campaigns' | 'announcements' | 'courses';
+            selection: 'upcoming' | 'selected';
+            items?:
+              | (
+                  | {
+                      relationTo: 'events';
+                      value: number | Event;
+                    }
+                  | {
+                      relationTo: 'campaigns';
+                      value: number | Campaign;
+                    }
+                  | {
+                      relationTo: 'announcements';
+                      value: number | Announcement;
+                    }
+                  | {
+                      relationTo: 'courses';
+                      value: number | Course;
+                    }
+                )[]
+              | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'programs';
+          }
+        | {
+            selection: 'placement' | 'selected';
+            placement?: ('general' | 'courses' | 'schools-partners' | 'get-involved')[] | null;
+            items?: (number | Faq)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'faq';
+          }
+        | {
+            title?: string | null;
+            selection: 'all' | 'selected';
+            items?: (number | Testimonial)[] | null;
+            maxItems: number;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'testimonials';
+          }
+        | {
+            title?: string | null;
+            logos?: (number | Logo)[] | null;
+            showAll?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'logoStrip';
+          }
+        | {
+            heading: string;
+            description: string;
+            benefits: {
+              title: string;
+              text: string;
+              id?: string | null;
+            }[];
+            link: {
+              label: string;
+              url: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'schoolsPartners';
+          }
+        | {
+            heading: string;
+            description: string;
+            buttonLabel: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'newsletterCta';
+          }
+        | {
+            heading: string;
+            description: string;
+            buttonLabel: string;
+            successMessage: string;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'contactForm';
+          }
+        | {
+            heading: string;
+            description: string;
+            showWaitlist?: boolean | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'comingSoon';
+          }
+        | {
+            heading: string;
+            text: string;
+            link: {
+              label: string;
+              url: string;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'ctaBanner';
+          }
+      )[]
+    | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    shareImage?: (number | null) | Media;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings".
+ */
+export interface SiteSetting {
+  id: number;
+  siteName: string;
+  tagline?: string | null;
+  contactEmail?: string | null;
+  socialLinks?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerText?: string | null;
+  logo?: (number | null) | Media;
+  defaultShareImage?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        hero?:
+          | T
+          | {
+              eyebrow?: T;
+              heading?: T;
+              subheading?: T;
+              primaryLink?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              secondaryLink?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              image?: T;
+              id?: T;
+              blockName?: T;
+            };
+        richText?:
+          | T
+          | {
+              content?: T;
+              id?: T;
+              blockName?: T;
+            };
+        textMedia?:
+          | T
+          | {
+              heading?: T;
+              content?: T;
+              image?: T;
+              imageSide?: T;
+              id?: T;
+              blockName?: T;
+            };
+        featuredVideo?:
+          | T
+          | {
+              video?: T;
+              id?: T;
+              blockName?: T;
+            };
+        videoRow?:
+          | T
+          | {
+              title?: T;
+              source?: T;
+              category?: T;
+              videos?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        announcements?:
+          | T
+          | {
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        programs?:
+          | T
+          | {
+              title?: T;
+              programType?: T;
+              selection?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        faq?:
+          | T
+          | {
+              selection?: T;
+              placement?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        testimonials?:
+          | T
+          | {
+              title?: T;
+              selection?: T;
+              items?: T;
+              maxItems?: T;
+              id?: T;
+              blockName?: T;
+            };
+        logoStrip?:
+          | T
+          | {
+              title?: T;
+              logos?: T;
+              showAll?: T;
+              id?: T;
+              blockName?: T;
+            };
+        schoolsPartners?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              benefits?:
+                | T
+                | {
+                    title?: T;
+                    text?: T;
+                    id?: T;
+                  };
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        newsletterCta?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              buttonLabel?: T;
+              id?: T;
+              blockName?: T;
+            };
+        contactForm?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              buttonLabel?: T;
+              successMessage?: T;
+              id?: T;
+              blockName?: T;
+            };
+        comingSoon?:
+          | T
+          | {
+              heading?: T;
+              description?: T;
+              showWaitlist?: T;
+              id?: T;
+              blockName?: T;
+            };
+        ctaBanner?:
+          | T
+          | {
+              heading?: T;
+              text?: T;
+              link?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        shareImage?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  siteName?: T;
+  tagline?: T;
+  contactEmail?: T;
+  socialLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  footerText?: T;
+  logo?: T;
+  defaultShareImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

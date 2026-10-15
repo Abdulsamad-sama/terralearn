@@ -11,17 +11,27 @@ import { applyCollectionPolicies, applyGlobalPolicies } from "@/payload/access/c
 import { buildPermissionResources } from "@/payload/access/resources";
 import { AuditLogs } from "@/payload/collections/audit-logs";
 import { Categories } from "@/payload/collections/categories";
+import { FAQ } from "@/payload/collections/faq";
+import { Logos } from "@/payload/collections/logos";
 import { Media } from "@/payload/collections/media";
+import { Pages } from "@/payload/collections/pages";
 import { createRolesCollection } from "@/payload/collections/roles";
 import { seedSystemRoles } from "@/payload/collections/seed-system-roles";
+import { Testimonials } from "@/payload/collections/testimonials";
 import { Users } from "@/payload/collections/users";
 import { Videos } from "@/payload/collections/videos";
 import { CollectionDefinitions } from "@/payload/collections/programs";
 import { AudienceCollections } from "@/payload/collections/audience";
+import { Home } from "@/payload/globals/home";
+import { SiteSettings } from "@/payload/globals/site-settings";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const phaseThreeCollections = [Users, Media, AuditLogs, Videos, Categories, ...CollectionDefinitions, ...AudienceCollections];
-const permissionResources = buildPermissionResources(phaseThreeCollections, []);
+const phaseFourCollections = [
+  Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
+  ...CollectionDefinitions, ...AudienceCollections,
+];
+const phaseFourGlobals = [Home, SiteSettings];
+const permissionResources = buildPermissionResources(phaseFourCollections, phaseFourGlobals);
 const Roles = createRolesCollection(permissionResources);
 
 export default buildConfig({
@@ -33,7 +43,7 @@ export default buildConfig({
       importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),
     },
   },
-  collections: applyCollectionPolicies([...phaseThreeCollections, Roles], permissionResources),
+  collections: applyCollectionPolicies([...phaseFourCollections, Roles], permissionResources),
   db: postgresAdapter({
     pool: {
       connectionString: env.PAYLOAD_DATABASE_URL,
@@ -43,7 +53,7 @@ export default buildConfig({
   }),
   email: createPayloadEmailAdapter(),
   editor: lexicalEditor(),
-  globals: applyGlobalPolicies([], permissionResources),
+  globals: applyGlobalPolicies(phaseFourGlobals, permissionResources),
   plugins: [
     s3Storage({
       bucket: env.R2_BUCKET_NAME,
