@@ -250,10 +250,10 @@ const pages: SeedPage[] = [
     metaTitle: "Contact",
     metaDescription: "Get in touch with TerraLearn.",
     sections: [
-      { blockType: "hero", heading: "Let's collaborate.", subheading: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you. Fill out the form, and a member of our team will get back to you shortly.", primaryLink: { label: "Explore stories", url: "/explore" }, secondaryLink: { label: "Schools & Partners", url: "/partners" } },
       { blockType: "richText", content: richText([
-        { type: "heading", tag: "h3", text: "General Inquiries" },
-        { type: "paragraph", text: "hello@terralearn.org" },
+        { type: "paragraph", text: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you. Fill out the form, and a member of our team will get back to you shortly." },
+        { type: "heading", tag: "h4", text: "General Inquiries" },
+        { type: "link", text: "hello@terralearn.org", url: "mailto:hello@terralearn.org" },
         { type: "heading", tag: "h2", text: "Connect With Us" },
         { type: "paragraph", text: "Follow us on social media to stay updated with our latest stories, programs, and environmental education initiatives." },
         { type: "link", text: "Facebook", url: "https://www.facebook.com/Terralearnhub/" },
@@ -270,7 +270,7 @@ const pages: SeedPage[] = [
     metaTitle: "Privacy Policy | TerraLearn",
     metaDescription: "Privacy Policy for TerraLearn.",
     sections: [{ blockType: "richText", content: richText([
-      { type: "paragraph", text: "Last updated: October 2026." },
+      { type: "paragraph", text: "Last updated: October 15, 2026" },
       { type: "heading", tag: "h3", text: "1. Introduction" },
       { type: "paragraph", text: "Welcome to TerraLearn. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website and tell you about your privacy rights." },
       { type: "heading", tag: "h3", text: "2. The Data We Collect About You" },
@@ -301,7 +301,7 @@ const pages: SeedPage[] = [
     metaTitle: "Terms of Service | TerraLearn",
     metaDescription: "Terms of Service for TerraLearn.",
     sections: [{ blockType: "richText", content: richText([
-      { type: "paragraph", text: "Last updated: October 2026." },
+      { type: "paragraph", text: "Last updated: October 15, 2026" },
       { type: "heading", tag: "h3", text: "1. Agreement to Terms" },
       { type: "paragraph", text: "By accessing our website at terralearn.org, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws." },
       { type: "heading", tag: "h3", text: "2. Use License" },
@@ -318,7 +318,7 @@ const pages: SeedPage[] = [
       { type: "heading", tag: "h3", text: "4. Limitations" },
       { type: "paragraph", text: "In no event shall TerraLearn or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the materials on TerraLearn's website, even if TerraLearn or a TerraLearn authorized representative has been notified orally or in writing of the possibility of such damage." },
       { type: "heading", tag: "h3", text: "5. Revisions and Errata" },
-      { type: "paragraph", text: "The materials appearing on TerraLearn's website could include technical, typographical, or photographic errors. TerraLearn does not warrant that the materials are accurate, complete or current. TerraLearn may make changes to the materials contained on TerraLearn's website at any time without notice." },
+      { type: "paragraph", text: "The materials appearing on TerraLearn's website could include technical, typographical, or photographic errors. TerraLearn does not warrant that any of the materials on its website are accurate, complete or current. TerraLearn may make changes to the materials contained on its website at any time without notice." },
       { type: "heading", tag: "h3", text: "6. Governing Law" },
       { type: "paragraph", text: "These terms and conditions are governed by and construed in accordance with the laws of your jurisdiction and you irrevocably submit to the exclusive jurisdiction of the courts in that State or location." },
     ]) }],
@@ -349,12 +349,20 @@ const pages: SeedPage[] = [
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
+  const onlyArgument = process.argv.find((argument) => argument.startsWith("--only="));
+  const onlySlugs = onlyArgument?.slice("--only=".length).split(",").filter(Boolean);
+  const selectedPages = onlySlugs
+    ? pages.filter((page) => onlySlugs.includes(page.slug))
+    : pages;
+  if (onlySlugs && selectedPages.length !== new Set(onlySlugs).size) {
+    throw new Error("--only contains an unknown or duplicate page slug.");
+  }
   const { default: config } = await import("@/payload.config");
   const payload = await getPayload({ config, disableOnInit: dryRun, key: dryRun ? "page-seed-dry-run" : "page-seed" });
   try {
     let createdPages = 0;
     let existingPages = 0;
-    for (const page of pages) {
+    for (const page of selectedPages) {
       const existing = await payload.find({ collection: "pages", where: { slug: { equals: page.slug } }, limit: 1, depth: 0, overrideAccess: true });
       if (existing.docs[0]) {
         existingPages += 1;
@@ -362,7 +370,7 @@ async function main() {
         continue;
       }
       if (dryRun) {
-        console.info(`Would create draft page: /${page.slug}`);
+        console.info(`Would create published page: /${page.slug}`);
         createdPages += 1;
         continue;
       }
@@ -382,20 +390,22 @@ async function main() {
       console.info(`Created published page: /${page.slug}`);
     }
 
-    const home = await payload.findGlobal({ slug: "home", depth: 0, overrideAccess: true });
-    if (home.sections?.length) {
-      console.info(`${dryRun ? "Would skip existing" : "Skipped existing"} Home content.`);
-    } else if (dryRun) {
-      console.info("Would create a published Home global for local verification.");
-    } else {
-      await payload.updateGlobal({
-        slug: "home",
-        data: { sections: homeSections },
-        draft: false,
-        overrideAccess: true,
-        context: { skipAudit: true, skipRevalidate: true },
-      });
-      console.info("Created published Home global for local verification.");
+    if (!onlySlugs) {
+      const home = await payload.findGlobal({ slug: "home", depth: 0, overrideAccess: true });
+      if (home.sections?.length) {
+        console.info(`${dryRun ? "Would skip existing" : "Skipped existing"} Home content.`);
+      } else if (dryRun) {
+        console.info("Would create a published Home global for local verification.");
+      } else {
+        await payload.updateGlobal({
+          slug: "home",
+          data: { sections: homeSections },
+          draft: false,
+          overrideAccess: true,
+          context: { skipAudit: true, skipRevalidate: true },
+        });
+        console.info("Created published Home global for local verification.");
+      }
     }
 
     console.info(`${dryRun ? "Dry run complete" : "Seed complete"}: ${createdPages} published pages ${dryRun ? "would be created" : "created"}; ${existingPages} existing pages left untouched.`);
