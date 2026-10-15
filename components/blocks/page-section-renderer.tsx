@@ -68,8 +68,8 @@ function renderRichTextNode(value: unknown, key: string): ReactNode {
     const fields = isRecord(value.fields) ? value.fields : {};
     const href = text(value.url) || text(fields.url);
     if (safePageLink(href) !== true) return <span key={key}>{children}</span>;
-    return href.startsWith("https://")
-      ? <a key={key} href={href} target="_blank" rel="noopener noreferrer" className="text-green underline underline-offset-4">{children}</a>
+    return href.startsWith("https://") || href.startsWith("mailto:")
+      ? <a key={key} href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined} className="text-green underline underline-offset-4">{children}</a>
       : <Link key={key} href={href} className="text-green underline underline-offset-4">{children}</Link>;
   }
   return children.length ? <span key={key}>{children}</span> : null;
@@ -82,8 +82,8 @@ function RichText({ value }: { value: RichTextData }) {
 
 function SafeLink({ href, label, className }: { href: string; label: string; className?: string }) {
   if (safePageLink(href) !== true) return null;
-  return href.startsWith("https://")
-    ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{label}</a>
+  return href.startsWith("https://") || href.startsWith("mailto:")
+    ? <a href={href} target={href.startsWith("https://") ? "_blank" : undefined} rel={href.startsWith("https://") ? "noopener noreferrer" : undefined} className={className}>{label}</a>
     : <Link href={href} className={className}>{label}</Link>;
 }
 

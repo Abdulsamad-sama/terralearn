@@ -21,4 +21,9 @@ describe("safePageLink", () => {
   it("accepts ordinary HTTPS external links", () => {
     expect(safePageLink("https://example.org/resource")).toBe(true);
   });
+
+  it("accepts a mailto link for a valid email address", () => {
+    expect(safePageLink("mailto:hello@terralearn.org")).toBe(true);
+    expect(safePageLink("mailto:not-an-email")).not.toBe(true);
+  });
 });

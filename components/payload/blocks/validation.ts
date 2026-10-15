@@ -10,7 +10,13 @@ export function safePageLink(value: unknown): true | string {
   if (/[\\\u0000-\u001f]/.test(value) || value.startsWith("//")) {
     return "Protocol-relative and malformed URLs are not allowed.";
   }
-  if (value.startsWith("/")) {
+    if (value.startsWith("mailto:")) {
+      const address = value.slice("mailto:".length);
+      return /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(address)
+        ? true
+        : "Enter a valid email link.";
+    }
+    if (value.startsWith("/")) {
     let pathname: string;
     try {
       pathname = new URL(value, "https://terralearn.invalid").pathname;
