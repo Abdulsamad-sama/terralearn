@@ -46,6 +46,7 @@ pnpm-debug.log*
 /TerraLearn_Assets
 /terralearn_macot_&_videos
 /docs/examples/
+/docs/parity/
 # vercel
 .vercel
 
