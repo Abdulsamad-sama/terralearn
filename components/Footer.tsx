@@ -6,18 +6,24 @@ import { NewsletterForm } from "@/components/newsletter-form";
 import { SITE_NAV, SITE_CTA, STAFF_LOGIN } from "@/lib/config/site-nav";
 
 export default function Footer({
-  settings = { siteName: "TerraLearn", supportEmail: null },
+  settings = { siteName: "TerraLearn", supportEmail: null, footerText: null, logoUrl: null, socialLinks: [] },
 }: {
-  settings?: { siteName: string; supportEmail: string | null };
+  settings?: {
+    siteName: string;
+    supportEmail: string | null;
+    footerText: string | null;
+    logoUrl: string | null;
+    socialLinks: { label: string; url: string }[];
+  };
 }) {
   return (
     <footer className="py-12 border-t border-line text-muted bg-white mt-12">
       <Container className="flex flex-col lg:flex-row justify-between gap-10">
         <div className="max-w-md">
           <Link href="/" className="flex items-center mb-4" aria-label="TerraLearn home">
-            <Image src="/assets/logo.png" alt="TerraLearn" width={320} height={85} className="h-10 md:h-12 w-auto" />
+            <Image src={settings.logoUrl ?? "/assets/logo.png"} alt={settings.siteName} width={320} height={85} className="h-10 md:h-12 w-auto" />
           </Link>
-          <p className="text-sm mb-6">Environmental and developmental education through storytelling.</p>
+          <p className="text-sm mb-6">{settings.footerText || "Environmental and developmental education through storytelling."}</p>
           <div className="mb-4">
             <p className="text-sm font-bold text-ink mb-2">Subscribe to our newsletter</p>
             <NewsletterForm source="footer" />
@@ -49,21 +55,11 @@ export default function Footer({
           </div>
           <div className="flex flex-col gap-3">
             <strong className="text-ink font-bold">Connect</strong>
-            <a href="https://www.facebook.com/Terralearnhub/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
-              Facebook
-            </a>
-            <a href="https://www.instagram.com/terralearnhub/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
-              Instagram
-            </a>
-            <a href="https://www.tiktok.com/@terralearn__" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
-              TikTok
-            </a>
-            <a href="https://www.youtube.com/@terralearnhub" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
-              YouTube
-            </a>
-            <a href="https://www.linkedin.com/company/terra-learn/" target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
-              LinkedIn
-            </a>
+            {settings.socialLinks.map(({ label, url }) => (
+              <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-sm hover:text-primary transition-colors">
+                {label}
+              </a>
+            ))}
           </div>
         </div>
       </Container>

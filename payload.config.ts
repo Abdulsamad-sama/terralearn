@@ -38,6 +38,9 @@ export default buildConfig({
   admin: {
     user: "users",
     timezones: { defaultTimezone: "Africa/Lagos" },
+    components: {
+      actions: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+    },
     importMap: {
       baseDir: dirname,
       importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),

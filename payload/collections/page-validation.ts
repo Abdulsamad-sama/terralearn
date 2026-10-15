@@ -13,10 +13,16 @@ export function validatePageSlugValue(value: unknown): true | string {
 
 export function hasRenderablePageHeading(sections: unknown): boolean {
   if (!Array.isArray(sections)) return false;
+  const heroes = sections.filter((section) =>
+    typeof section === "object" && section !== null && !Array.isArray(section) && Reflect.get(section, "blockType") === "hero",
+  );
+  if (heroes.length > 1) return false;
+  if (heroes.length === 1) {
+    const heading = Reflect.get(heroes[0], "heading");
+    return typeof heading === "string" && heading.trim().length > 0;
+  }
   return sections.some((section) => {
     if (typeof section !== "object" || section === null || Array.isArray(section)) return false;
-    const type = Reflect.get(section, "blockType");
-    if (type === "hero") return true;
     const heading = Reflect.get(section, "heading") ?? Reflect.get(section, "title");
     return typeof heading === "string" && heading.trim().length > 0;
   });
@@ -31,4 +37,10 @@ export function uniqueCopySlug(base: string, existingSlugs: ReadonlySet<string>)
     candidate = `${base}-copy-${suffix}`;
   }
   return candidate;
+}
+
+export function pageRevalidationPaths(previousSlug: unknown, currentSlug?: unknown): string[] {
+  return [...new Set([previousSlug, currentSlug].flatMap((slug) =>
+    typeof slug === "string" && slug ? [`/${slug}`] : [],
+  ))];
 }

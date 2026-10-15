@@ -58,7 +58,7 @@ export default async function Home() {
                 <div className="w-13.5 h-13.5 rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
                 <div className="text-xs font-black text-green uppercase tracking-[0.08em]">Featured story</div>
                 <h2 className="text-[22px] font-bold my-1 line-clamp-1">{featuredContent.title}</h2>
-                <p className="text-muted mb-4 line-clamp-2">{featuredContent.excerpt || 'Watch our latest featured content.'}</p>
+                <p className="text-muted mb-4 line-clamp-2">{featuredContent.description || 'Watch our latest featured content.'}</p>
                 <Link href={`/explore/${featuredContent.slug}`} className="inline-flex px-5 py-3.5 rounded-full font-extrabold bg-green text-white">
                   Watch now
                 </Link>
@@ -159,7 +159,7 @@ export default async function Home() {
               {announcements.map((item) => (
                 <Card key={item.id} className="h-full">
                   {item.flyer && typeof item.flyer === "object" && item.flyer.url && (
-                    <div className="relative aspect-[16/9] bg-paper">
+                    <div className="relative aspect-video bg-paper">
                       <Image
                         src={item.flyer.url}
                         alt={item.flyer.altText ?? item.title}

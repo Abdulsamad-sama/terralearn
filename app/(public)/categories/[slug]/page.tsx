@@ -62,20 +62,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {videos.map((video) => {
-              const cover = video.cover && typeof video.cover === "object" && typeof video.cover.url === "string"
-                ? { url: video.cover.url }
-                : null;
+              const cover = video.cover && typeof video.cover === "object" ? video.cover : null;
               return (
                 <ContentCard
                   key={video.id}
                   content={{
-                    title: video.title,
-                    slug: video.slug,
-                    excerpt: video.description,
-                    ageMin: video.ageMin,
-                    ageMax: video.ageMax,
+                    ...video,
+                    categories: [category],
                     cover,
-                    categories: [{ name: category.name }],
                   }}
                 />
               );

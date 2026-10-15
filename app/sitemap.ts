@@ -1,8 +1,8 @@
 import { MetadataRoute } from 'next'
-import { prisma } from '@/lib/prisma'
 import { env } from '@/lib/env'
 import { getPublicCategories } from '@/lib/repositories/payload-category.repository'
 import { getPublishedPages } from '@/lib/repositories/payload-page.repository'
+import { getPublishedContent } from '@/lib/repositories/content.repository'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = env.NEXT_PUBLIC_SERVER_URL
@@ -26,18 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }))
 
   try {
-    const [content, categories, pages] = await Promise.all([
-      prisma.content.findMany({
-        where: { status: 'PUBLISHED' },
-        select: { slug: true, updatedAt: true },
-      }),
+    const [videos, categories, pages] = await Promise.all([
+      getPublishedContent(),
       getPublicCategories().catch(() => []),
       getPublishedPages(),
     ])
 
-    const contentRoutes = content.map((item) => ({
+    const contentRoutes = videos.map((item) => ({
       url: `${baseUrl}/explore/${item.slug}`,
-      lastModified: item.updatedAt,
+      lastModified: new Date(item.updatedAt),
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     }))
@@ -56,7 +53,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }))
 
-    return [...staticRoutes, ...contentRoutes, ...categoryRoutes, ...pageRoutes]
+    const entries = [...staticRoutes, ...contentRoutes, ...categoryRoutes, ...pageRoutes]
+    const seen = new Set<string>()
+    return entries.filter((entry) => {
+      if (seen.has(entry.url)) return false
+      seen.add(entry.url)
+      return true
+    })
   } catch (error) {
     console.error("Error generating sitemap dynamic routes", error)
     return staticRoutes

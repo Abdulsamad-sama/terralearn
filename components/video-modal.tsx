@@ -37,12 +37,9 @@ export function VideoModal({ content }: VideoModalProps) {
     };
   }, []);
 
-  const muxPlaybackId = content.muxVideo?.playbackId ?? null;
-  const youtubeVideoId = content.externalVideo?.providerVideoId ?? null;
-  const isShort = content.externalVideo?.isShort ?? false;
-  const posterUrl = content.cover?.url ?? content.muxVideo?.thumbnailUrl ?? null;
-
-  const topicsList = content.topics.map((ct) => ct.topic);
+  const youtubeVideoId = content.providerVideoId;
+  const isShort = content.isShort ?? false;
+  const posterUrl = content.cover?.url ?? null;
 
   return (
     <>
@@ -65,18 +62,18 @@ export function VideoModal({ content }: VideoModalProps) {
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 flex-shrink-0">
+          <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 shrink-0">
             <div className="flex-1 min-w-0">
-              {topicsList.length > 0 && (
+              {content.categories.length > 0 && (
                 <div className="flex flex-wrap gap-1.5 mb-2">
-                  {topicsList.map((t) => (
+                  {content.categories.map((category) => (
                     <Link
-                      key={t.id}
-                      href={`/explore/topics/${t.slug}`}
+                      key={category.id}
+                      href={`/categories/${category.slug}`}
                       onClick={dismiss}
                       className="text-xs font-black text-green uppercase tracking-[0.08em] hover:underline"
                     >
-                      {t.name}
+                      {category.name}
                     </Link>
                   ))}
                 </div>
@@ -85,7 +82,7 @@ export function VideoModal({ content }: VideoModalProps) {
                 {content.title}
               </h2>
             </div>
-            <div className="flex items-center gap-2 flex-shrink-0 mt-0.5">
+            <div className="flex items-center gap-2 shrink-0 mt-0.5">
               <Link
                 href={`/explore/${content.slug}`}
                 className="hidden sm:inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors font-medium"
@@ -105,9 +102,8 @@ export function VideoModal({ content }: VideoModalProps) {
           </div>
 
           {/* Player */}
-          <div className="px-5 pb-3 flex-shrink-0">
+          <div className="px-5 pb-3 shrink-0">
             <VideoPlayer
-              muxPlaybackId={muxPlaybackId}
               youtubeVideoId={youtubeVideoId}
               isShort={isShort}
               posterUrl={posterUrl}
@@ -119,10 +115,6 @@ export function VideoModal({ content }: VideoModalProps) {
 
           {/* Body — scrollable */}
           <div className="overflow-y-auto flex-1 px-5 pb-6">
-            {content.excerpt && (
-              <p className="text-muted leading-relaxed mb-4">{content.excerpt}</p>
-            )}
-
             {content.description && (
               <p className="text-sm text-muted leading-relaxed whitespace-pre-wrap">
                 {content.description}

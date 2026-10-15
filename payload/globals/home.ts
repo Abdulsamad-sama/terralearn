@@ -1,12 +1,25 @@
-import type { GlobalConfig } from "payload";
+import { APIError, type GlobalBeforeChangeHook, type GlobalConfig } from "payload";
 import { PageSectionsField } from "@/payload/blocks/page-sections";
 import { env } from "@/lib/env";
 import { createPagePreviewToken } from "@/lib/page-preview";
+import { hasRenderablePageHeading } from "@/payload/collections/page-validation";
+import { withPageSectionLabels } from "@/payload/blocks/labels";
+
+const requireHomeHeading: GlobalBeforeChangeHook = ({ data, originalDoc }) => {
+  if (Array.isArray(data.sections)) data.sections = withPageSectionLabels(data.sections);
+  if (data._status !== "published" && originalDoc?._status !== "published") return data;
+  const sections = data.sections ?? originalDoc?.sections;
+  if (!hasRenderablePageHeading(sections)) {
+    throw new APIError("Add a Hero or another section with a heading before publishing Home.", 400);
+  }
+  return data;
+};
 
 export const Home: GlobalConfig = {
   slug: "home",
   label: "Home",
   versions: { drafts: { autosave: false } },
+  hooks: { beforeChange: [requireHomeHeading] },
   admin: {
     group: "Content Manager",
     preview: (_data, { req }) => {
@@ -46,6 +59,15 @@ export const Home: GlobalConfig = {
       admin: {
         position: "sidebar",
         components: { Field: "@/components/admin/page-seo-preview#PageSEOPreview" },
+      },
+    },
+    {
+      name: "seoHealth",
+      type: "ui",
+      label: "SEO health",
+      admin: {
+        position: "sidebar",
+        components: { Field: "@/components/admin/page-seo-health#PageSEOHealth" },
       },
     },
   ],

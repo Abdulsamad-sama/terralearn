@@ -15,7 +15,7 @@ export default async function InterceptedVideoModal(props: InterceptedSlugProps)
   const content = await getContentBySlug(slug);
 
   // If content not found or unpublished, don't show modal — let the real page handle it
-  if (!content || content.status !== "PUBLISHED") {
+  if (!content || content._status !== "published") {
     return null;
   }
 

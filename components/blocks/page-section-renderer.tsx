@@ -315,12 +315,8 @@ function renderBlock(section: PageBlock): ReactNode | Promise<ReactNode> {
     case "contactForm": return renderers.contactForm(section);
     case "comingSoon": return renderers.comingSoon(section);
     case "ctaBanner": return renderers.ctaBanner(section);
-    default: return assertNever(section);
+    default: return null;
   }
-}
-
-function assertNever(value: never): never {
-  throw new Error(`Unknown page section: ${String(value)}`);
 }
 
 export async function PageSectionRenderer({ sections, fallbackTitle }: { sections: Page["sections"] | Home["sections"]; fallbackTitle?: string }) {

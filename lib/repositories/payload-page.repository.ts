@@ -8,13 +8,15 @@ export async function getPublishedPageBySlug(slug: string) {
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection: "pages",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
+      where: { slug: { equals: slug } },
       limit: 1,
       depth: 3,
       overrideAccess: false,
+      draft: false,
     });
     return result.docs[0] ?? null;
-  } catch {
+  } catch (error) {
+    console.error(`[payload-page.repository] Could not fetch page "${slug}".`, error);
     return null;
   }
 }
@@ -28,9 +30,11 @@ export async function getPublishedPages() {
       limit: 500,
       depth: 0,
       overrideAccess: false,
+      draft: false,
     });
     return result.docs;
-  } catch {
+  } catch (error) {
+    console.error("[payload-page.repository] Could not fetch published Payload pages.", error);
     return [];
   }
 }
@@ -38,13 +42,15 @@ export async function getPublishedPages() {
 export async function getPublishedHome() {
   try {
     const payload = await getPayload({ config });
-    return await payload.findGlobal({
+    const home = await payload.findGlobal({
       slug: "home",
       depth: 3,
       draft: false,
-      overrideAccess: true,
+      overrideAccess: false,
     });
-  } catch {
+    return home ?? null;
+  } catch (error) {
+    console.error("[payload-page.repository] Could not fetch Payload Home; using the code fallback.", error);
     return null;
   }
 }

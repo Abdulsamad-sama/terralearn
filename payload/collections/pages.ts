@@ -8,9 +8,25 @@ import { createPagePreviewToken } from "@/lib/page-preview";
 import { PageSectionsField } from "@/payload/blocks/page-sections";
 import type { Page } from "@/payload-types";
 
-export const validatePageSlug: CollectionBeforeValidateHook<Page> = ({ data, originalDoc }) => {
+export const validatePageSlug: CollectionBeforeValidateHook<Page> = async ({ data, operation, originalDoc, req }) => {
   if (!data) return data;
-  const slug = data.slug ?? originalDoc?.slug;
+  let slug = data.slug ?? originalDoc?.slug;
+  if (operation === "create" && originalDoc) {
+    const sourceSlug = originalDoc.slug;
+    if (typeof sourceSlug !== "string") throw new APIError("The source page has no valid slug to duplicate.", 400);
+    const matchingPages = await req.payload.find({
+      collection: "pages",
+      where: { slug: { like: `${sourceSlug}%` } },
+      depth: 0,
+      limit: 1000,
+      overrideAccess: true,
+      req,
+    });
+    slug = uniqueCopySlug(sourceSlug, new Set(matchingPages.docs.map((page) => page.slug)));
+    data.slug = slug;
+    data.generateSlug = false;
+    data._status = "draft";
+  }
   if (typeof slug !== "string") return data;
   const result = validatePageSlugValue(slug);
   if (result !== true) throw new APIError(result, 400);
@@ -97,6 +113,14 @@ export const Pages: CollectionConfig = {
         },
       }),
     }),
+    {
+      name: "slugChangeWarning",
+      type: "ui",
+      admin: {
+        position: "main",
+        components: { Field: "@/components/admin/page-slug-change-warning#PageSlugChangeWarning" },
+      },
+    },
     PageSectionsField,
     {
       name: "seo",
@@ -116,6 +140,15 @@ export const Pages: CollectionConfig = {
       admin: {
         position: "sidebar",
         components: { Field: "@/components/admin/page-seo-preview#PageSEOPreview" },
+      },
+    },
+    {
+      name: "seoHealth",
+      type: "ui",
+      label: "SEO health",
+      admin: {
+        position: "sidebar",
+        components: { Field: "@/components/admin/page-seo-health#PageSEOHealth" },
       },
     },
   ],

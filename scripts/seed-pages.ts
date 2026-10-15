@@ -200,7 +200,8 @@ const pages: SeedPage[] = [
         { type: "heading", tag: "h3", text: "Reaching Communities" },
         { type: "paragraph", text: "We are actively working to partner with schools, libraries, and organizations to bring our content to as many young minds as possible, starting in Nigeria and expanding across the continent." },
       ]) },
-      { blockType: "ctaBanner", heading: "Join us on this journey.", text: "We are just getting started. If you share our vision for engaging, culturally relevant education, there are many ways to get involved.", link: { label: "Get involved", url: "/get-involved" } },
+      { blockType: "ctaBanner", heading: "Join us on this journey.", text: "We are just getting started. If you share our vision for engaging, culturally relevant education, there are many ways to get involved.", link: { label: "Partner with us", url: "/partners" } },
+      { blockType: "richText", content: richText([{ type: "link", text: "Get Involved", url: "/get-involved" }]) },
     ],
   },
   {
@@ -244,12 +245,12 @@ const pages: SeedPage[] = [
     ],
   },
   {
-    title: "Contact",
+    title: "Let's collaborate.",
     slug: "contact",
     metaTitle: "Contact",
     metaDescription: "Get in touch with TerraLearn.",
     sections: [
-      { blockType: "hero", heading: "Let's collaborate.", subheading: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you. Fill out the form, and a member of our team will get back to you shortly.", primaryLink: { label: "Connect With Us", url: "/contact" }, secondaryLink: { label: "Explore stories", url: "/explore" } },
+      { blockType: "hero", heading: "Let's collaborate.", subheading: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you. Fill out the form, and a member of our team will get back to you shortly.", primaryLink: { label: "Explore stories", url: "/explore" }, secondaryLink: { label: "Schools & Partners", url: "/partners" } },
       { blockType: "richText", content: richText([
         { type: "heading", tag: "h3", text: "General Inquiries" },
         { type: "paragraph", text: "hello@terralearn.org" },
@@ -269,7 +270,6 @@ const pages: SeedPage[] = [
     metaTitle: "Privacy Policy | TerraLearn",
     metaDescription: "Privacy Policy for TerraLearn.",
     sections: [{ blockType: "richText", content: richText([
-      { type: "heading", text: "Privacy Policy" },
       { type: "paragraph", text: "Last updated: October 2026." },
       { type: "heading", tag: "h3", text: "1. Introduction" },
       { type: "paragraph", text: "Welcome to TerraLearn. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website and tell you about your privacy rights." },
@@ -301,7 +301,6 @@ const pages: SeedPage[] = [
     metaTitle: "Terms of Service | TerraLearn",
     metaDescription: "Terms of Service for TerraLearn.",
     sections: [{ blockType: "richText", content: richText([
-      { type: "heading", text: "Terms of Service" },
       { type: "paragraph", text: "Last updated: October 2026." },
       { type: "heading", tag: "h3", text: "1. Agreement to Terms" },
       { type: "paragraph", text: "By accessing our website at terralearn.org, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws." },
@@ -351,7 +350,7 @@ const pages: SeedPage[] = [
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const { default: config } = await import("@/payload.config");
-  const payload = await getPayload({ config });
+  const payload = await getPayload({ config, disableOnInit: dryRun, key: dryRun ? "page-seed-dry-run" : "page-seed" });
   try {
     let createdPages = 0;
     let existingPages = 0;
@@ -374,33 +373,32 @@ async function main() {
           slug: page.slug,
           sections: page.sections,
           seo: { metaTitle: page.metaTitle, metaDescription: page.metaDescription },
-          _status: "draft",
         },
-        draft: true,
+        draft: false,
         overrideAccess: true,
         context: { skipAudit: true, skipRevalidate: true },
       });
       createdPages += 1;
-      console.info(`Created draft page: /${page.slug}`);
+      console.info(`Created published page: /${page.slug}`);
     }
 
-    const home = await payload.findGlobal({ slug: "home", draft: true, depth: 0, overrideAccess: true });
+    const home = await payload.findGlobal({ slug: "home", depth: 0, overrideAccess: true });
     if (home.sections?.length) {
       console.info(`${dryRun ? "Would skip existing" : "Skipped existing"} Home content.`);
     } else if (dryRun) {
-      console.info("Would create a Home draft. The hard-coded homepage remains the public fallback until this draft is reviewed and published.");
+      console.info("Would create a published Home global for local verification.");
     } else {
       await payload.updateGlobal({
         slug: "home",
-        draft: true,
-        data: { sections: homeSections, _status: "draft" },
+        data: { sections: homeSections },
+        draft: false,
         overrideAccess: true,
         context: { skipAudit: true, skipRevalidate: true },
       });
-      console.info("Created Home draft. The hard-coded homepage remains the public fallback until this draft is reviewed and published.");
+      console.info("Created published Home global for local verification.");
     }
 
-    console.info(`${dryRun ? "Dry run complete" : "Seed complete"}: ${createdPages} page drafts ${dryRun ? "would be created" : "created"}; ${existingPages} existing pages left untouched.`);
+    console.info(`${dryRun ? "Dry run complete" : "Seed complete"}: ${createdPages} published pages ${dryRun ? "would be created" : "created"}; ${existingPages} existing pages left untouched.`);
   } finally {
     await payload.destroy();
   }

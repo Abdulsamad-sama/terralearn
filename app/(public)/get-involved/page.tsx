@@ -1,15 +1,28 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
 import { SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = constructMetadata({
-  title: "Get Involved",
-  description: "Join TerraLearn in making education engaging and accessible.",
-});
+export const revalidate = 300;
 
-export default function GetInvolvedPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("get-involved");
+  if (!page) return constructMetadata({ title: "Get Involved", description: "Join TerraLearn in making education engaging and accessible." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/get-involved", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function GetInvolvedPage() {
+  const cmsPage = await getPublishedPageBySlug("get-involved");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <main>
       <section className="bg-ink text-white py-16 md:py-24">

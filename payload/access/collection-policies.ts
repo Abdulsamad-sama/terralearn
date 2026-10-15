@@ -4,6 +4,7 @@ import { can, canRequest, publishedOnly } from "@/payload/access/role-access";
 import type { PermissionResource } from "@/payload/access/resources";
 import { auditAfterChange, auditAfterDelete } from "@/payload/audit/write-audit";
 import { publishGate } from "@/payload/access/publish-gate";
+import { pageRevalidationPaths } from "@/payload/collections/page-validation";
 
 const PRIVATE_SYSTEM_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);
 const PUBLIC_PATHS_BY_RESOURCE: Record<string, string[]> = {
@@ -58,9 +59,7 @@ async function revalidateVideoCategoryPaths(req: Parameters<CollectionAfterChang
 function collectionRevalidationPaths(resourceSlug: string, doc: unknown, previousDoc?: unknown): Set<string> {
   const paths = new Set(PUBLIC_PATHS_BY_RESOURCE[resourceSlug] ?? []);
   if (resourceSlug === "pages") {
-    for (const slug of [slugFromDocument(previousDoc), slugFromDocument(doc)]) {
-      if (slug) paths.add(`/${slug}`);
-    }
+    for (const path of pageRevalidationPaths(slugFromDocument(previousDoc), slugFromDocument(doc))) paths.add(path);
   }
   if (resourceSlug === "categories") {
     for (const slug of [slugFromDocument(previousDoc), slugFromDocument(doc)]) {
@@ -194,8 +193,9 @@ export function applyGlobalPolicies(
         ...global.access,
         read: combineAccess(global.access?.read, async ({ req }) => {
           if (req.user) return canRequest(req, resource.slug, "read");
-          return global.versions ? false : true;
+          return global.versions ? { _status: { equals: "published" } } : true;
         }),
+        readVersions: combineAccess(global.access?.readVersions, can(resource.slug, "read")),
         update: combineAccess(global.access?.update, can(resource.slug, "update")),
       },
       hooks: {
@@ -213,7 +213,11 @@ export function applyGlobalPolicies(
           ...(global.hooks?.afterChange ?? []),
           ({ context }) => {
             if (context.skipRevalidate !== true) {
-              for (const path of PUBLIC_PATHS_BY_RESOURCE[resource.slug] ?? ["/"]) revalidatePath(path);
+              if (resource.slug === "siteSettings") {
+                revalidatePath("/", "layout");
+              } else {
+                for (const path of PUBLIC_PATHS_BY_RESOURCE[resource.slug] ?? ["/"]) revalidatePath(path);
+              }
             }
           },
         ],

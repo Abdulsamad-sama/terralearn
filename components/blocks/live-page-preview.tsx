@@ -115,10 +115,8 @@ function PreviewBlock({ section }: { section: Section }) {
       return <section className="bg-ink py-10 text-paper"><Container className="space-y-4"><h2 className="text-3xl font-bold">{section.heading}</h2><p>{section.description}</p>{section.showWaitlist ? <WaitlistForm heading={section.heading} /> : null}</Container></section>;
     case "ctaBanner":
       return <section className="py-10"><Container className="space-y-4 rounded-xl bg-ink p-6 text-paper"><h2 className="text-3xl font-bold">{section.heading}</h2><p>{section.text}</p>{safeLink(section.link)}</Container></section>;
-    default: {
-      const unreachable: never = section;
-      return unreachable;
-    }
+    default:
+      return null;
   }
 }
 

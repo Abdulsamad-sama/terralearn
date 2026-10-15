@@ -11,10 +11,9 @@ import {
 import type { Block, Field } from "payload";
 import { safePageLink } from "@/payload/blocks/validation";
 
-const blockThumbnail = {
-  url: "/admin/blocks/section-card.svg",
-  alt: "TerraLearn page section preview",
-};
+function blockThumbnail(slug: string, label: string) {
+  return { url: `/admin/blocks/${slug}.svg`, alt: `${label} section preview` };
+}
 
 function sectionBlock(
   slug: string,
@@ -26,11 +25,24 @@ function sectionBlock(
     slug,
     labels: { singular: label, plural: label },
     admin: {
-      images: { thumbnail: blockThumbnail },
+      images: { thumbnail: blockThumbnail(slug, label) },
       group: "Page sections",
     },
-    custom: { description },
-    fields,
+    fields: [
+      {
+        name: "sectionGuidance",
+        type: "ui",
+        admin: {
+          components: {
+            Field: {
+              path: "@/payload/blocks/section-guidance#SectionGuidance",
+              clientProps: { description },
+            },
+          },
+        },
+      },
+      ...fields,
+    ],
   };
 }
 
@@ -58,7 +70,7 @@ export const linkFields: Field[] = [
   { name: "url", type: "text", required: true, maxLength: 2048, validate: safePageLink, admin: { placeholder: "e.g. /explore or https://example.org" } },
 ];
 
-const mediaImage: Field = {
+export const mediaImage: Field = {
   name: "image",
   type: "upload",
   relationTo: "media",
@@ -139,7 +151,7 @@ export const PageSectionBlocks: Block[] = [
   sectionBlock("schoolsPartners", "Schools and partners", "Explain the partnership offer and list its benefits.", [
     { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Working together for young people" } },
     { name: "description", type: "textarea", required: true, maxLength: 500, admin: { placeholder: "Explain how schools and partners can collaborate.", rows: 3 } },
-    { name: "benefits", type: "array", required: true, minRows: 1, maxRows: 6, labels: { singular: "Benefit", plural: "Benefits" }, fields: [
+    { name: "benefits", type: "array", required: true, minRows: 1, maxRows: 6, labels: { singular: "Benefit", plural: "Benefits" }, admin: { initCollapsed: true, components: { RowLabel: "@/payload/blocks/benefit-row-label#BenefitRowLabel" } }, fields: [
       { name: "title", type: "text", required: true, maxLength: 80 },
       { name: "text", type: "textarea", required: true, maxLength: 240 },
     ] },

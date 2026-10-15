@@ -56,6 +56,34 @@ async function main() {
     },
   });
 
+  // 4. Create published team profiles for the About page.
+  await prisma.teamMember.createMany({
+    data: [
+      {
+        name: 'Amina Okafor',
+        roleTitle: 'Executive Director',
+        bio: 'Amina leads TerraLearn’s mission to make environmental education engaging, culturally grounded, and action-oriented for African youth.',
+        published: true,
+        sortOrder: 1,
+      },
+      {
+        name: 'Tariq Bello',
+        roleTitle: 'Head of Storytelling',
+        bio: 'Tariq shapes editorial direction and creates story-led learning experiences that connect complex ideas to everyday life.',
+        published: true,
+        sortOrder: 2,
+      },
+      {
+        name: 'Ngozi Eze',
+        roleTitle: 'Partnerships Lead',
+        bio: 'Ngozi works with educators, schools, and organizations to bring relevant learning experiences into communities across the continent.',
+        published: true,
+        sortOrder: 3,
+      },
+    ],
+    skipDuplicates: true,
+  });
+
   console.log(`Content created: ${content.title}`);
   console.log('Seeding finished.');
 }

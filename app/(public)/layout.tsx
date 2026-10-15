@@ -12,6 +12,7 @@ export async function generateMetadata() {
     siteName: settings.siteName,
     defaultTitle: settings.defaultSeoTitle,
     defaultDescription: settings.defaultSeoDesc,
+    image: settings.defaultShareImageUrl ?? undefined,
   });
 }
 
@@ -27,19 +28,17 @@ export default async function PublicLayout({
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": "TerraLearn",
+    "name": settings.siteName,
     "url": "https://terralearn.org",
-    "logo": "https://terralearn.org/og-image.png",
+    "logo": settings.logoUrl ?? "https://terralearn.org/og-image.png",
     "description": "TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.",
-    "sameAs": [
-      "https://x.com/learnterra"
-    ]
+    "sameAs": settings.socialLinks.map(({ url }) => url),
   };
 
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "TerraLearn",
+    "name": settings.siteName,
     "url": "https://terralearn.org",
     "potentialAction": {
       "@type": "SearchAction",
@@ -58,7 +57,13 @@ export default async function PublicLayout({
           {children}
         </main>
         {modal}
-        <Footer settings={{ siteName: settings.siteName, supportEmail: settings.supportEmail }} />
+        <Footer settings={{
+          siteName: settings.siteName,
+          supportEmail: settings.supportEmail,
+          footerText: settings.footerText,
+          logoUrl: settings.logoUrl,
+          socialLinks: settings.socialLinks,
+        }} />
       </div>
     </FrontendRootLayout>
   );

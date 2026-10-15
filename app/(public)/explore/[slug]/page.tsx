@@ -7,6 +7,13 @@ import { VideoPlayer } from '@/components/admin/video-player';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const videos = await getPublishedContent();
+  return videos.map(({ slug }) => ({ slug }));
+}
+
 interface ContentDetailPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -20,15 +27,9 @@ export async function generateMetadata(props: ContentDetailPageProps) {
   }
 
   return constructMetadata({
-    title: content.seoTitle || content.title,
-    description: content.seoDescription || content.excerpt || undefined,
+    title: content.seo?.title || content.title,
+    description: content.seo?.description || content.description || undefined,
   });
-}
-
-function formatDuration(seconds: number | null | undefined) {
-  if (!seconds) return null;
-  const mins = Math.floor(seconds / 60);
-  return `${mins} min`;
 }
 
 export default async function ContentDetailPage(props: ContentDetailPageProps) {
@@ -39,13 +40,10 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
     notFound();
   }
 
-  const topicsList = content.topics.map(t => t.topic);
-  const primaryTopic = topicsList[0];
-  const allContent = await getPublishedContent({ topicSlug: primaryTopic?.slug });
+  const categories = content.categories;
+  const primaryCategory = categories[0];
+  const allContent = await getPublishedContent({ categorySlug: primaryCategory?.slug });
   const relatedContent = allContent.filter(c => c.id !== content.id).slice(0, 3);
-
-  const durationSec = content.muxVideo?.durationSeconds ?? null;
-  const duration = formatDuration(durationSec);
   const ageRange =
     content.ageMin && content.ageMax
       ? `${content.ageMin}-${content.ageMax}`
@@ -53,10 +51,9 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       ? `${content.ageMin}+`
       : null;
 
-  const thumbnailUrl = content.cover?.url ?? content.muxVideo?.thumbnailUrl ?? null;
-  const muxPlaybackId = content.muxVideo?.playbackId ?? null;
-  const youtubeVideoId = content.externalVideo?.providerVideoId ?? null;
-  const isShort = content.externalVideo?.isShort ?? false;
+  const thumbnailUrl = content.cover?.url ?? null;
+  const youtubeVideoId = content.providerVideoId;
+  const isShort = content.isShort ?? false;
 
   return (
     <main className="pb-20">
@@ -69,10 +66,10 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
 
           <div className="max-w-4xl">
             <div className="flex flex-wrap gap-2 mb-4">
-              {topicsList.map(topic => (
-                <span key={topic.id} className="text-xs font-black text-green uppercase tracking-[0.08em] bg-white/10 px-3 py-1 rounded-full">
-                  {topic.name}
-                </span>
+              {categories.map(category => (
+                <Link key={category.id} href={`/categories/${category.slug}`} className="text-xs font-black text-green uppercase tracking-[0.08em] bg-white/10 px-3 py-1 rounded-full">
+                  {category.name}
+                </Link>
               ))}
             </div>
             
@@ -81,8 +78,6 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
             </h1>
             
             <div className="flex items-center text-[#d5e5de] gap-4 text-sm font-medium">
-              {duration && <span>{duration}</span>}
-              {duration && ageRange && <span>•</span>}
               {ageRange && <span>Ages {ageRange}</span>}
             </div>
           </div>
@@ -91,7 +86,6 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
 
       <Container className="max-w-4xl -mt-8 relative z-10">
         <VideoPlayer
-            muxPlaybackId={muxPlaybackId}
             youtubeVideoId={youtubeVideoId}
             isShort={isShort}
             posterUrl={thumbnailUrl}
@@ -100,12 +94,6 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
           />
 
         <div className="prose prose-lg max-w-none text-ink">
-          {content.excerpt && (
-            <p className="text-xl text-muted leading-relaxed mb-12">
-              {content.excerpt}
-            </p>
-          )}
-          
           {content.description && (
             <div className="mb-12">
               <h2 className="text-2xl font-bold mb-4">About this story</h2>

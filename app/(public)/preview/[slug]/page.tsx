@@ -31,7 +31,7 @@ export default async function PagePreview({ params }: Props) {
 
   const { slug } = await params;
   const page = slug === "home"
-    ? await payload.findGlobal({ slug: "home", depth: 3, overrideAccess: true })
+    ? await payload.findGlobal({ slug: "home", depth: 3, draft: true, overrideAccess: true })
     : (await payload.find({
         collection: "pages",
         where: { slug: { equals: slug } },

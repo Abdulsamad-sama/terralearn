@@ -1,17 +1,31 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import Image from "next/image";
 import { constructMetadata } from "@/lib/seo";
 import { getPublishedTeamMembers } from "@/lib/repositories/team.repository";
 import { SectionHeader } from "@/components/section-header";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = constructMetadata({
-  title: "About",
-  description: "Learn about the team behind TerraLearn.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("about");
+  if (!page) return constructMetadata({ title: "About", description: "Learn about the team behind TerraLearn." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return {
+    ...constructMetadata({ title, description, image }),
+    alternates: { canonical: new URL("/about", env.NEXT_PUBLIC_SERVER_URL).toString() },
+  };
+}
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export default async function AboutPage() {
+  const cmsPage = await getPublishedPageBySlug("about");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   const team = await getPublishedTeamMembers();
 
   return (

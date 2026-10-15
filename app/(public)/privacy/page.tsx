@@ -1,12 +1,25 @@
-import React from 'react';
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
+import { constructMetadata } from "@/lib/seo";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = {
-  title: 'Privacy Policy | TerraLearn',
-  description: 'Privacy Policy for TerraLearn',
-};
+export const revalidate = 300;
 
-export default function PrivacyPolicyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("privacy");
+  if (!page) return constructMetadata({ title: "Privacy Policy", description: "Privacy Policy for TerraLearn." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/privacy", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function PrivacyPolicyPage() {
+  const cmsPage = await getPublishedPageBySlug("privacy");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <div className="py-20 md:py-32">
       <Container className="max-w-3xl">

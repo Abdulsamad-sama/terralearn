@@ -1,12 +1,25 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = constructMetadata({
-  title: "Contact",
-  description: "Get in touch with TerraLearn.",
-});
+export const revalidate = 300;
 
-export default function ContactPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("contact");
+  if (!page) return constructMetadata({ title: "Contact", description: "Get in touch with TerraLearn." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/contact", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function ContactPage() {
+  const cmsPage = await getPublishedPageBySlug("contact");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <Container className="py-16 md:py-24 max-w-4xl">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
