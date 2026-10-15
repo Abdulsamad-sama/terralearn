@@ -467,7 +467,7 @@ html[data-theme="light"] .template-default .app-header {
 html[data-theme="light"] .terralearn-cms-back {
   position: fixed;
   top: 1rem;
-  right: var(--gutter-h);
+  left: 25rem;
   z-index: 40;
   display: inline-flex;
   min-height: 2.75rem;
@@ -523,7 +523,7 @@ html[data-theme="light"] .app-header__mobile-nav-toggler {
 
 html[data-theme="light"] .template-default .template-default__wrap {
   min-width: 0;
-  padding-top: 2.5rem;
+  padding-top: 3rem;
 }
 
 html[data-theme="light"] .terralearn-admin-nav {
