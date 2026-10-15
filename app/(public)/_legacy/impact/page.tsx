@@ -1,3 +1,4 @@
+// LEGACY-REMOVED(phase7): archived outside the routable tree; public Impact is served from the CMS slug reader.
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
