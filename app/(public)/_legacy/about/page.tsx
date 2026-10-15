@@ -1,3 +1,4 @@
+// LEGACY-REMOVED(phase7): archived outside the routable tree; public About is served from the CMS slug reader.
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import Image from "next/image";
@@ -80,7 +81,6 @@ export default async function AboutPage() {
             title="Our Team"
             description="The educators, creators, and builders behind TerraLearn."
           />
-          
           {team.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
               {team.map((member) => (
