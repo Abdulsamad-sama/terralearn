@@ -17,7 +17,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await getPublishedPageBySlug(slug);
-  if (!page) return { title: "Page not found", robots: { index: false, follow: false } };
+  if (!page) notFound();
   const title = page.seo?.metaTitle || page.title;
   const description = page.seo?.metaDescription || undefined;
   const shareImage = page.seo?.shareImage;
