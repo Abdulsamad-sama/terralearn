@@ -221,6 +221,7 @@ export const Videos: CollectionConfig = {
     },
     { name: "description", type: "textarea", maxLength: 10000, admin: { placeholder: "What will viewers discover in this story?" } },
     { name: "categories", type: "relationship", relationTo: "categories", hasMany: true, admin: { position: "sidebar" } },
+    { name: "featured", type: "checkbox", defaultValue: false, admin: { position: "sidebar", description: "Feature this story in the public Explore and homepage fallback sections." } },
     { name: "sortOrder", type: "number", required: true, defaultValue: 0, min: 0, admin: { position: "sidebar" } },
     { name: "ageMin", type: "number", min: 0, max: 100, admin: { position: "sidebar" } },
     { name: "ageMax", type: "number", min: 0, max: 100, admin: { position: "sidebar" } },

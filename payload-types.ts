@@ -284,7 +284,7 @@ export interface Video {
   title: string;
   slug: string;
   /**
-   * Paste a YouTube watch, youtu.be, Shorts, embed, or live link.
+   * Paste a YouTube watch, youtu.be, Shorts, embed, or live link. The title can be filled from YouTube when you save.
    */
   youtubeUrl: string;
   providerVideoId: string;
@@ -297,6 +297,10 @@ export interface Video {
   thumbnailStatus: 'pending' | 'available' | 'missing';
   description?: string | null;
   categories?: (number | Category)[] | null;
+  /**
+   * Feature this story in the public Explore and homepage fallback sections.
+   */
+  featured?: boolean | null;
   sortOrder: number;
   ageMin?: number | null;
   ageMax?: number | null;
@@ -571,11 +575,20 @@ export interface Event {
   targetAudience?: string | null;
   launchText?: string | null;
   flyer?: (number | null) | Media;
+  /**
+   * Choose the local Africa/Lagos start time.
+   */
   startsAt?: string | null;
   startsAt_tz?: SupportedTimezones;
+  /**
+   * Choose the local Africa/Lagos end time; it cannot be before the start.
+   */
   endsAt?: string | null;
   endsAt_tz?: SupportedTimezones;
   ctaUrl?: string | null;
+  /**
+   * Required whenever a registration URL is provided.
+   */
   ctaLabel?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -595,11 +608,20 @@ export interface Campaign {
   targetAudience?: string | null;
   launchText?: string | null;
   flyer?: (number | null) | Media;
+  /**
+   * Choose the local Africa/Lagos start time.
+   */
   startsAt?: string | null;
   startsAt_tz?: SupportedTimezones;
+  /**
+   * Choose the local Africa/Lagos end time; it cannot be before the start.
+   */
   endsAt?: string | null;
   endsAt_tz?: SupportedTimezones;
   ctaUrl?: string | null;
+  /**
+   * Required whenever a registration URL is provided.
+   */
   ctaLabel?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -619,11 +641,20 @@ export interface Announcement {
   targetAudience?: string | null;
   launchText?: string | null;
   flyer?: (number | null) | Media;
+  /**
+   * Choose the local Africa/Lagos start time.
+   */
   startsAt?: string | null;
   startsAt_tz?: SupportedTimezones;
+  /**
+   * Choose the local Africa/Lagos end time; it cannot be before the start.
+   */
   endsAt?: string | null;
   endsAt_tz?: SupportedTimezones;
   ctaUrl?: string | null;
+  /**
+   * Required whenever a registration URL is provided.
+   */
   ctaLabel?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -643,11 +674,20 @@ export interface Course {
   targetAudience?: string | null;
   launchText?: string | null;
   flyer?: (number | null) | Media;
+  /**
+   * Choose the local Africa/Lagos start time.
+   */
   startsAt?: string | null;
   startsAt_tz?: SupportedTimezones;
+  /**
+   * Choose the local Africa/Lagos end time; it cannot be before the start.
+   */
   endsAt?: string | null;
   endsAt_tz?: SupportedTimezones;
   ctaUrl?: string | null;
+  /**
+   * Required whenever a registration URL is provided.
+   */
   ctaLabel?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -660,6 +700,9 @@ export interface Course {
 export interface Faq {
   id: number;
   question: string;
+  /**
+   * Write a clear answer using the available text formatting and safe links.
+   */
   answer: {
     root: {
       type: string;
@@ -675,6 +718,9 @@ export interface Faq {
     };
     [k: string]: unknown;
   };
+  /**
+   * Choose each public page context where this answer should appear.
+   */
   placement: ('general' | 'courses' | 'schools-partners' | 'get-involved')[];
   sortOrder: number;
   updatedAt: string;
@@ -974,6 +1020,7 @@ export interface VideosSelect<T extends boolean = true> {
   thumbnailStatus?: T;
   description?: T;
   categories?: T;
+  featured?: T;
   sortOrder?: T;
   ageMin?: T;
   ageMax?: T;
@@ -1628,6 +1675,7 @@ export interface Home {
     metaDescription?: string | null;
     shareImage?: (number | null) | Media;
   };
+  _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1836,6 +1884,7 @@ export interface HomeSelect<T extends boolean = true> {
         metaDescription?: T;
         shareImage?: T;
       };
+  _status?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
