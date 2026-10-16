@@ -8,12 +8,17 @@
   --color-ink: #143b32;
   --color-muted: #60756e;
   --color-paper: #ffffff;
+  --color-surface: #ffffff;
   --color-card: #fff;
   --color-line: #dce8df;
-  --color-accent: #ecb84b;
+  --color-brand-accent: #ecb84b;
   --color-green: #176b52;
   --color-soft: #e4f1e8;
+  --color-border-muted: #cbd9d0;
   --radius-tl: 22px;
+  --radius-input: 0.8125rem;
+  --aspect-portrait: 9 / 16;
+  --aspect-classic: 4 / 3;
   --font-sans: var(--font-sans);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -142,6 +147,6 @@ body {
 
 @layer components {
   .form-input {
-    @apply block w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-teal-500 focus:outline-none focus:ring-teal-500 sm:text-sm transition-colors;
+    @apply w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-ring transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
 }

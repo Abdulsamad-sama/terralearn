@@ -1,13 +1,13 @@
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
+
+/** Safe JSON value schema matching Prisma.InputJsonValue */
+const jsonValueSchema = z.custom<Prisma.InputJsonValue>();
 
 // ─── Reusable primitives ─────────────────────────────────────────────────────
 
-/** URL slug: lowercase letters, digits, and hyphens only. */
-const slugField = z
-  .string()
-  .min(1, 'Slug is required')
-  .max(255)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug must be lowercase letters, numbers, and hyphens only (e.g. my-story)');
+import { slugField, isReservedSlug, RESERVED_SLUGS } from './slug';
+export { slugField, isReservedSlug, RESERVED_SLUGS };
 
 /** Optional URL — coerces empty string to null, validates if present. */
 const optionalUrl = z
@@ -21,7 +21,7 @@ const optionalUrl = z
 /** Optional string that coerces empty/whitespace to null. */
 const optionalText = z
   .string()
-  .max(10_000)
+  .max(100_000)
   .optional()
   .nullable()
   .transform((v) => (v?.trim() === '' ? null : v ?? null));
@@ -37,16 +37,18 @@ const shortOptionalText = z
 // ─── Content ─────────────────────────────────────────────────────────────────
 
 export const contentSchema = z.object({
+  type: z.enum(['VIDEO', 'ARTICLE']).default('VIDEO'),
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
   excerpt: z.string().max(500, 'Excerpt should be under 500 characters').optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   description: optionalText,
-  thumbnailUrl: optionalUrl,
-  videoUrl: optionalUrl,
+  articleFormat: z.enum(['EXPLAINER', 'HOW_TO', 'GUIDE', 'STORY', 'NEWS']).optional().nullable(),
+  body: jsonValueSchema.optional().nullable(),
+  coverMediaId: z.string().optional().nullable(),
+  authorId: z.string().optional().nullable(),
   transcript: optionalText,
   captionsUrl: optionalUrl,
-  durationSeconds: z.number().int().nonnegative().max(86_400, 'Duration cannot exceed 24 hours').optional().nullable(),
   ageMin: z.number().int().min(0).max(100).optional().nullable(),
   ageMax: z.number().int().min(0).max(100).optional().nullable(),
   status: z.enum(['DRAFT', 'READY_FOR_REVIEW', 'CHANGES_REQUESTED', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
@@ -69,9 +71,21 @@ export const topicSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100).trim(),
   slug: slugField,
   description: optionalText,
+  sortOrder: z.coerce.number().int().min(0).max(9999).default(0),
+  coverMediaId: z.string().optional().nullable(),
 });
 
 export type TopicInput = z.infer<typeof topicSchema>;
+
+/** Schema for syncing video assignments to a topic (array of { contentId, sortOrder }). */
+export const topicVideoAssignmentSchema = z.array(
+  z.object({
+    contentId: z.string().min(1),
+    sortOrder: z.number().int().min(0),
+  })
+);
+
+export type TopicVideoAssignment = z.infer<typeof topicVideoAssignmentSchema>;
 
 // ─── Team Member ─────────────────────────────────────────────────────────────
 
@@ -94,6 +108,8 @@ export type TeamMemberInput = z.infer<typeof teamMemberSchema>;
 export const pageSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255).trim(),
   slug: slugField,
+  status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).default('DRAFT'),
+  sections: jsonValueSchema.optional().nullable(),
   body: z.string().max(100_000).optional().nullable()
     .transform((v) => (v?.trim() === '' ? null : v ?? null)),
   seoTitle: z.string().max(60, 'SEO title should be under 60 characters').optional().nullable()
@@ -105,46 +121,38 @@ export const pageSchema = z.object({
 
 export type PageInput = z.infer<typeof pageSchema>;
 
-// ─── Program ─────────────────────────────────────────────────────────────────
-
-const PROGRAM_STATUSES = ['COMING_SOON', 'OPEN', 'CLOSED'] as const;
-const CURRENCIES = ['NGN', 'USD', 'EUR', 'GBP'] as const;
-
-export const lessonSchema = z.object({
-  id: z.string().optional(),
-  title: z.string().min(1, 'Title is required').max(255).trim(),
-  slug: slugField,
-  description: optionalText,
-  content: optionalText,
-  videoUrl: optionalUrl,
-  published: z.boolean().default(false),
-  orderIndex: z.number().int().default(0),
-});
-
-export const programSchema = z.object({
-  name: z.string().min(1, 'Program name is required').max(255).trim(),
-  slug: slugField,
-  type: z.enum(['COURSE', 'EVENT'], { message: 'Invalid type' }).default('COURSE'),
-  description: optionalText,
-  imageUrl: optionalUrl,
-  status: z.enum(PROGRAM_STATUSES, { message: 'Invalid status value' }),
-  price: z.preprocess(
-    (v) => (v === '' || v === null || v === undefined ? null : Number(v)),
-    z.number().nonnegative('Price cannot be negative').max(10_000_000).optional().nullable()
-  ),
-  currency: z.enum(CURRENCIES, { message: 'Invalid currency' }).optional().nullable(),
-  lessons: z.array(lessonSchema).optional(),
-});
+export const programSchema = z
+  .object({
+    title: z.string().min(1, 'Title is required').max(255).trim(),
+    slug: slugField,
+    type: z.enum(['COURSE', 'EVENT', 'CAMPAIGN', 'ANNOUNCEMENT'], { message: 'Invalid type' }).default('COURSE'),
+    description: optionalText,
+    targetAudience: shortOptionalText,
+    launchText: shortOptionalText,
+    startsAt: z.coerce.date().optional().nullable(),
+    endsAt: z.coerce.date().optional().nullable(),
+    ctaUrl: z
+      .string()
+      .max(2048)
+      .url('Must be a valid URL')
+      .startsWith('https://', 'CTA URL must use HTTPS')
+      .optional()
+      .nullable()
+      .or(z.literal('').transform(() => null)),
+    ctaLabel: shortOptionalText,
+    flyerMediaId: z.string().optional().nullable(),
+    imageUrl: optionalUrl,
+    published: z.boolean().default(false),
+  })
+  .refine(
+    (d) => !d.startsAt || !d.endsAt || d.endsAt >= d.startsAt,
+    { message: 'End date must be on or after start date', path: ['endsAt'] }
+  );
 
 export type ProgramInput = z.infer<typeof programSchema>;
-export type LessonInput = z.infer<typeof lessonSchema>;
 
 // ─── Settings ────────────────────────────────────────────────────────────────
 
-/**
- * Allowlist of setting keys the CMS form may write.
- * Nothing outside this set can be upserted, even if someone crafts a request.
- */
 export const ALLOWED_SETTING_KEYS = [
   'siteName',
   'defaultSeoTitle',

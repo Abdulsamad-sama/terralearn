@@ -17,8 +17,6 @@ import {
   welcomeEmail,
   loginEmail,
   passwordResetEmail,
-  enrollmentOpenEmail,
-  courseEnrollmentEmail,
   inquiryNotificationEmail,
 } from "./templates";
 
@@ -30,8 +28,6 @@ export type {
   WelcomeEmailParams,
   LoginEmailParams,
   PasswordResetEmailParams,
-  EnrollmentOpenEmailParams,
-  CourseEnrollmentEmailParams,
   InquiryNotificationParams,
 } from "./templates";
 
@@ -93,27 +89,6 @@ export async function sendPasswordResetEmail(email: string, name: string, resetU
     to: email,
     subject: "Reset your TerraLearn password",
     html: passwordResetEmail({ name, resetUrl }),
-  });
-}
-
-export async function sendEnrollmentOpenEmail(email: string, name?: string) {
-  return sendEmail({
-    to: email,
-    subject: "TerraLearn enrollment is now open",
-    html: enrollmentOpenEmail({ name }),
-  });
-}
-
-export async function sendCourseEnrollmentEmail(
-  email: string,
-  name: string,
-  courseName: string,
-  courseUrl: string
-) {
-  return sendEmail({
-    to: email,
-    subject: `You're enrolled in ${courseName}`,
-    html: courseEnrollmentEmail({ name, courseName, courseUrl }),
   });
 }
 

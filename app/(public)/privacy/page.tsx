@@ -1,12 +1,25 @@
-import React from 'react';
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
+import { constructMetadata } from "@/lib/seo";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = {
-  title: 'Privacy Policy | TerraLearn',
-  description: 'Privacy Policy for TerraLearn',
-};
+export const revalidate = 300;
 
-export default function PrivacyPolicyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("privacy");
+  if (!page) return constructMetadata({ title: "Privacy Policy", description: "Privacy Policy for TerraLearn." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/privacy", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function PrivacyPolicyPage() {
+  const cmsPage = await getPublishedPageBySlug("privacy");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <div className="py-20 md:py-32">
       <Container className="max-w-3xl">
@@ -29,7 +42,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-6 space-y-2">
               <li><strong>Identity Data</strong> includes first name, last name, username or similar identifier.</li>
               <li><strong>Contact Data</strong> includes email address and telephone numbers.</li>
-              <li><strong>Technical Data</strong> includes internet protocol (IP) address, your login data, browser type and version.</li>
+              <li><strong>Technical Data</strong> includes internet protocol (IP) address, browser type and device information (public visitors do not create user accounts).</li>
               <li><strong>Usage Data</strong> includes information about how you use our website, products and services.</li>
             </ul>
           </section>

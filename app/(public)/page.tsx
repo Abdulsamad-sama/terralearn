@@ -1,22 +1,32 @@
 import Link from 'next/link';
-import { prisma } from '@/lib/prisma';
+import Image from 'next/image';
 import { getFeaturedContent, getPublishedContent } from '@/lib/repositories/content.repository';
 import { SectionHeader } from '@/components/section-header';
 import { ContentCard } from '@/components/content-card';
-import { WaitlistFormSimple } from '@/components/waitlist-form-simple';
+import { WaitlistForm } from '@/components/waitlist-form';
 import { NewsletterForm } from '@/components/newsletter-form';
+import { getActiveAnnouncements } from '@/lib/repositories/payload-program.repository';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { cn } from '@/lib/cn';
+import { PageSectionRenderer } from '@/components/blocks/page-section-renderer';
+import { getPublishedHome } from '@/lib/repositories/payload-page.repository';
+
+export const revalidate = 300;
 export default async function Home() {
+  const home = await getPublishedHome();
+  if (home?.sections?.length) {
+    return <PageSectionRenderer sections={home.sections} fallbackTitle="TerraLearn" />;
+  }
+
   const featuredContentList = await getFeaturedContent();
   const featuredContent = featuredContentList[0] || null;
   
   const latestContentList = await getPublishedContent();
   const latestContent = latestContentList.slice(0, 3); // Get up to 3 latest
 
-  const events = await prisma.program.findMany({
-    where: { type: 'EVENT', status: 'OPEN' },
-    orderBy: { createdAt: 'desc' },
-    take: 3,
-  });
+  const announcements = await getActiveAnnouncements();
 
   return (
     <main>
@@ -48,7 +58,7 @@ export default async function Home() {
                 <div className="w-13.5 h-13.5 rounded-full grid place-items-center bg-green text-white mb-5">▶</div>
                 <div className="text-xs font-black text-green uppercase tracking-[0.08em]">Featured story</div>
                 <h2 className="text-[22px] font-bold my-1 line-clamp-1">{featuredContent.title}</h2>
-                <p className="text-muted mb-4 line-clamp-2">{featuredContent.excerpt || 'Watch our latest featured content.'}</p>
+                <p className="text-muted mb-4 line-clamp-2">{featuredContent.description || 'Watch our latest featured content.'}</p>
                 <Link href={`/explore/${featuredContent.slug}`} className="inline-flex px-5 py-3.5 rounded-full font-extrabold bg-green text-white">
                   Watch now
                 </Link>
@@ -130,45 +140,60 @@ export default async function Home() {
             <h2 className="text-[clamp(32px,4vw,52px)] leading-none tracking-[-0.04em] my-4 font-bold">Courses will go live soon.</h2>
             <p className="text-[#d5e5de] mb-6 max-w-200">TerraLearn is preparing future programs for young people and partner organizations. Join the waitlist to hear when enrollment opens.</p>
             <div className="mt-8">
-              <WaitlistFormSimple />
+              <WaitlistForm />
             </div>
           </div>
         </div>
       </section>
 
-      <section id="events" className="py-14.5 lg:py-20.5">
-        <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
-          <SectionHeader
-            title="Upcoming Events."
-            description="Join our community events, workshops, and learning sessions."
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
-            {events.length > 0 ? (
-              events.map((event) => (
-                <article key={event.id} className="bg-card border border-line rounded-(--radius-tl) p-5.5">
-                  <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Event</span>
-                  <h3 className="my-2 text-[22px] font-bold">{event.name}</h3>
-                  {event.description && <p className="text-muted mb-4">{event.description}</p>}
-                  {event.enrollmentOpensAt && (
-                    <p className="text-sm font-bold text-gray-500 mb-4">
-                      {new Date(event.enrollmentOpensAt).toLocaleDateString()}
-                    </p>
+      {/* Announcements strip */}
+      {announcements.length > 0 && (
+        <section id="announcements" className="py-14.5 lg:py-20.5">
+          <div className="w-[min(1160px,calc(100%-36px))] mx-auto">
+            <SectionHeader
+              title="Announcements."
+              description="The latest from TerraLearn — events, campaigns, and news."
+              action={{ label: 'View all', href: '/courses' }}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4.5">
+              {announcements.map((item) => (
+                <Card key={item.id} className="h-full">
+                  {item.flyer && typeof item.flyer === "object" && item.flyer.url && (
+                    <div className="relative aspect-video bg-paper">
+                      <Image
+                        src={item.flyer.url}
+                        alt={item.flyer.altText ?? item.title}
+                        fill
+                        className="object-cover"
+                        sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+                      />
+                    </div>
                   )}
-                  <Link href={`/events/${event.slug}`} className="inline-block mt-2 font-bold text-green hover:underline">
-                    View Details →
-                  </Link>
-                </article>
-              ))
-            ) : (
-              <article className="bg-card border border-line rounded-(--radius-tl) p-5.5">
-                <span className="text-xs font-black text-green uppercase tracking-[0.08em]">Coming Soon</span>
-                <h3 className="my-2 text-[22px] font-bold">Community Workshops</h3>
-                <p className="text-muted mb-4">We are preparing our first set of live events. Check back soon for updates!</p>
-              </article>
-            )}
+                  <CardContent className="flex flex-1 flex-col">
+                    <Badge variant="secondary" className="mb-2 self-start">
+                      {item.launchText ?? 'Announcement'}
+                    </Badge>
+                    <h3 className="text-[20px] font-bold leading-snug mb-2">{item.title}</h3>
+                    {item.description && (
+                      <p className="text-muted text-sm mb-4 line-clamp-3">{item.description}</p>
+                    )}
+                    {item.ctaUrl && item.ctaLabel && (
+                      <a
+                        href={item.ctaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={cn(buttonVariants({ variant: "link", size: "sm" }), "mt-auto self-start")}
+                      >
+                        {item.ctaLabel} →
+                      </a>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section id="about" className="py-14.5 lg:py-20.5">
         <div className="w-[min(1160px,calc(100%-36px))] mx-auto">

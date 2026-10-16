@@ -158,40 +158,7 @@ export function passwordResetEmail({ name, resetUrl }: PasswordResetEmailParams)
   `);
 }
 
-export interface EnrollmentOpenEmailParams {
-  name?: string;
-}
-export function enrollmentOpenEmail({ name }: EnrollmentOpenEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
-  return layout(`
-    ${h1("Enrollment is now open 🎓")}
-    ${p(greeting)}
-    ${p("You joined the TerraLearn waitlist, and we're excited to let you know that enrollment is now open.")}
-    ${p("You can now explore the available courses and begin your learning journey.")}
-    ${button("Explore courses", `${APP_URL}/courses`)}
-    ${sign()}
-  `);
-}
 
-export interface CourseEnrollmentEmailParams {
-  name?: string;
-  courseName: string;
-  courseUrl: string;
-}
-export function courseEnrollmentEmail({ name, courseName, courseUrl }: CourseEnrollmentEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
-  return layout(`
-    ${h1("You're enrolled 🎉")}
-    ${p(greeting)}
-    ${p("You're officially enrolled in:")}
-    <div style="background:#f6f8f7;border-radius:8px;padding:20px;margin:24px 0;">
-      <strong style="font-size:18px;">${courseName}</strong>
-    </div>
-    ${p("Your course is now available from your TerraLearn dashboard.")}
-    ${button("Start learning", courseUrl)}
-    ${sign()}
-  `);
-}
 
 export interface InquiryNotificationParams {
   name: string;

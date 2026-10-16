@@ -5,11 +5,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
 import { joinWaitlist } from "@/actions/conversion";
-import { Loader2 } from "lucide-react";
 import posthog from "posthog-js";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-export function WaitlistForm() {
+export interface WaitlistFormProps {
+  heading?: string;
+}
+
+export function WaitlistForm({ heading = "Join the Waitlist" }: WaitlistFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,7 +27,9 @@ export function WaitlistForm() {
   } = useForm<WaitlistInput>({
     resolver: zodResolver(waitlistSchema),
     defaultValues: {
-      role: "STUDENT",
+      name: "",
+      email: "",
+      role: "OTHER",
     },
   });
 
@@ -31,29 +39,31 @@ export function WaitlistForm() {
 
     const result = await joinWaitlist(data);
 
-    if (result.success) {
+    if (result.ok) {
       setSuccess(true);
       reset();
 
-      // Analytics tracking
-      posthog.capture("waitlist_joined", { role: data.role });
-      
+      // PostHog analytics tracking (approved event name, no youth role data)
+      posthog.capture("waitlist_joined");
+
       toast.success("You're on the list! 🎉", {
         description: "We've sent a confirmation email to your inbox.",
       });
     } else {
-      setError(result.error || "Something went wrong.");
+      setError(result.error.message || "Something went wrong.");
       toast.error("Waitlist Error", {
-        description: result.error || "Something went wrong.",
+        description: result.error.message || "Something went wrong.",
       });
     }
   };
 
   if (success) {
     return (
-      <div className="bg-green-50 text-green-800 p-6 rounded-2xl border border-green-200 text-center">
+      <div className="bg-emerald-50 text-emerald-900 p-6 rounded-2xl border border-emerald-200 text-center max-w-lg w-full">
         <h3 className="text-xl font-bold mb-2">You&apos;re on the list!</h3>
-        <p>Thank you for joining the waitlist. We&apos;ve sent a confirmation email to your inbox, and we&apos;ll notify you as soon as enrollment opens for your role.</p>
+        <p className="text-sm">
+          Thank you for joining the waitlist. We&apos;ve sent a confirmation email to your inbox, and we&apos;ll notify you when new programs go live.
+        </p>
       </div>
     );
   }
@@ -63,17 +73,17 @@ export function WaitlistForm() {
       onSubmit={handleSubmit(onSubmit)}
       className="w-full max-w-lg bg-surface p-8 rounded-[30px] border border-line shadow-sm"
     >
-      <h3 className="text-2xl font-bold text-ink mb-6">Join the Waitlist</h3>
+      <h3 className="text-2xl font-bold text-ink mb-6">{heading}</h3>
 
       <div className="space-y-4 mb-6">
         <div>
-          <label htmlFor="waitlist-name" className="block text-sm font-semibold text-ink mb-1">
+          <Label htmlFor="waitlist-name" className="mb-1.5 block">
             Full Name
-          </label>
-          <input
+          </Label>
+          <Input
             id="waitlist-name"
             type="text"
-            className="w-full px-4 py-3 rounded-xl border border-line bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder="Your name"
             {...register("name")}
             disabled={isSubmitting}
             aria-invalid={!!errors.name}
@@ -82,36 +92,18 @@ export function WaitlistForm() {
         </div>
 
         <div>
-          <label htmlFor="waitlist-email" className="block text-sm font-semibold text-ink mb-1">
+          <Label htmlFor="waitlist-email" className="mb-1.5 block">
             Email Address
-          </label>
-          <input
+          </Label>
+          <Input
             id="waitlist-email"
             type="email"
-            className="w-full px-4 py-3 rounded-xl border border-line bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
+            placeholder="you@example.com"
             {...register("email")}
             disabled={isSubmitting}
             aria-invalid={!!errors.email}
           />
           {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="waitlist-role" className="block text-sm font-semibold text-ink mb-1">
-            I am a...
-          </label>
-          <select
-            id="waitlist-role"
-            className="w-full px-4 py-3 rounded-xl border border-line bg-background focus:outline-none focus:ring-2 focus:ring-primary/50"
-            {...register("role")}
-            disabled={isSubmitting}
-          >
-            <option value="STUDENT">Student</option>
-            <option value="PARENT">Parent / Guardian</option>
-            <option value="EDUCATOR">Educator / Teacher</option>
-            <option value="OTHER">Other</option>
-          </select>
-          {errors.role && <p className="text-red-500 text-sm mt-1">{errors.role.message}</p>}
         </div>
       </div>
 
@@ -121,14 +113,14 @@ export function WaitlistForm() {
         </div>
       )}
 
-      <button
+      <Button
         type="submit"
-        disabled={isSubmitting}
-        className="w-full bg-primary text-white font-bold px-6 py-4 rounded-xl hover:bg-primary/90 transition-colors disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center"
+        loading={isSubmitting}
+        loadingLabel="Submitting your waitlist request"
+        className="w-full font-bold py-3.5 rounded-xl h-auto"
       >
-        {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-        {isSubmitting ? "Submitting..." : "Join the Waitlist"}
-      </button>
+        Join the Waitlist
+      </Button>
     </form>
   );
 }

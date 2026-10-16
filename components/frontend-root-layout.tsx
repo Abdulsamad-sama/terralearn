@@ -1,0 +1,26 @@
+import { Inter, Geist } from "next/font/google";
+import "@/app/globals.css";
+import { cn } from "@/lib/utils";
+import { Toaster } from "@/components/ui/sonner";
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+
+type Props = Readonly<{
+  children: React.ReactNode;
+}>;
+
+export function FrontendRootLayout({ children }: Props) {
+  return (
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={cn("h-full", "antialiased", "scroll-smooth", inter.variable, "font-sans", geist.variable)}
+    >
+      <body className="min-h-full font-sans">
+        {children}
+        <Toaster position="top-right" />
+      </body>
+    </html>
+  );
+}

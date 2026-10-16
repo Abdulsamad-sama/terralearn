@@ -3,9 +3,16 @@ import { Container } from '@/components/ui/Container';
 import { getContentBySlug, getPublishedContent } from '@/lib/repositories/content.repository';
 import { constructMetadata } from '@/lib/seo';
 import { ContentCard } from '@/components/content-card';
+import { VideoPlayer } from '@/components/admin/video-player';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const videos = await getPublishedContent();
+  return videos.map(({ slug }) => ({ slug }));
+}
 
 interface ContentDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -20,15 +27,9 @@ export async function generateMetadata(props: ContentDetailPageProps) {
   }
 
   return constructMetadata({
-    title: content.seoTitle || content.title,
-    description: content.seoDescription || content.excerpt || undefined,
+    title: content.seo?.title || content.title,
+    description: content.seo?.description || content.description || undefined,
   });
-}
-
-function formatDuration(seconds: number | null) {
-  if (!seconds) return null;
-  const mins = Math.floor(seconds / 60);
-  return `${mins} min`;
 }
 
 export default async function ContentDetailPage(props: ContentDetailPageProps) {
@@ -39,18 +40,20 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
     notFound();
   }
 
-  // Get related content (same primary topic, excluding this one)
-  const primaryTopic = content.topics[0];
-  const allContent = await getPublishedContent({ topicSlug: primaryTopic?.slug });
+  const categories = content.categories;
+  const primaryCategory = categories[0];
+  const allContent = await getPublishedContent({ categorySlug: primaryCategory?.slug });
   const relatedContent = allContent.filter(c => c.id !== content.id).slice(0, 3);
-
-  const duration = formatDuration(content.durationSeconds);
   const ageRange =
     content.ageMin && content.ageMax
       ? `${content.ageMin}-${content.ageMax}`
       : content.ageMin
       ? `${content.ageMin}+`
       : null;
+
+  const thumbnailUrl = content.cover?.url ?? null;
+  const youtubeVideoId = content.providerVideoId;
+  const isShort = content.isShort ?? false;
 
   return (
     <main className="pb-20">
@@ -63,10 +66,10 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
 
           <div className="max-w-4xl">
             <div className="flex flex-wrap gap-2 mb-4">
-              {content.topics.map(topic => (
-                <span key={topic.id} className="text-xs font-black text-green uppercase tracking-[0.08em] bg-white/10 px-3 py-1 rounded-full">
-                  {topic.name}
-                </span>
+              {categories.map(category => (
+                <Link key={category.id} href={`/categories/${category.slug}`} className="text-xs font-black text-green uppercase tracking-[0.08em] bg-white/10 px-3 py-1 rounded-full">
+                  {category.name}
+                </Link>
               ))}
             </div>
             
@@ -75,8 +78,6 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
             </h1>
             
             <div className="flex items-center text-[#d5e5de] gap-4 text-sm font-medium">
-              {duration && <span>{duration}</span>}
-              {duration && ageRange && <span>•</span>}
               {ageRange && <span>Ages {ageRange}</span>}
             </div>
           </div>
@@ -84,36 +85,15 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       </div>
 
       <Container className="max-w-4xl -mt-8 relative z-10">
-        <div className="aspect-video bg-black rounded-[24px] overflow-hidden shadow-2xl mb-12 relative">
-          {content.videoUrl ? (
-            <video
-              src={content.videoUrl}
-              controls
-              poster={content.thumbnailUrl || undefined}
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <>
-              {content.thumbnailUrl && (
-                <Image src={content.thumbnailUrl} alt={content.title} fill className="object-cover opacity-50" />
-              )}
-              <div className="absolute inset-0 grid place-items-center">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
-                    <div className="w-0 h-0 border-t-8 border-b-8 border-l-14 border-y-transparent border-l-white ml-1" />
-                  </div>
-                  <p className="font-bold text-white">Video unavailable</p>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+        <VideoPlayer
+            youtubeVideoId={youtubeVideoId}
+            isShort={isShort}
+            posterUrl={thumbnailUrl}
+            title={content.title}
+            className="rounded-[24px] shadow-2xl mb-12"
+          />
 
         <div className="prose prose-lg max-w-none text-ink">
-          <p className="text-xl text-muted leading-relaxed mb-12">
-            {content.excerpt}
-          </p>
-          
           {content.description && (
             <div className="mb-12">
               <h2 className="text-2xl font-bold mb-4">About this story</h2>

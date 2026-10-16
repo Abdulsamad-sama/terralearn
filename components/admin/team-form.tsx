@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveTeamMember } from "@/app/(admin)/admin/team/actions";
+import { saveTeamMember } from "@/app/(admin)/_legacy/admin/team/actions";
 import { UserCombobox } from "./user-combobox";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";

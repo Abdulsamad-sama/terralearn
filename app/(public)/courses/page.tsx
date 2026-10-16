@@ -1,33 +1,36 @@
+import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
-
-import { WaitlistForm } from "@/components/waitlist-form";
+import { getPublishedProgramsByType } from "@/lib/repositories/payload-program.repository";
+import { CoursesTabs } from "@/components/courses-tabs";
 
 export const metadata = constructMetadata({
-  title: "Courses",
-  description: "Join the waitlist for TerraLearn environmental education courses.",
+  title: "Courses & Events",
+  description: "Explore upcoming events, campaigns, and structured environmental education courses from TerraLearn.",
 });
 
-export default function CoursesPage() {
+export const revalidate = 300;
+
+export default async function CoursesPage() {
+  const currentTime = new Date().getTime();
+  const [events, campaigns, courses] = await Promise.all([
+    getPublishedProgramsByType("events"),
+    getPublishedProgramsByType("campaigns"),
+    getPublishedProgramsByType("courses"),
+  ]);
+
   return (
     <main>
-      <section className="bg-paper py-16 md:py-24 border-b border-line">
+      <section className="border-b border-line bg-paper py-16 md:py-24">
         <Container className="max-w-4xl text-center">
-          <div className="font-black text-green uppercase tracking-[0.12em] text-xs mb-4">Learning is coming</div>
-          <h1 className="text-4xl md:text-6xl font-black mb-6 text-ink leading-tight">
-            Structured learning<br />for curious minds.
-          </h1>
-          <p className="text-xl md:text-2xl text-muted leading-relaxed mb-10 max-w-2xl mx-auto">
-            TerraLearn is building structured courses that combine our visual stories with active learning, assessments, and certificates.
-          </p>
+          <div className="mb-4 text-xs font-black uppercase tracking-wide text-green">Learning &amp; Events</div>
+          <h1 className="mb-6 text-4xl font-black leading-tight text-ink md:text-6xl">Courses, events &amp; campaigns.</h1>
+          <p className="mx-auto mb-10 max-w-2xl text-xl leading-relaxed text-muted md:text-2xl">TerraLearn brings environmental education to life through structured programs, live events, and community campaigns.</p>
         </Container>
       </section>
-
-      <section className="py-16 md:py-24">
-        <Container className="max-w-3xl flex flex-col items-center">
-          <WaitlistForm />
-        </Container>
-      </section>
+      <Suspense fallback={<div className="py-12 text-center text-muted" role="status">Loading programs…</div>}>
+        <CoursesTabs events={events} campaigns={campaigns} courses={courses} now={currentTime} />
+      </Suspense>
     </main>
   );
 }

@@ -17,7 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { searchUsers } from "@/app/(admin)/admin/team/actions";
+import { searchUsers } from "@/app/(admin)/_legacy/admin/team/actions";
 import { useDebounce } from "use-debounce";
 
 interface User {

@@ -1,13 +1,26 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
 import { SectionHeader } from "@/components/section-header";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = constructMetadata({
-  title: "Schools & Partners",
-  description: "Collaborate with TerraLearn as a school or partner organization.",
-});
+export const revalidate = 300;
 
-export default function PartnersPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("partners");
+  if (!page) return constructMetadata({ title: "Schools & Partners", description: "Collaborate with TerraLearn as a school or partner organization." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/partners", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function PartnersPage() {
+  const cmsPage = await getPublishedPageBySlug("partners");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <main>
       <section className="bg-paper py-16 md:py-24 border-b border-line">

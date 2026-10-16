@@ -1,0 +1,108 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { postgresAdapter } from "@payloadcms/db-postgres";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { s3Storage } from "@payloadcms/storage-s3";
+import sharp from "sharp";
+import { buildConfig } from "payload";
+import { env } from "@/lib/env";
+import { createPayloadEmailAdapter } from "@/lib/mail";
+import { applyCollectionPolicies, applyGlobalPolicies } from "@/components/payload/access/collection-policies";
+import { buildPermissionResources } from "@/components/payload/access/resources";
+import { AuditLogs } from "@/components/payload/collections/audit-logs";
+import { Categories } from "@/components/payload/collections/categories";
+import { FAQ } from "@/components/payload/collections/faq";
+import { Logos } from "@/components/payload/collections/logos";
+import { Media } from "@/components/payload/collections/media";
+import { Pages } from "@/components/payload/collections/pages";
+import { createRolesCollection } from "@/components/payload/collections/roles";
+import { seedSystemRoles } from "@/components/payload/collections/seed-system-roles";
+import { Testimonials } from "@/components/payload/collections/testimonials";
+import { Users } from "@/components/payload/collections/users";
+import { Videos } from "@/components/payload/collections/videos";
+import { CollectionDefinitions } from "@/components/payload/collections/programs";
+import { AudienceCollections } from "@/components/payload/collections/audience";
+import { Home } from "@/components/payload/globals/home";
+import { SiteSettings } from "@/components/payload/globals/site-settings";
+
+const dirname = path.dirname(fileURLToPath(import.meta.url));
+const phaseFourCollections = [
+  Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
+  ...CollectionDefinitions, ...AudienceCollections,
+];
+const phaseFourGlobals = [Home, SiteSettings];
+const permissionResources = buildPermissionResources(phaseFourCollections, phaseFourGlobals);
+const Roles = createRolesCollection(permissionResources);
+
+export default buildConfig({
+  admin: {
+    user: "users",
+    theme: "light",
+    timezones: { defaultTimezone: "Africa/Lagos" },
+    meta: {
+      titleSuffix: " - TerraLearn CMS",
+      robots: "noindex, nofollow",
+      icons: [
+        { rel: "icon", type: "image/png", url: "/favicon-32x32.png" },
+        { rel: "apple-touch-icon", type: "image/png", url: "/apple-touch-icon.png" },
+      ],
+    },
+    components: {
+      actions: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      Nav: "@/components/admin/payload-admin-nav#PayloadAdminNav",
+      graphics: {
+        Icon: "@/components/admin/terralearn-admin-graphics#TerraLearnAdminIcon",
+        Logo: "@/components/admin/terralearn-admin-graphics#TerraLearnAdminLogo",
+      },
+      views: {
+        dashboard: { Component: "@/components/admin/cms-dashboard#CMSDashboard" },
+        guide: { Component: "@/components/admin/cms-guide#CMSGuide", path: "/guide", exact: true },
+        inviteUser: { Component: "@/components/admin/invite-user-view#InviteUserView", path: "/invite-user", exact: true },
+        login: { Component: "@/components/admin/cms-login-view#CMSLoginView" },
+      },
+    },
+    importMap: {
+      baseDir: dirname,
+      importMapFile: path.resolve(dirname, "app/(payload)/admin/importMap.js"),
+    },
+  },
+  collections: applyCollectionPolicies([...phaseFourCollections, Roles], permissionResources),
+  db: postgresAdapter({
+    pool: {
+      connectionString: env.PAYLOAD_DATABASE_URL,
+      connectionTimeoutMillis: 60000,
+      idleTimeoutMillis: 30000,
+      max: 5,
+    },
+    push: false,
+    migrationDir: path.resolve(dirname, "migrations"),
+  }),
+  email: createPayloadEmailAdapter(),
+  editor: lexicalEditor(),
+  globals: applyGlobalPolicies(phaseFourGlobals, permissionResources),
+  plugins: [
+    s3Storage({
+      bucket: env.R2_BUCKET_NAME,
+      clientUploads: true,
+      collections: {
+        media: true,
+      },
+      config: {
+        credentials: {
+          accessKeyId: env.R2_ACCESS_KEY_ID,
+          secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+        },
+        endpoint: env.R2_ENDPOINT,
+        forcePathStyle: true,
+        region: "auto",
+      },
+    }),
+  ],
+  onInit: (payload) => seedSystemRoles(payload, permissionResources),
+  serverURL: env.NEXT_PUBLIC_SERVER_URL,
+  secret: env.PAYLOAD_SECRET,
+  sharp,
+  typescript: {
+    outputFile: path.resolve(dirname, "payload-types.ts"),
+  },
+});

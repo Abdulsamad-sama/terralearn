@@ -1,15 +1,28 @@
+import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { constructMetadata } from "@/lib/seo";
 import { SectionHeader } from "@/components/section-header";
 import Link from "next/link";
 import { NewsletterForm } from "@/components/newsletter-form";
+import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { env } from "@/lib/env";
+import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const metadata = constructMetadata({
-  title: "Get Involved",
-  description: "Join TerraLearn in making education engaging and accessible.",
-});
+export const revalidate = 300;
 
-export default function GetInvolvedPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPublishedPageBySlug("get-involved");
+  if (!page) return constructMetadata({ title: "Get Involved", description: "Join TerraLearn in making education engaging and accessible." });
+  const title = page.seo?.metaTitle || page.title;
+  const description = page.seo?.metaDescription || undefined;
+  const shareImage = page.seo?.shareImage;
+  const image = typeof shareImage === "object" && shareImage !== null ? shareImage.url ?? undefined : undefined;
+  return { ...constructMetadata({ title, description, image }), alternates: { canonical: new URL("/get-involved", env.NEXT_PUBLIC_SERVER_URL).toString() } };
+}
+
+export default async function GetInvolvedPage() {
+  const cmsPage = await getPublishedPageBySlug("get-involved");
+  if (cmsPage) return <PageSectionRenderer sections={cmsPage.sections} fallbackTitle={cmsPage.title} />;
   return (
     <main>
       <section className="bg-ink text-white py-16 md:py-24">
@@ -18,7 +31,7 @@ export default function GetInvolvedPage() {
             Be part of the story.
           </h1>
           <p className="text-xl md:text-2xl text-[#d5e5de] leading-relaxed mb-8 max-w-2xl">
-            TerraLearn is growing. Whether you are a student, an educator, a parent, or an organization, there is a place for you in our community.
+            TerraLearn is growing. Whether you are a young learner, an educator, a parent, or an organization, there is a place for you in our community.
           </p>
           <div className="h-1 w-20 bg-green rounded-full" />
         </Container>
@@ -36,7 +49,7 @@ export default function GetInvolvedPage() {
               <div className="flex-1">
                 <h3 className="text-2xl font-bold mb-4">For Young People</h3>
                 <p className="text-muted leading-relaxed mb-6">
-                  Ready to learn? Explore our growing library of stories and join the waitlist for our upcoming courses.
+                  Ready to learn? Explore our growing library of stories and join the waitlist for our upcoming educational programs.
                 </p>
               </div>
               <div className="flex gap-4">

@@ -1,12 +1,25 @@
 # TerraLearn — AGENTS.md
 
-## Purpose
+## Purpose & Scope Guardrail
 
 This is the authoritative engineering and AI-coding-agent guide for TerraLearn.
 
 TerraLearn is an environmental education and storytelling platform operating from Nigeria, initially serving young people aged 5–17 while also supporting parents, teachers, schools, NGOs, government organizations, donors, and partners.
 
 The product should feel warm, youthful, visual, African-contextual, accessible, and credible without becoming corporate or childish.
+
+### V1 Scope Guardrail
+TerraLearn V1 is a **content platform + custom CMS**, not an LMS.
+
+**Explicitly OUT OF SCOPE for V1**:
+- Student accounts, student dashboards, and public registration
+- School accounts, school dashboards, and school management
+- Course enrollment, lessons, lesson progress, certificates, access codes
+- Learning payments and Paystack integration (deferred)
+- Arbitrary page builders
+- Automatic social ingestion and automatic Google Drive ingestion
+- Recommendation engines
+- Mux Live (unless an actual V1 event requires it)
 
 ## 1. Core Engineering Principles
 
@@ -23,69 +36,75 @@ The product should feel warm, youthful, visual, African-contextual, accessible, 
 
 ## 2. Architecture
 
-TerraLearn consists conceptually of:
+TerraLearn V1 consists of:
 
-- Public website
-- CMS/content layer
-- Learning application
-- Authentication/authorization
-- PostgreSQL database
-- Media/CDN delivery
-- Email/community infrastructure
-- Future payment infrastructure
-- Analytics/observability
+- Public website (`app/(public)/...`)
+- Custom TerraLearn CMS (`app/(admin)/admin/...`)
+- PostgreSQL database accessed via Prisma ORM
+- Mux for video upload, encoding, streaming, thumbnails, and VOD analytics
+- Cloudflare R2 for images, covers, PDFs, and non-video assets
+- Cloudflare DNS/WAF/edge
+- Resend for transactional emails (newsletter, inquiries)
+- PostHog for product and video analytics
+- Vercel hosting Next.js
 
-CMS-managed content includes pages, stories, videos, topics, team members, featured content, and program/course marketing content.
+CMS-managed content includes pages (structured sections), stories, videos, topics, team members, featured content, and program/course marketing announcements (Coming Soon waitlist).
 
-Transactional application data includes users, roles, schools, enrollments, progress, access codes, payments, and audit records.
-
-Do not force transactional logic into the CMS merely because the CMS supports custom fields.
+Application data includes users (ADMIN/EDITOR only), topics, content, mux videos, media, pages, programs, subscribers, inquiries, waitlist entries, and audit logs.
 
 Use clear layers:
 
-- UI/presentation
+- UI/presentation (`src/components/ui/` primitives and domain components)
 - Feature/application logic
-- Server/API logic
-- Data access
-- External integrations
+- Server/API logic (Server Actions, route handlers)
+- Data access (Prisma repositories/queries)
+- External integrations (Mux, R2, Resend, PostHog)
 
 ## 3. Technology Standards
 
-The project documentation recommends:
+The approved V1 stack:
 
-- Next.js
-- TypeScript
-- Tailwind CSS
-- PostgreSQL
-- Prisma or equivalent ORM
-- Headless CMS or WordPress API
-- External/CDN video hosting
-- Email provider
-- Privacy-conscious analytics
-- Zod or equivalent validation
-- Unit/integration/E2E testing
-
-If implementation choices change, update the TDD rather than silently creating a second architecture.
+- **Next.js** (App Router, Server Components preferred)
+- **TypeScript** (`strict: true`, no `any`, `@ts-ignore`, or unvalidated assertions)
+- **Tailwind CSS** (design tokens in `@theme` / `globals.css` only; no arbitrary/one-off values)
+- **PostgreSQL** + **Prisma ORM**
+- **Custom TerraLearn CMS** (no headless WordPress or third-party CMS)
+- **BlockNote core** for rich article authoring
+- **Mux** for video hosting and playback
+- **Cloudflare R2** for non-video files
+- **Resend** for transactional email
+- **PostHog** for privacy-conscious analytics
+- **Zod** for schema validation
+- **Paystack** is **DEFERRED** (no payment tables or webhooks in V1)
 
 ## 4. TypeScript
 
-- Use TypeScript throughout.
-- Avoid `any`.
-- Prefer `unknown` followed by validation/narrowing for genuinely unknown data.
-- Avoid unnecessary type assertions.
-- Prefer discriminated unions for domain states.
-- Keep shared types genuinely shared; do not duplicate domain types.
-- Use descriptive names.
+**Compiler Configuration**
+- `strict: true` plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`. Never loosen `tsconfig` to bypass errors.
+- Use `import type` for type-only imports. Use `@/` alias; avoid deep relative imports (`../../../`).
 
-Example:
+**Banned without a written justification**
+- `any`, `@ts-ignore`, non-null assertion (`!`), and unvalidated `as` casts to silence the compiler.
+- If data is genuinely unknown (request bodies, webhook payloads, CMS JSON), type it `unknown` and narrow with a Zod schema.
+- Allowed: `as const` and `satisfies`.
 
+**One source of truth per type. Never redeclare.**
+- External/user input: one validation schema in `src/lib/validation/`. Type is `z.infer<typeof schema>`.
+- Database shapes: derive directly from Prisma (`Prisma.ContentGetPayload<...>`). Do not write a manual second copy of a model.
+- Enums: import Prisma enums (`UserRole`, `ContentType`, `ContentStatus`, `ArticleFormat`, `MediaType`, `ProgramType`). Do not retype them as string literal unions.
+- Shared domain types live in `src/types/`. Component props live next to the component and are exported as `Props`.
+- Primitive-wrapping components extend `ComponentPropsWithoutRef<"element">`.
+
+**Shared mutation contract**
+- Every server action and API endpoint must return `ActionResult<T>`:
 ```ts
-type EnrollmentStatus =
-  | "PENDING"
-  | "ACTIVE"
-  | "COMPLETED"
-  | "CANCELLED";
+type ActionResult<T> =
+  | { ok: true; data: T }
+  | { ok: false; error: { code: string; message: string; fieldErrors?: Record<string, string[]> } };
 ```
+
+**Environment validation**
+- All environment variables are validated once in `src/env.ts` (server and client separate). No `process.env` calls elsewhere in the application. Server-only modules import `server-only`.
 
 ## 5. Naming
 
@@ -135,19 +154,34 @@ Do not turn an entire page into a Client Component because one child needs inter
 - Never expose private server data to clients.
 - Never put secrets in client code.
 
-### URLs
+### Public IA & URLs
 
-Prefer meaningful URLs such as:
+Public navigation:
+- Public header: `Explore`, `About`, `Impact`, `Schools & Partners`, `Courses` (Coming Soon waitlist), plus a `Get involved` CTA to `/get-involved`.
+- **No sign-in or account links in the public UI**. Staff log in at `/login` via a discreet footer link.
 
+Key URLs:
 ```text
+/
 /explore
 /explore/[slug]
-/courses
 /about
 /impact
-/schools
+/schools-partners
+/partners
+/get-involved
 /contact
+/courses
+/privacy
+/terms
 ```
+
+### Admin Navigation Rules
+- The CMS sidebar, mobile drawer, page titles, and route guards read from **one typed config** (`src/config/admin-nav.ts`). Never hard-code admin links elsewhere.
+- Hiding a nav item is cosmetic; every `/admin/*` route, server action, and API handler must enforce the role server-side using `requireRole(...)`.
+- Adding an admin page requires: the route, a nav config entry, permission matrix verification, a server-side guard, and loading/empty/error states.
+- Videos and Articles remain filtered views of `Content`. Courses & Events remains `Program` (coming-soon waitlist only). No `Event` model or ticket registration.
+- Audit logs display human-readable entity labels, not raw IDs.
 
 ## 7. Components
 
@@ -169,39 +203,27 @@ Do not create abstractions until there is a real repeated pattern.
 
 Avoid vague abstractions such as `UniversalCard`, `UniversalThing`, or `helper.ts` unless their purpose is genuinely broad and clear.
 
-## 8. UI and Styling
+## 8. UI and Styling (Tailwind CSS)
 
-TerraLearn's visual direction is:
+TerraLearn's visual direction:
+- Warm, curious, optimistic, African-contextual, editorial, credible, action-oriented, and media-rich.
+- Avoid: corporate/boring NGO styling, excessively childish UI, excessive gradients/animations, generic stock photos, dashboard-style public pages, and huge text blocks.
 
-- Warm
-- Youthful
-- Curious
-- Optimistic
-- African-contextual
-- Editorial
-- Credible
-- Action-oriented
-- Media-rich
-
-Avoid:
-
-- Corporate/boring NGO styling
-- Excessively childish UI
-- Excessive gradients
-- Excessive animation
-- Generic stock-photo-heavy layouts
-- Dashboard-style public pages
-- Huge text blocks
-- Overcrowded navigation
-
-Use existing design tokens and Tailwind utilities. Do not invent arbitrary values when an established token exists.
-
-Design mobile-first and support approximately:
-
-- 360–390px mobile
-- 768px tablet
-- 1024px desktop
-- 1440px large desktop
+**Strict Styling Rules**
+1. **Tokens are the only source of design values.** Colors, fonts, type scale, spacing, radius, shadows, breakpoints, and motion are defined once in the Tailwind theme (`@theme` in `app/globals.css`).
+2. **Use semantic token names, not raw palette values.** Use `bg-surface`, `text-ink`, `border-line`, etc., not raw palette values or ad-hoc colors.
+3. **No one-off or arbitrary values.** No hex codes, no arbitrary classes (`w-[413px]`, `mt-[13px]`, `text-[17px]`). If a value is needed, define it as a design token first.
+4. **Global styles live exclusively in `app/globals.css`**: base layer (typography, focus ring, reduced motion, selection), tokens, and minimal component utilities. No CSS Modules, no per-component CSS files, no inline `style` (except dynamic values passed as CSS variables).
+5. **Reuse order**: token → shared UI primitive → existing component → new component.
+6. **Shared primitives** live in `src/components/ui/` (`Button`, `Card`, `Badge`, `StatusBadge`, `Input`, `Container`, `Section`, `Heading`, `Prose`). They own variants, sizes, interactive states, and accessibility. Public pages and CMS share these primitives.
+7. **Class merging goes through one `cn()` helper** (`src/lib/cn.ts`). Components accept `className` and merge it last.
+8. **Never build class names dynamically.** `bg-${color}` is invisible to Tailwind. Map typed values to full class strings (`const align = { left: "text-left", center: "text-center" } satisfies Record<Align, string>`).
+9. **CMS never supplies classes or CSS.** The CMS supplies approved enum values (alignment, tone, width) that engineering maps to classes.
+10. **Layout consistency**: Every page and section uses `Container` and `Section` for width and vertical rhythm. Responsive design is mobile-first:
+    - 360–390px mobile
+    - 768px tablet
+    - 1024px desktop
+    - 1440px large desktop
 
 ## 9. Accessibility
 
@@ -240,25 +262,37 @@ Content models should be able to represent appropriate metadata such as title, s
 
 Do not hard-code editorial content that should be CMS-managed.
 
-## 11. CMS
+## 11. CMS & Content Architecture
 
-The founder should be able to manage normal editorial content without a developer.
+The founder and editorial team must be able to manage normal editorial content without developer involvement.
 
-CMS content may include:
+### Central Content Model
+- A single `Content` model supports both `VIDEO` and `ARTICLE`.
+- Do not build separate CMS engines for videos and articles; they are filtered views of `Content`.
+- Articles support formats: `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS` (How-To is a format, not a separate system).
+- Article body authored with BlockNote core, stored as structured JSON.
 
-- Pages
-- Stories
-- Videos
-- Topics
-- Team members
-- Featured content
-- Program/course marketing content
+### Video Architecture
+- **Mux is the video system of record.**
+- Direct browser uploads via short-lived Mux Direct Upload URLs issued by the server.
+- **Never proxy video payloads through Vercel or store videos in Cloudflare R2.**
+- Mux webhooks update processing state; webhooks must verify signatures and execute idempotently.
+- Support captions, transcripts, and thumbnails.
 
-Do not store secrets, authorization logic, payment records, or private user data in ordinary CMS content.
+### Media & Files
+- **Cloudflare R2** stores non-video assets: team photos, article/page covers, OG images, reports, brochures, and downloadable documents.
+- Managed via the CMS Media Library with alt-text requirements and reuse.
 
-Handle missing, unpublished, invalid, or deleted CMS content gracefully.
+### Structured Pages
+- Permanent pages (`Page`) store approved structured section data from an engineering-controlled catalog (`HERO`, `FEATURED_VIDEO`, `FEATURED_CONTENT`, `TOPIC_GRID`, `TEXT_MEDIA`, `WHY_TERRALEARN`, `COMING_SOON`, `SCHOOLS_PARTNERS`, `NEWSLETTER_CTA`, `CTA`).
+- CMS users edit copy, approved media, content references, CTAs, and SEO—they cannot inject arbitrary HTML, JavaScript, or custom CSS.
 
-Sanitize rich text where necessary.
+### Workflow
+- `DRAFT → READY_FOR_REVIEW → PUBLISHED`.
+- Changes requested sends content back to `CHANGES_REQUESTED → DRAFT`.
+- Published content can be `ARCHIVED`.
+- "Save Draft" never publishes. Publishing requires authorization and cache revalidation.
+- Unpublished preview requires authorization, is non-indexable, and renders using production visual templates.
 
 ## 12. API and Backend
 
@@ -293,65 +327,52 @@ Authorization answers: **What is this user allowed to do?**
 
 Never treat authentication as authorization.
 
-Expected domain roles may include:
+V1 CMS roles are strictly:
 
-- STUDENT
-- SCHOOL
-- ORGANIZATION/partner roles as finalized by the product model
-- ADMIN
+- **ADMIN**: Full access (content, topics, pages, programs, media, users, audit logs, settings).
+- **EDITOR**: Content, topics, pages, programs, media, team, video/article management and publishing.
+- `TeamMember` is a public team profile, not a system role.
 
-Enforce permissions server-side. Hiding a UI button is never sufficient authorization.
+There are **no STUDENT or SCHOOL roles** in V1. Public user registration is disabled. CMS users are provisioned explicitly.
+
+Rules:
+- A user cannot remove or deactivate their own access.
+- The last ADMIN cannot be demoted or deactivated.
+- Enforce permissions server-side on every route, server action, and API endpoint. Hiding a UI button is never sufficient authorization.
 
 ## 14. Database
 
-Important domain entities currently include:
+### Core Entities (V1 Schema)
+- `User` (id, email, name, role `UserRole: ADMIN | EDITOR`, status, timestamps)
+- `TeamMember` (name, roleTitle, bio, photoUrl, socialUrl, sortOrder, published, userId)
+- `Content` (type `ContentType: VIDEO | ARTICLE`, status `ContentStatus: DRAFT | READY_FOR_REVIEW | CHANGES_REQUESTED | PUBLISHED | ARCHIVED`, title, slug, excerpt, description, body JSON, coverMediaId, authorId, articleFormat, ageMin, ageMax, featured, publishedAt, seoTitle, seoDescription)
+- `Topic` (name, slug, description, sortOrder, coverMediaId)
+- `ContentTopic` (contentId, topicId, sortOrder)
+- `MuxVideo` (contentId unique, providerAssetId, playbackId, status, duration, thumbnailUrl)
+- `ExternalVideo` (contentId unique, provider `VideoProvider: YOUTUBE`, providerVideoId, sourceUrl, isShort)
+- `Media` (type `MediaType: IMAGE | DOCUMENT`, filename, url, storageKey, mimeType, size, width, height, altText)
+- `Page` (slug unique, title, status `PageStatus`, sections JSON, seoTitle, seoDescription, publishedAt)
+- `Program` (title, slug unique, type `ProgramType: COURSE | EVENT | CAMPAIGN | ANNOUNCEMENT`, description, targetAudience, launchText, startsAt, endsAt, ctaUrl, ctaLabel, flyerMediaId, imageUrl, published)
+- `WaitlistEntry` (name, email unique, role, createdAt)
+- `Subscriber` (email unique, status, source, subscribedAt, unsubscribedAt)
+- `Inquiry` (name, email, organization, category, message, status)
+- `AuditLog` (actorId, action `entity.verb`, entityType, entityId, metadata JSON, createdAt)
 
-- User
-- Role
-- Content
-- Topic
-- TeamMember
-- Page
-- Subscriber
-- WaitlistEntry
-- Inquiry
-- Program
-- School
-- SchoolMembership
-- Enrollment
-- Lesson
-- LessonProgress
-- AccessCode
-- Payment
-- AuditLog
+### Explicitly Absent from V1
+Do **NOT** create database models or migrations for:
+`Enrollment`, `Lesson`, `LessonProgress`, `Certificate`, `School`, `SchoolMembership`, `AccessCode`, `StudentProfile`, `Payment`, `CourseProgress`, or `Recommendation`.
 
 Database rules:
-
-- Use foreign keys for real relationships.
-- Add indexes for common query paths.
-- Use unique constraints where required.
-- Store timestamps consistently.
-- Avoid unnecessary duplicated derived data.
+- Use foreign keys for relationships.
+- Add indexes for common query paths (e.g. `[status, publishedAt]`, `[type, status]`, `[featured, publishedAt]`).
+- Use unique constraints where required (slugs, emails).
 - Use transactions for atomic operations.
-- Preserve important financial/audit history.
-- Use migrations for schema changes.
+- Use Prisma migrations for schema changes.
 
-## 15. Payments
+## 15. Payments (DEFERRED)
 
-Payments are future functionality and must be treated as a security-sensitive subsystem.
-
-When implemented:
-
-- Calculate authoritative amounts server-side.
-- Never trust client totals.
-- Verify payment-provider webhooks.
-- Make webhook processing idempotent.
-- Store provider transaction references.
-- Use explicit payment states.
-- Prevent duplicate processing.
-- Keep financial records auditable.
-
-A frontend success message must never be the source of truth for payment completion.
+Payment functionality and Paystack integration are **out of scope for V1**.
+No payment models, endpoints, or webhooks should be introduced in V1. Courses and events provide coming-soon waitlist CTAs only.
 
 ## 16. Forms
 
@@ -570,17 +591,20 @@ A feature is complete only when:
 
 ## 26. Project Documentation
 
-Keep these documents coordinated:
+Keep these documents coordinated as the authoritative V1 documentation suite in `docs/`:
 
-- `AGENTS.md` — engineering and AI-agent rules
-
-from /home/tomio/Documents/repo/Terralearn/terralearn/docs
-- `01-PRD.md` — product requirements
-- `02-TDD.md` — technical architecture
-- `03-App-Flow.md` — user/application flows
-- `04-Design-Brief.md` — UX and visual direction
-- `05-Backend-Schema.md` — logical backend/data model
-- `06-Engineering-Plan.md` — build order and implementation plan
+- `00-README.md` — V1 scope and source of truth
+- `01-PRD.md` — Product requirements document
+- `02-TDD.md` — Technical design document
+- `03-CMS-Specification.md` — Custom CMS specification and permission matrix
+- `04-Backend-Schema.md` — Database schema, enums, models, and absent models
+- `05-App-Flow.md` — User and application flows
+- `06-Design-Brief.md` — UX and visual design direction
+- `07-Engineering-Plan.md` — Build order, dependencies, tasks, and acceptance
+- `08-AGENTS-V1.md` — Authoritative developer and AI coding agent rules
+- `09-Environment-and-Integrations.md` — Infrastructure, domains, and provider setup
+- `10-Data-and-Content-Governance.md` — Content checklist, youth data privacy, and operations
+- `INDEX.md` — Documentation index and V1 scope lock summary
 
 When documentation conflicts:
 

@@ -45,6 +45,8 @@ pnpm-debug.log*
 # project assets (not tracked)
 /TerraLearn_Assets
 /terralearn_macot_&_videos
+/docs/examples/
+/docs/parity/
 # vercel
 .vercel
 

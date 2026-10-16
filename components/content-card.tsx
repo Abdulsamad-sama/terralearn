@@ -1,29 +1,16 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { Topic } from '@prisma/client';
+import type { PublicVideo } from "@/lib/repositories/content.repository";
 
 interface ContentCardProps {
-  content: {
-    title: string;
-    slug: string;
-    thumbnailUrl: string | null;
-    durationSeconds: number | null;
-    ageMin: number | null;
-    ageMax: number | null;
-    topics: Topic[];
-    excerpt?: string | null;
-  };
-}
-
-function formatDuration(seconds: number | null) {
-  if (!seconds) return null;
-  const mins = Math.floor(seconds / 60);
-  return `${mins} min`;
+  content: PublicVideo;
 }
 
 export function ContentCard({ content }: ContentCardProps) {
-  const primaryTopic = content.topics[0]?.name || 'STORY';
-  const duration = formatDuration(content.durationSeconds);
+  const primaryCategory = content.categories?.[0]?.name;
+  const primaryLabel = primaryCategory ?? "STORY";
+  const thumbnail = content.cover?.url ?? null;
+
   const ageRange =
     content.ageMin && content.ageMax
       ? `${content.ageMin}-${content.ageMax}`
@@ -31,25 +18,25 @@ export function ContentCard({ content }: ContentCardProps) {
       ? `${content.ageMin}+`
       : null;
 
-  const metadata = [duration, ageRange].filter(Boolean).join(' · ');
+  const metadata = ageRange ? `Ages ${ageRange}` : null;
 
   return (
     <article className="bg-card border border-line rounded-(--radius-tl) p-5.5 flex flex-col h-full">
       <Link href={`/explore/${content.slug}`} className="block aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 relative overflow-hidden group">
-        {content.thumbnailUrl ? (
+        {thumbnail ? (
           <Image
-            src={content.thumbnailUrl}
+            src={thumbnail}
             alt={content.title}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full grid place-items-center font-black text-green/50">VIDEO</div>
+          <div className="w-full h-full grid place-items-center font-black text-green/50">STORY</div>
         )}
       </Link>
       <div className="flex-1">
         <div className="text-xs font-black text-green uppercase tracking-[0.08em] mb-2 flex flex-wrap gap-2">
-          <span>{primaryTopic}</span>
+          <span>{primaryLabel}</span>
           {metadata && <span>· {metadata}</span>}
         </div>
         <Link href={`/explore/${content.slug}`}>
@@ -57,8 +44,8 @@ export function ContentCard({ content }: ContentCardProps) {
             {content.title}
           </h3>
         </Link>
-        {content.excerpt && (
-          <p className="text-muted line-clamp-2 mt-2">{content.excerpt}</p>
+        {content.description && (
+          <p className="text-muted line-clamp-2 mt-2">{content.description}</p>
         )}
       </div>
     </article>

@@ -14,6 +14,10 @@ datasource db {
 // Enums
 // ---------------------------------------------------------------------------
 
+enum VideoProvider {
+  YOUTUBE
+}
+
 enum ContentStatus {
   DRAFT
   READY_FOR_REVIEW
@@ -22,11 +26,54 @@ enum ContentStatus {
   ARCHIVED
 }
 
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum SubscriberStatus {
+  ACTIVE
+  UNSUBSCRIBED
+}
+
+enum InquiryStatus {
+  PENDING
+  RESPONDED
+  ARCHIVED
+}
+
 enum UserRole {
   ADMIN
   EDITOR
-  STUDENT
-  SCHOOL_ADMIN
+}
+
+enum ContentType {
+  VIDEO
+  ARTICLE
+}
+
+enum ArticleFormat {
+  EXPLAINER
+  HOW_TO
+  GUIDE
+  STORY
+  NEWS
+}
+
+enum MuxVideoStatus {
+  PREPARING
+  UPLOADING
+  PROCESSING
+  READY
+  ERRORED
+}
+
+enum ProgramType {
+  COURSE
+  EVENT
+  CAMPAIGN
+  ANNOUNCEMENT
 }
 
 enum MediaType {
@@ -38,91 +85,145 @@ enum MediaType {
 // Core Editorial Models
 // ---------------------------------------------------------------------------
 
-/// Video/story content — the primary editorial unit on TerraLearn.
-model Content {
+model MuxVideo {
+  id               String         @id @default(cuid())
+  contentId        String         @unique
+  content          Content        @relation("ContentMuxVideo", fields: [contentId], references: [id], onDelete: Cascade)
+  providerUploadId String?        @unique
+  providerAssetId  String?        @unique
+  playbackId       String?        @unique
+  status           MuxVideoStatus @default(PREPARING)
+  durationSeconds  Float?
+  thumbnailUrl     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model ExternalVideo {
   id              String        @id @default(cuid())
-  title           String
-  slug            String        @unique
-  excerpt         String?
-  description     String?
-  thumbnailUrl    String?
-  videoUrl        String?
-  transcript      String?
-  captionsUrl     String?
-  durationSeconds Int?
-  ageMin          Int?
-  ageMax          Int?
-  status          ContentStatus @default(DRAFT)
-  publishedAt     DateTime?
-  featured        Boolean       @default(false)
-  seoTitle        String?
-  seoDescription  String?
-  topics          Topic[]
-  videoId         String?
-  video           Video?        @relation(fields: [videoId], references: [id], onDelete: SetNull)
+  contentId       String        @unique
+  content         Content       @relation("ContentExternalVideo", fields: [contentId], references: [id], onDelete: Cascade)
+  provider        VideoProvider
+  providerVideoId String
+  sourceUrl       String
+  isShort         Boolean       @default(false)
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
-  @@index([status])
-  @@index([featured])
-  @@index([publishedAt])
+  @@unique([provider, providerVideoId])
+}
+
+/// Video/story content — the primary editorial unit on TerraLearn.
+model Content {
+  id             String         @id @default(cuid())
+  type           ContentType
+  status         ContentStatus  @default(DRAFT)
+  title          String
+  slug           String         @unique
+  excerpt        String?
+  description    String?
+  body           Json?
+  coverMediaId   String?
+  cover          Media?         @relation("ContentCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  authorId       String?
+  author         TeamMember?    @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  articleFormat  ArticleFormat?
+  ageMin         Int?
+  ageMax         Int?
+  featured       Boolean        @default(false)
+  publishedAt    DateTime?
+  seoTitle       String?
+  seoDescription String?
+  transcript     String?
+  captionsUrl    String?
+  muxVideo       MuxVideo?      @relation("ContentMuxVideo")
+  externalVideo  ExternalVideo? @relation("ContentExternalVideo")
+  topics         ContentTopic[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([type, status])
+  @@index([featured, publishedAt])
+}
+
+model ContentTopic {
+  contentId String
+  topicId   String
+  sortOrder Int     @default(0)
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  topic     Topic   @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([contentId, topicId])
+  @@index([topicId, sortOrder])
 }
 
 /// A category or theme that content can be tagged with.
 model Topic {
-  id          String    @id @default(cuid())
-  name        String
-  slug        String    @unique
-  description String?
-  contents    Content[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String         @id @default(cuid())
+  name         String
+  slug         String         @unique
+  description  String?
+  sortOrder    Int            @default(0)
+  coverMediaId String?
+  cover        Media?         @relation("TopicCover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  contents     ContentTopic[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([sortOrder])
 }
 
 /// A member of the TerraLearn team, displayed on the About page.
 model TeamMember {
-  id        String   @id @default(cuid())
-  userId    String?  @unique
+  id        String    @id @default(cuid())
+  userId    String?   @unique
   name      String
   roleTitle String?
   bio       String?
   photoUrl  String?
   socialUrl String?
-  sortOrder Int      @default(0)
-  published Boolean  @default(false)
-  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sortOrder Int       @default(0)
+  published Boolean   @default(false)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  contents  Content[] @relation("ContentAuthor")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([published, sortOrder])
 }
 
 /// A CMS-managed static page (e.g. About, Impact, Privacy Policy).
 model Page {
-  id             String   @id @default(cuid())
-  slug           String   @unique
+  id             String     @id @default(cuid())
+  slug           String     @unique
   title          String
+  status         PageStatus @default(DRAFT)
+  sections       Json?
   body           String?
   seoTitle       String?
   seoDescription String?
-  published      Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  publishedAt    DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
 }
 
 model Media {
-  id         String    @id @default(cuid())
-  type       MediaType
-  filename   String
-  url        String
-  storageKey String?
-  mimeType   String?
-  size       Int?
-  width      Int?
-  height     Int?
-  altText    String?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id            String    @id @default(cuid())
+  type          MediaType
+  filename      String
+  url           String
+  storageKey    String?
+  mimeType      String?
+  size          Int?
+  width         Int?
+  height        Int?
+  altText       String?
+  covers        Content[] @relation("ContentCover")
+  topicCovers   Topic[]   @relation("TopicCover")
+  programFlyers Program[] @relation("ProgramFlyer")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([type])
   @@index([createdAt])
@@ -134,10 +235,13 @@ model Media {
 
 /// Newsletter subscriber
 model Subscriber {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  source    String?
-  createdAt DateTime @default(now())
+  id             String           @id @default(cuid())
+  email          String           @unique
+  source         String?
+  status         SubscriberStatus @default(ACTIVE)
+  subscribedAt   DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime         @default(now())
 }
 
 /// Course Waitlist entry
@@ -151,13 +255,14 @@ model WaitlistEntry {
 
 /// School/partner inquiry
 model Inquiry {
-  id           String   @id @default(cuid())
+  id           String        @id @default(cuid())
   name         String
   email        String
   organization String
+  category     String?
   message      String
-  status       String   @default("PENDING")
-  createdAt    DateTime @default(now())
+  status       InquiryStatus @default(PENDING)
+  createdAt    DateTime      @default(now())
 }
 
 // ---------------------------------------------------------------------------
@@ -165,9 +270,9 @@ model Inquiry {
 // ---------------------------------------------------------------------------
 
 model User {
-  id            String             @id
+  id            String      @id
   name          String
-  email         String             @unique
+  email         String      @unique
   emailVerified Boolean
   image         String?
   role          UserRole?
@@ -176,8 +281,6 @@ model User {
   sessions      Session[]
   accounts      Account[]
   teamProfile   TeamMember?
-  memberships   SchoolMembership[]
-  enrollments   Enrollment[]
 
   @@map("user")
 }
@@ -227,147 +330,37 @@ model Verification {
 }
 
 // ---------------------------------------------------------------------------
-// Future Learning (LMS) Models
+// Programs / Events
 // ---------------------------------------------------------------------------
 
 model Program {
-  id                String       @id @default(cuid())
-  name              String
-  slug              String       @unique
-  type              String       @default("COURSE") // COURSE, EVENT
-  description       String?
-  status            String       @default("COMING_SOON") // COMING_SOON, OPEN, CLOSED
-  price             Decimal?
-  currency          String?
-  imageUrl          String?
-  enrollmentOpensAt DateTime?
-  enrollments       Enrollment[]
-  lessons           Lesson[]
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-}
-
-model School {
-  id           String             @id @default(cuid())
-  name         String
-  code         String             @unique
-  contactEmail String
-  status       String             @default("ACTIVE")
-  memberships  SchoolMembership[]
-  accessCodes  AccessCode[]
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
-}
-
-model SchoolMembership {
-  id        String   @id @default(cuid())
-  schoolId  String
-  userId    String
-  role      String   @default("STUDENT") // STUDENT, TEACHER, SCHOOL_ADMIN
-  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([schoolId, userId])
-}
-
-model Enrollment {
-  id          String           @id @default(cuid())
-  userId      String
-  programId   String
-  status      String           @default("ACTIVE") // ACTIVE, COMPLETED, CANCELLED
-  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  program     Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  enrolledAt  DateTime         @default(now())
-  completedAt DateTime?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-
-  @@unique([userId, programId])
-}
-
-model Lesson {
-  id          String           @id @default(cuid())
-  programId   String
-  title       String
-  slug        String           @unique
-  description String?
-  content     String?
-  videoUrl    String?
-  orderIndex  Int              @default(0)
-  published   Boolean          @default(false)
-  program     Program          @relation(fields: [programId], references: [id], onDelete: Cascade)
-  progress    LessonProgress[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-}
-
-model LessonProgress {
-  id              String     @id @default(cuid())
-  enrollmentId    String
-  lessonId        String
-  progressPercent Int        @default(0)
-  completedAt     DateTime?
-  enrollment      Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
-  lesson          Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-
-  @@unique([enrollmentId, lessonId])
-}
-
-model AccessCode {
-  id        String    @id @default(cuid())
-  schoolId  String
-  codeHash  String    @unique
-  expiresAt DateTime?
-  maxUses   Int?
-  uses      Int       @default(0)
-  active    Boolean   @default(true)
-  school    School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-}
-
-model Payment {
-  id                String    @id @default(cuid())
-  userId            String
-  enrollmentId      String?
-  provider          String
-  providerReference String    @unique
-  amountMinor       Int
-  currency          String
-  status            String
-  paidAt            DateTime?
-  metadata          Json?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  id             String      @id @default(cuid())
+  title          String
+  slug           String      @unique
+  type           ProgramType @default(COURSE)
+  description    String?
+  targetAudience String?
+  launchText     String?
+  published      Boolean     @default(false)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  ctaUrl         String?
+  ctaLabel       String?
+  flyerMediaId   String?
+  flyer          Media?      @relation("ProgramFlyer", fields: [flyerMediaId], references: [id], onDelete: SetNull)
+  imageUrl       String?     // Preserved temporarily for backwards compatibility; plan to drop in future migration
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 }
 
 model AuditLog {
-  id          String   @id @default(cuid())
-  actorUserId String?
-  action      String
-  entityType  String
-  entityId    String
-  metadata    Json?
-  createdAt   DateTime @default(now())
-}
-
-model Video {
-  id              String   @id @default(cuid())
-  title           String
-  muxUploadId     String?  @unique
-  muxAssetId      String?  @unique
-  muxPlaybackId   String?  @unique
-  status          String   @default("preparing") // preparing, uploading, processing, ready, errored
-  durationSeconds Float?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  contents        Content[]
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
 }
 
 /// Key-value store for global CMS settings (e.g., site name, defaults)

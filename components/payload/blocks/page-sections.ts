@@ -1,0 +1,190 @@
+import {
+  BoldFeature,
+  BlockquoteFeature,
+  HeadingFeature,
+  ItalicFeature,
+  LinkFeature,
+  OrderedListFeature,
+  UnorderedListFeature,
+  lexicalEditor,
+} from "@payloadcms/richtext-lexical";
+import type { Block, Field } from "payload";
+import { safePageLink } from "@/components/payload/blocks/validation";
+
+function blockThumbnail(slug: string, label: string) {
+  return { url: `/admin/blocks/${slug}.svg`, alt: `${label} section preview` };
+}
+
+function sectionBlock(
+  slug: string,
+  label: string,
+  description: string,
+  fields: Field[],
+): Block {
+  return {
+    slug,
+    labels: { singular: label, plural: label },
+    admin: {
+      images: { thumbnail: blockThumbnail(slug, label) },
+      group: "Page sections",
+    },
+    fields: [
+      {
+        name: "sectionGuidance",
+        type: "ui",
+        admin: {
+          components: {
+            Field: {
+              path: "@/components/payload/blocks/section-guidance#SectionGuidance",
+              clientProps: { description },
+            },
+          },
+        },
+      },
+      ...fields,
+    ],
+  };
+}
+
+export const pageRichTextEditor = lexicalEditor({
+  features: [
+    HeadingFeature({ enabledHeadingSizes: ["h2", "h3", "h4"] }),
+    BoldFeature(),
+    ItalicFeature(),
+    OrderedListFeature(),
+    UnorderedListFeature(),
+    BlockquoteFeature(),
+    LinkFeature({
+      disableAutoLinks: true,
+      fields: ({ defaultFields }) => defaultFields.map((field) =>
+        field.name === "url" && field.type === "text"
+          ? { ...field, validate: safePageLink }
+          : field,
+      ),
+    }),
+  ],
+});
+
+export const linkFields: Field[] = [
+  { name: "label", type: "text", required: true, maxLength: 60, admin: { placeholder: "e.g. Explore stories" } },
+  { name: "url", type: "text", required: true, maxLength: 2048, validate: safePageLink, admin: { placeholder: "e.g. /explore or https://example.org" } },
+];
+
+export const mediaImage: Field = {
+  name: "image",
+  type: "upload",
+  relationTo: "media",
+  admin: { description: "Choose an image whose Media record includes descriptive alt text." },
+};
+
+export const PageSectionBlocks: Block[] = [
+  sectionBlock("hero", "Hero", "Lead with the page's main message and calls to action.", [
+    { name: "eyebrow", type: "text", maxLength: 80, admin: { placeholder: "e.g. Environmental education through stories" } },
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "The page's main message" } },
+    { name: "subheading", type: "textarea", required: true, maxLength: 400, admin: { placeholder: "Add a short, welcoming explanation.", rows: 3 } },
+    { name: "primaryLink", type: "group", fields: linkFields },
+    { name: "secondaryLink", type: "group", fields: linkFields },
+    mediaImage,
+  ]),
+  sectionBlock("richText", "Rich text", "Add formatted editorial copy with safe headings and links.", [
+    { name: "content", type: "richText", required: true, editor: pageRichTextEditor },
+  ]),
+  sectionBlock("textMedia", "Text and media", "Pair a heading and story with an image.", [
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "A clear section heading" } },
+    { name: "content", type: "richText", required: true, editor: pageRichTextEditor },
+    mediaImage,
+    { name: "imageSide", type: "select", required: true, defaultValue: "right", options: [
+      { label: "Left", value: "left" }, { label: "Right", value: "right" },
+    ] },
+  ]),
+  sectionBlock("featuredVideo", "Featured video", "Feature one published YouTube video.", [
+    { name: "video", type: "relationship", relationTo: "videos", required: true, filterOptions: { _status: { equals: "published" } } },
+  ]),
+  sectionBlock("videoRow", "Video row", "Show videos from a category or a hand-picked selection.", [
+    { name: "title", type: "text", required: true, maxLength: 120, admin: { placeholder: "e.g. Stories from our community" } },
+    { name: "source", type: "select", required: true, defaultValue: "category", options: [
+      { label: "Category", value: "category" }, { label: "Hand-picked videos", value: "selected" },
+    ] },
+    { name: "category", type: "relationship", relationTo: "categories", admin: { condition: (_, siblingData) => siblingData?.source === "category" } },
+    { name: "videos", type: "relationship", relationTo: "videos", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.source === "selected" } },
+    { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 4 },
+  ]),
+  sectionBlock("announcements", "Announcements", "Automatically show active published announcements.", [
+    { name: "maxItems", type: "number", required: true, min: 1, max: 6, defaultValue: 3 },
+  ]),
+  sectionBlock("programs", "Events and campaigns", "Place upcoming events, campaigns, or announcements on any page.", [
+    { name: "title", type: "text", maxLength: 120, admin: { placeholder: "Optional section heading" } },
+    { name: "programType", type: "select", required: true, options: [
+      { label: "Events", value: "events" }, { label: "Campaigns", value: "campaigns" },
+      { label: "Announcements", value: "announcements" }, { label: "Courses", value: "courses" },
+    ] },
+    { name: "selection", type: "select", required: true, defaultValue: "upcoming", options: [
+      { label: "Upcoming and active", value: "upcoming" }, { label: "Hand-picked", value: "selected" },
+    ] },
+    { name: "items", type: "relationship", relationTo: ["events", "campaigns", "announcements", "courses"], hasMany: true, admin: { condition: (_, siblingData) => siblingData?.selection === "selected" } },
+    { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 3 },
+  ]),
+  sectionBlock("faq", "FAQ", "Show selected questions or FAQs for a placement.", [
+    { name: "selection", type: "select", required: true, defaultValue: "placement", options: [
+      { label: "By placement", value: "placement" }, { label: "Hand-picked", value: "selected" },
+    ] },
+    { name: "placement", type: "select", hasMany: true, options: [
+      { label: "General", value: "general" }, { label: "Courses", value: "courses" },
+      { label: "Schools & Partners", value: "schools-partners" }, { label: "Get involved", value: "get-involved" },
+    ], admin: { condition: (_, siblingData) => siblingData?.selection === "placement" } },
+    { name: "items", type: "relationship", relationTo: "faq", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.selection === "selected" } },
+    { name: "maxItems", type: "number", required: true, min: 1, max: 20, defaultValue: 8 },
+  ]),
+  sectionBlock("testimonials", "Testimonials", "Show consent-confirmed published testimonials.", [
+    { name: "title", type: "text", maxLength: 120 },
+    { name: "selection", type: "select", required: true, defaultValue: "all", options: [
+      { label: "All published", value: "all" }, { label: "Hand-picked", value: "selected" },
+    ] },
+    { name: "items", type: "relationship", relationTo: "testimonials", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.selection === "selected" } },
+    { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 3 },
+  ]),
+  sectionBlock("logoStrip", "Partner logos", "Show published partner logos.", [
+    { name: "title", type: "text", maxLength: 120 },
+    { name: "logos", type: "relationship", relationTo: "logos", hasMany: true },
+    { name: "showAll", type: "checkbox", defaultValue: true, label: "Show all published logos when no selection is set" },
+  ]),
+  sectionBlock("schoolsPartners", "Schools and partners", "Explain the partnership offer and list its benefits.", [
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Working together for young people" } },
+    { name: "description", type: "textarea", required: true, maxLength: 500, admin: { placeholder: "Explain how schools and partners can collaborate.", rows: 3 } },
+    { name: "benefits", type: "array", required: true, minRows: 1, maxRows: 6, labels: { singular: "Benefit", plural: "Benefits" }, admin: { initCollapsed: true, components: { RowLabel: "@/components/payload/blocks/benefit-row-label#BenefitRowLabel" } }, fields: [
+      { name: "title", type: "text", required: true, maxLength: 80 },
+      { name: "text", type: "textarea", required: true, maxLength: 240 },
+    ] },
+    { name: "link", type: "group", fields: linkFields },
+  ]),
+  sectionBlock("newsletterCta", "Newsletter call to action", "Use TerraLearn's fixed newsletter form.", [
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Stay connected" } },
+    { name: "description", type: "textarea", required: true, maxLength: 300, admin: { placeholder: "Tell readers what they will receive.", rows: 3 } },
+    { name: "buttonLabel", type: "text", required: true, maxLength: 40, admin: { placeholder: "Subscribe" } },
+  ]),
+  sectionBlock("contactForm", "Contact form", "Use the fixed inquiry form; only presentation copy is editable.", [
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Contact our team" } },
+    { name: "description", type: "textarea", required: true, maxLength: 300, admin: { placeholder: "Let visitors know how to get in touch.", rows: 3 } },
+    { name: "buttonLabel", type: "text", required: true, maxLength: 40, admin: { placeholder: "Send inquiry" } },
+    { name: "successMessage", type: "textarea", required: true, maxLength: 240, admin: { placeholder: "Thank you for getting in touch." } },
+  ]),
+  sectionBlock("comingSoon", "Coming soon", "Explain a future program and optionally show the waitlist.", [
+    { name: "heading", type: "text", required: true, maxLength: 120 },
+    { name: "description", type: "textarea", required: true, maxLength: 400 },
+    { name: "showWaitlist", type: "checkbox", defaultValue: false },
+  ]),
+  sectionBlock("ctaBanner", "Call to action banner", "Close a page with one clear next step.", [
+    { name: "heading", type: "text", required: true, maxLength: 120 },
+    { name: "text", type: "textarea", required: true, maxLength: 300 },
+    { name: "link", type: "group", fields: linkFields },
+  ]),
+];
+
+export const PageSectionsField: Field = {
+  name: "sections",
+  type: "blocks",
+  label: "Page sections",
+  blocks: PageSectionBlocks,
+  maxRows: 40,
+  admin: { initCollapsed: true, isSortable: true },
+};

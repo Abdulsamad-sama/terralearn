@@ -1,0 +1,1003 @@
+@layer payload {
+  :root {
+    --base-body-size: 16;
+    --color-base-0: #ffffff;
+    --color-base-50: #f7faf7;
+    --color-base-100: #e4f1e8;
+    --color-base-150: #dce8df;
+    --color-base-200: #cbd9d0;
+    --color-base-300: #a9bdb1;
+    --color-base-500: #60756e;
+    --color-base-700: #31584b;
+    --color-base-800: #214638;
+    --color-base-900: #143b32;
+    --color-base-950: #102f28;
+    --color-base-1000: #0c241e;
+    --color-blue-50: #f3f8f4;
+    --color-blue-100: #e4f1e8;
+    --color-blue-200: #c6dfcf;
+    --color-blue-300: #9cc7ae;
+    --color-blue-400: #6ca889;
+    --color-blue-500: #398466;
+    --color-blue-600: #267453;
+    --color-blue-700: #176b52;
+    --color-blue-800: #145841;
+    --color-blue-900: #143b32;
+    --color-blue-950: #102f28;
+    --style-radius-s: 0.5rem;
+    --style-radius-m: 0.75rem;
+    --style-radius-l: 1rem;
+    --font-body: Ubuntu, var(--font-sans), Arial, sans-serif;
+    --font-mono: ui-monospace, monospace;
+  }
+
+  html {
+    font-size: 16px;
+  }
+}
+
+.terralearn-admin-logo {
+  display: block;
+  width: 12rem;
+  height: auto;
+}
+
+.terralearn-admin-icon {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+.terralearn-cms-help {
+  position: relative;
+  display: inline-grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: 999px;
+  color: var(--theme-text);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.terralearn-cms-help:hover,
+.terralearn-cms-help:focus-visible {
+  background: var(--theme-elevation-100);
+  outline: 2px solid var(--theme-success-500);
+  outline-offset: 2px;
+}
+
+.terralearn-cms-help__tooltip {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  color: var(--theme-text);
+  font-size: 0.875rem;
+  font-weight: 400;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.25rem);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.payload-seo-health__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.payload-seo-health__details {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.payload-seo-health__details ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payload-seo-health__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.terralearn-seo-health__good { color: var(--theme-success-500); }
+.terralearn-seo-health__improvement { color: var(--theme-warning-500); }
+.terralearn-seo-health__bad { color: var(--theme-error-500); }
+
+.terralearn-cms-help:hover .terralearn-cms-help__tooltip,
+.terralearn-cms-help:focus-visible .terralearn-cms-help__tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.terralearn-dashboard {
+  display: grid;
+  gap: 2rem;
+  padding-block: 1.5rem 3rem;
+  color: var(--theme-text);
+}
+
+.terralearn-dashboard__intro h1,
+.terralearn-cms-guide h1,
+.terralearn-invite-view h1 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--theme-elevation-900);
+}
+
+.terralearn-dashboard__intro > p:last-child,
+.terralearn-cms-guide header > p:last-child,
+.terralearn-invite-view header > p:last-child {
+  margin: 0;
+  color: var(--theme-elevation-600);
+}
+
+.terralearn-dashboard-eyebrow {
+  margin: 0;
+  color: var(--theme-success-700);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.terralearn-dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.terralearn-dashboard-metric,
+.terralearn-dashboard-panel,
+.terralearn-cms-guide__sections section,
+.terralearn-invite-form {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 1px 2px rgb(20 59 50 / 6%);
+}
+
+.terralearn-dashboard-metric {
+  display: grid;
+  min-height: 9rem;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.terralearn-dashboard-metric > p,
+.terralearn-dashboard-metric > span {
+  margin: 0;
+  color: var(--theme-elevation-600);
+  font-size: 1rem;
+}
+
+.terralearn-dashboard-metric__value {
+  width: fit-content;
+  color: var(--theme-elevation-900);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.terralearn-dashboard-metric__value:hover,
+.terralearn-dashboard-panel a:hover,
+.terralearn-cms-guide__toc a:hover {
+  color: var(--theme-success-700);
+  text-decoration: underline;
+}
+
+.terralearn-dashboard-panel {
+  padding: 1.25rem;
+}
+
+.terralearn-dashboard-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.terralearn-dashboard-panel h2,
+.terralearn-cms-guide__sections h2 {
+  margin: 0.25rem 0 0;
+  font-size: 1.25rem;
+  color: var(--theme-elevation-900);
+}
+
+.terralearn-dashboard-panel a,
+.terralearn-cms-guide__toc a,
+.terralearn-invite-form a {
+  color: var(--theme-success-700);
+  font-weight: 600;
+}
+
+.terralearn-dashboard-activity {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terralearn-dashboard-activity li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.terralearn-dashboard-activity li > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.terralearn-dashboard-activity span,
+.terralearn-dashboard-activity time,
+.terralearn-dashboard-empty,
+.terralearn-dashboard-panel--error p {
+  color: var(--theme-elevation-600);
+  font-size: 1rem;
+}
+
+.terralearn-dashboard-activity time {
+  flex: 0 0 auto;
+}
+
+.terralearn-dashboard-metric__error,
+.terralearn-invite-form__error {
+  color: var(--theme-error-700);
+}
+
+.terralearn-cms-guide {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 68rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.terralearn-cms-guide__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-50);
+}
+
+.terralearn-cms-guide__toc a {
+  font-size: 0.875rem;
+}
+
+.terralearn-cms-guide__sections {
+  display: grid;
+  gap: 1rem;
+}
+
+.terralearn-cms-guide__sections section {
+  scroll-margin-top: 2rem;
+  padding: 1.25rem;
+}
+
+.terralearn-cms-guide__sections p {
+  margin: 0.75rem 0 0;
+  color: var(--theme-elevation-700);
+  line-height: 1.65;
+}
+
+.terralearn-invite-action,
+.terralearn-invite-form button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--theme-success-700);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-success-700);
+  color: var(--theme-elevation-0);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.terralearn-invite-action:hover,
+.terralearn-invite-form button:hover:not(:disabled) {
+  background: var(--theme-success-800);
+  color: var(--theme-elevation-0);
+}
+
+.terralearn-invite-action:focus-visible,
+.terralearn-invite-form :is(input, select, button, a):focus-visible {
+  outline: 2px solid var(--theme-success-700);
+  outline-offset: 3px;
+}
+
+.terralearn-invite-view {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 48rem;
+  padding-block: 1.5rem 3rem;
+}
+
+.terralearn-invite-form {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.terralearn-invite-form label {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--theme-elevation-800);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.terralearn-invite-form input,
+.terralearn-invite-form select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-900);
+  font: inherit;
+}
+
+.terralearn-invite-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.terralearn-invite-form button {
+  min-width: 12rem;
+}
+
+.terralearn-invite-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.terralearn-invite-form__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.terralearn-admin-spinner {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: terralearn-admin-spin 700ms linear infinite;
+}
+
+.terralearn-admin-spinner-slot {
+  display: inline-grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+}
+
+.terralearn-admin-spinner-slot .terralearn-admin-spinner {
+  visibility: hidden;
+}
+
+.terralearn-admin-spinner-slot .terralearn-admin-spinner[data-visible] {
+  visibility: visible;
+}
+
+@keyframes terralearn-admin-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terralearn-cms-help__tooltip,
+  .terralearn-admin-spinner {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .terralearn-dashboard-activity li {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .terralearn-dashboard-panel__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* Responsive admin shell: keep Payload's permission-aware navigation and
+   make its desktop rail, mobile drawer, and workspace match the references. */
+html[data-theme="light"] {
+  --app-header-height: 4.5rem;
+}
+
+html[data-theme="light"] body {
+  background: var(--theme-elevation-50);
+  font-family: Ubuntu, var(--font-sans), Arial, sans-serif;
+}
+
+html[data-theme="light"] .app-header {
+  border-bottom: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .template-default .app-header {
+  display: none;
+}
+
+html[data-theme="light"] .terralearn-cms-back {
+  position: fixed;
+  top: 1rem;
+  left: 25rem;
+  z-index: 40;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  color: var(--theme-success-800);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html[data-theme="light"] .terralearn-cms-back:hover {
+  border-color: var(--theme-success-500);
+  background: var(--theme-success-50);
+}
+
+html[data-theme="light"] .terralearn-cms-back:focus-visible {
+  outline: 2px solid var(--theme-success-600);
+  outline-offset: 2px;
+}
+
+html[data-theme="light"] .app-header__content {
+  padding-inline: clamp(1rem, 2.5vw, 2rem);
+}
+
+html[data-theme="light"] .app-header__mobile-nav-toggler {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .template-default,
+html[data-theme="light"] .template-default--nav-open,
+html[data-theme="light"] .template-default--nav-hydrated,
+html[data-theme="light"] .template-default--nav-hydrated.template-default--nav-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+html[data-theme="light"] .template-default__nav-toggler-wrapper,
+html[data-theme="light"] .app-header__mobile-nav-toggler {
+  display: none;
+}
+
+html[data-theme="light"] .template-default .template-default__wrap {
+  min-width: 0;
+  padding-top: 3rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 4.25rem 16.5rem;
+  align-self: start;
+  width: 20.75rem;
+  height: 100dvh;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .terralearn-admin-nav[data-active-area="dashboard"],
+html[data-theme="light"] .terralearn-admin-nav[data-active-area="media"] {
+  grid-template-columns: 4.25rem 0;
+  width: 4.25rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__rail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem;
+  border-inline-end: 1px solid var(--theme-elevation-100);
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__brand,
+html[data-theme="light"] .terralearn-admin-nav__icon-link {
+  display: inline-flex;
+  width: 3rem;
+  min-width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--style-radius-m);
+  background: transparent;
+  color: var(--theme-elevation-600);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__brand img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__brand {
+  margin-bottom: 0.25rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__primary-links {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__icon-link svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__brand:hover,
+html[data-theme="light"] .terralearn-admin-nav__icon-link:hover {
+  background: var(--theme-elevation-50);
+  color: var(--theme-success-800);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__brand--active,
+html[data-theme="light"] .terralearn-admin-nav__icon-link--active {
+  background: var(--theme-success-100);
+  color: var(--theme-success-800);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .terralearn-admin-nav :is(a, button):focus-visible,
+html[data-theme="light"] .terralearn-admin-nav__search:focus-visible {
+  outline: 2px solid var(--theme-success-600);
+  outline-offset: 2px;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__account {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--theme-elevation-150);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel {
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.25rem 0.9rem;
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel[hidden] {
+  display: none;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel-heading h2 {
+  margin: 0;
+  color: var(--theme-elevation-900);
+  font-size: 1.125rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__count {
+  display: inline-grid;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  padding-inline: 0.3rem;
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-700);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__search-label {
+  display: block;
+  margin-bottom: 1.25rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__search {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__group {
+  margin-bottom: 1rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1rem 0 0.45rem;
+  color: var(--theme-elevation-500);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__links {
+  display: grid;
+  gap: 0.15rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__item {
+  display: flex;
+  min-height: 2.6rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--style-radius-s);
+  color: var(--theme-elevation-700);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__item[hidden] {
+  display: none;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__item-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 auto;
+  color: var(--theme-elevation-500);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__item:hover,
+html[data-theme="light"] .terralearn-admin-nav__item--active {
+  background: var(--theme-success-100);
+  color: var(--theme-success-800);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__item--active .terralearn-admin-nav__item-icon {
+  color: var(--theme-success-700);
+}
+
+html[data-theme="light"] .terralearn-admin-nav__mobile-subnav {
+  display: none;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__group-heading + .terralearn-admin-nav__links {
+  margin-top: 0.2rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading {
+  margin-top: 0;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__links {
+  margin-top: 0.4rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading + .terralearn-admin-nav__links {
+  margin-top: 0.2rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading:not(:first-child) {
+  margin-top: 1rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading {
+  margin-bottom: 0.4rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading:first-of-type {
+  margin-top: 0;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__panel > .terralearn-admin-nav__group-heading + .terralearn-admin-nav__links {
+  margin-bottom: 1rem;
+}
+
+html[data-theme="light"] .terralearn-admin-nav__mobile-subnav:empty {
+  display: none;
+}
+
+html[data-theme="light"] .search-bar {
+  border: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+}
+
+html[data-theme="light"] .collection-list .list-header__content,
+html[data-theme="light"] .collection-folder-list .list-header__content {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+html[data-theme="light"] .collection-list .list-header__title-actions,
+html[data-theme="light"] .collection-folder-list .list-header__title-actions {
+  justify-content: flex-end;
+  align-self: end;
+  margin-inline-start: auto;
+}
+
+html[data-theme="light"] .collection-list .list-header__actions .btn--style-primary,
+html[data-theme="light"] .collection-folder-list .list-header__actions .btn--style-primary {
+  --color: var(--theme-elevation-0);
+  --bg-color: var(--theme-success-700);
+  --hover-bg: var(--theme-success-800);
+  --hover-color: var(--theme-elevation-0);
+  --btn-border: 1px solid var(--theme-success-700);
+  --hover-btn-border: 1px solid var(--theme-success-800);
+  border-radius: var(--style-radius-s);
+  font-weight: 700;
+}
+
+html[data-theme="light"] .collection-list .table-wrap,
+html[data-theme="light"] .collection-folder-list .table-wrap {
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 2px 8px rgb(20 59 50 / 5%);
+}
+
+html[data-theme="light"] .folder-file-card {
+  border-color: var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  box-shadow: 0 2px 8px rgb(20 59 50 / 5%);
+}
+
+html[data-theme="light"] .terralearn-dashboard {
+  padding-block: clamp(1.25rem, 3vw, 2.5rem) 3rem;
+}
+
+html[data-theme="light"] .terralearn-dashboard-metric,
+html[data-theme="light"] .terralearn-dashboard-panel {
+  box-shadow: 0 2px 8px rgb(20 59 50 / 5%);
+}
+
+@media (max-width: 48rem) {
+  html[data-theme="light"] .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  html[data-theme="light"] .template-default,
+  html[data-theme="light"] .template-default--nav-open,
+  html[data-theme="light"] .template-default--nav-hydrated,
+  html[data-theme="light"] .template-default--nav-hydrated.template-default--nav-open {
+    display: block;
+    min-height: 100dvh;
+    padding-bottom: 4.5rem;
+  }
+
+  html[data-theme="light"] .template-default .template-default__wrap {
+    width: 100%;
+    min-width: 0;
+    padding-top: 1.5rem;
+  }
+
+  html[data-theme="light"] .terralearn-cms-back {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column-reverse;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    border: 0;
+    border-top: 1px solid var(--theme-elevation-200);
+    box-shadow: 0 -0.5rem 1.5rem rgb(16 47 40 / 10%);
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav[data-active-area="dashboard"],
+  html[data-theme="light"] .terralearn-admin-nav[data-active-area="media"] {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__rail {
+    display: grid;
+    height: 4.25rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    padding: 0.25rem 0.35rem;
+    border: 0;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__brand {
+    display: none;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__primary-links,
+  html[data-theme="light"] .terralearn-admin-nav__account {
+    display: contents;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__account {
+    padding: 0;
+    border: 0;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__icon-link {
+    width: 100%;
+    min-width: 0;
+    height: 3.5rem;
+    border-radius: var(--style-radius-s);
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__account .terralearn-admin-nav__icon-link,
+  html[data-theme="light"] .terralearn-admin-nav__account .nav__log-out {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--style-radius-s);
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__account .nav__log-out {
+    width: 100%;
+    height: 3.5rem;
+    color: var(--theme-elevation-600);
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__account .graphic-account {
+    display: block;
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__panel {
+    display: none;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__mobile-subnav {
+    display: none;
+    min-width: 0;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--theme-elevation-150);
+    background: var(--theme-elevation-0);
+    scrollbar-width: none;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__mobile-subnav::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav[data-active-area="content"] .terralearn-admin-nav__mobile-subnav,
+  html[data-theme="light"] .terralearn-admin-nav[data-active-area="settings"] .terralearn-admin-nav__mobile-subnav {
+    display: flex;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__mobile-subnav .terralearn-admin-nav__item {
+    min-height: 2.5rem;
+    flex: 0 0 auto;
+    gap: 0.4rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--theme-elevation-150);
+    background: var(--theme-elevation-0);
+    white-space: nowrap;
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__mobile-subnav .terralearn-admin-nav__item--active {
+    border-color: var(--theme-success-300);
+    background: var(--theme-success-100);
+  }
+
+  html[data-theme="light"] .terralearn-admin-nav__mobile-subnav .terralearn-admin-nav__item-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  html[data-theme="light"] .terralearn-dashboard {
+    gap: 1.25rem;
+  }
+
+  html[data-theme="light"] .terralearn-dashboard-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme="light"] .terralearn-dashboard-metric {
+    min-height: 7rem;
+  }
+
+  html[data-theme="light"] .terralearn-dashboard-panel,
+  html[data-theme="light"] .terralearn-dashboard-metric {
+    padding: 1rem;
+  }
+
+  html[data-theme="light"] .collection-list .list-header__content,
+  html[data-theme="light"] .collection-folder-list .list-header__content {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  html[data-theme="light"] .collection-list .list-header__actions,
+  html[data-theme="light"] .collection-folder-list .list-header__actions {
+    justify-content: flex-end;
+    width: 100%;
+  }
+}

@@ -3,7 +3,7 @@ import { PageInput } from '@/lib/validations/content';
 
 export async function getPublishedPageBySlug(slug: string) {
   return prisma.page.findFirst({
-    where: { slug, published: true },
+    where: { slug, status: 'PUBLISHED' },
   });
 }
 
@@ -13,14 +13,28 @@ export async function getAllPages() {
   });
 }
 
+import type { Prisma } from '@prisma/client';
+
 export async function createPage(data: PageInput) {
-  return prisma.page.create({ data });
+  const { sections, ...rest } = data;
+  delete (rest as { published?: boolean }).published;
+  return prisma.page.create({
+    data: {
+      ...rest,
+      sections: (sections ?? undefined) as Prisma.InputJsonValue | undefined,
+    },
+  });
 }
 
 export async function updatePage(id: string, data: Partial<PageInput>) {
+  const { sections, ...rest } = data;
+  delete (rest as { published?: boolean }).published;
   return prisma.page.update({
     where: { id },
-    data,
+    data: {
+      ...rest,
+      ...(sections !== undefined && { sections: (sections ?? undefined) as Prisma.InputJsonValue }),
+    },
   });
 }
 
