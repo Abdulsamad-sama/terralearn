@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { requireRole, requireAdmin, requireEditor } from "@/lib/auth-check";
+import { requireRole, requireAdmin, requireEditor } from "@/lib/_legacy/auth-check";
 import { auth } from "@/lib/auth";
 
 vi.mock("server-only", () => ({}));

@@ -62,7 +62,7 @@ export default buildConfig({
     },
     importMap: {
       baseDir: dirname,
-      importMapFile: path.resolve(dirname, "app/(payload)/cms/importMap.js"),
+      importMapFile: path.resolve(dirname, "app/(payload)/admin/importMap.js"),
     },
   },
   collections: applyCollectionPolicies([...phaseFourCollections, Roles], permissionResources),
@@ -97,9 +97,6 @@ export default buildConfig({
       },
     }),
   ],
-  routes: {
-    admin: "/cms",
-  },
   onInit: (payload) => seedSystemRoles(payload, permissionResources),
   serverURL: env.NEXT_PUBLIC_SERVER_URL,
   secret: env.PAYLOAD_SECRET,

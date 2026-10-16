@@ -15,7 +15,7 @@ import {
   getVideoListAction,
   getVideoItemAction,
   type VideoPickerItem,
-} from "@/app/(admin)/admin/videos/actions";
+} from "@/app/(admin)/_legacy/admin/videos/actions";
 import {
   VideoIcon,
   SearchIcon,

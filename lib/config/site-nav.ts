@@ -30,5 +30,5 @@ export const FOOTER_LINKS = [
 
 export const STAFF_LOGIN = {
   label: "Staff login",
-  href: "/login",
+  href: "/admin",
 } as const satisfies NavItem;

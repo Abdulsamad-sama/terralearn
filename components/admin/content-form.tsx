@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveContentAction } from "@/app/(admin)/admin/content/actions";
+import { saveContentAction } from "@/app/(admin)/_legacy/admin/content/actions";
 import { type ContentInput } from "@/lib/validations/content";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { Button } from "@/components/ui/button";

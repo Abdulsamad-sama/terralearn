@@ -1,11 +1,11 @@
-import { betterFetch } from "@better-fetch/fetch";
 import { getPayload } from "payload";
-import type { auth } from "@/lib/auth";
 import payloadConfig from "@/payload.config";
 import { NextResponse, type NextRequest } from "next/server";
 
-type Session = typeof auth.$Infer.Session;
-
+/**
+ * Root paths that are handled by explicit Next.js routes and should NOT be
+ * treated as Payload CMS page slugs.
+ */
 const nonCmsRootPaths = new Set([
   "admin",
   "api",
@@ -22,7 +22,7 @@ const nonCmsRootPaths = new Set([
   "schools-partners",
   "terms",
   "verify-email",
-  "cms",
+  // "cms" removed — admin is now at /admin
 ]);
 
 export async function proxy(request: NextRequest) {
@@ -30,6 +30,7 @@ export async function proxy(request: NextRequest) {
   const pathSegments = pathname.split("/").filter(Boolean);
   const rootSlug = pathSegments.length === 1 ? pathSegments[0] : undefined;
 
+  // Check CMS-managed single-segment paths (e.g. /partners, /get-involved)
   if (
     (request.method === "GET" || request.method === "HEAD") &&
     rootSlug !== undefined &&
@@ -55,33 +56,8 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Only /admin is protected — /dashboard no longer exists
-  if (!pathname.startsWith("/admin")) {
-    return NextResponse.next();
-  }
-
-  // Fetch session directly from the Better Auth API
-  const { data: session } = await betterFetch<Session>(
-    `${request.nextUrl.origin}/api/auth/get-session`,
-    {
-      headers: {
-        cookie: request.headers.get("cookie") || "",
-      },
-    },
-  );
-
-  if (!session) {
-    const callbackUrl = encodeURIComponent(`${request.nextUrl.pathname}${request.nextUrl.search}`);
-    return NextResponse.redirect(new URL(`/login?callbackUrl=${callbackUrl}`, request.url));
-  }
-
-  // Strictly protect /admin routes for ADMIN and EDITOR roles
-  if (pathname.startsWith("/admin")) {
-    if (session.user.role !== "ADMIN" && session.user.role !== "EDITOR") {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-  }
-
+  // /admin is handled by Payload's built-in auth — no middleware session check needed.
+  // Payload redirects unauthenticated requests to /admin/login automatically.
   return NextResponse.next();
 }
 

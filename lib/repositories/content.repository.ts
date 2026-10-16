@@ -1,6 +1,3 @@
-import { prisma } from '@/lib/prisma';
-import type { ContentInput } from '@/lib/validations/content';
-import type { Prisma } from '@prisma/client';
 import "server-only";
 import { getPayload, type Where } from "payload";
 import config from "@/payload.config";
@@ -25,22 +22,11 @@ function toPublicVideo(video: Video): PublicVideo {
   };
 }
 
-const defaultContentInclude = {
-  topics: {
-    include: {
-      topic: true,
-    },
-    orderBy: {
-      sortOrder: "asc" as const,
-    },
-  },
-  muxVideo: true,
-  externalVideo: true,
-  cover: true,
-  author: true,
-};
-
-export async function getPublishedContent(filters?: { categorySlug?: string; topicSlug?: string; featured?: boolean }): Promise<PublicVideo[]> {
+export async function getPublishedContent(filters?: {
+  categorySlug?: string;
+  topicSlug?: string;
+  featured?: boolean;
+}): Promise<PublicVideo[]> {
   try {
     const payload = await getPayload({ config });
     const conditions: Where[] = [{ _status: { equals: "published" } }];
@@ -64,16 +50,21 @@ export async function getPublishedContent(filters?: { categorySlug?: string; top
   }
 }
 
-export async function getFeaturedContent() {
+export async function getFeaturedContent(): Promise<PublicVideo[]> {
   return getPublishedContent({ featured: true });
 }
 
-export async function getContentBySlug(slug: string) {
+export async function getContentBySlug(slug: string): Promise<PublicVideo | null> {
   try {
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection: "videos",
-      where: { and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }] },
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          { _status: { equals: "published" } },
+        ],
+      },
       depth: 2,
       limit: 1,
       overrideAccess: false,
@@ -84,79 +75,4 @@ export async function getContentBySlug(slug: string) {
     console.error("Could not fetch the published Payload video.", error);
     return null;
   }
-}
-
-export async function getAllContent() {
-  return prisma.content.findMany({
-    include: defaultContentInclude,
-    orderBy: { createdAt: 'desc' },
-  });
-}
-
-export async function createContent(data: ContentInput) {
-  const { topicIds, ...rest } = data;
-  return prisma.content.create({
-    data: {
-      ...rest,
-      topics: topicIds
-        ? {
-            create: topicIds.map((topicId, index) => ({
-              topic: { connect: { id: topicId } },
-              sortOrder: index,
-            })),
-          }
-        : undefined,
-    } as Prisma.ContentUncheckedCreateInput,
-    include: defaultContentInclude,
-  });
-}
-
-export async function updateContent(id: string, data: Partial<ContentInput>) {
-  const { topicIds, ...rest } = data;
-  return prisma.content.update({
-    where: { id },
-    data: {
-      ...rest,
-      topics: topicIds
-        ? {
-            deleteMany: {},
-            create: topicIds.map((topicId, index) => ({
-              topic: { connect: { id: topicId } },
-              sortOrder: index,
-            })),
-          }
-        : undefined,
-    } as Prisma.ContentUncheckedUpdateInput,
-    include: defaultContentInclude,
-  });
-}
-
-export async function deleteContent(id: string) {
-  return prisma.content.delete({ where: { id } });
-}
-
-export async function publishContent(id: string) {
-  return prisma.content.update({
-    where: { id },
-    data: {
-      status: 'PUBLISHED',
-      publishedAt: new Date(),
-    },
-  });
-}
-
-export async function unpublishContent(id: string) {
-  return prisma.content.update({
-    where: { id },
-    data: {
-      status: 'ARCHIVED',
-    },
-  });
-}
-
-export async function featureContent(id: string, featured: boolean) {
-  return prisma.content.update({
-    where: { id },
-    data: { featured },
-  });
 }

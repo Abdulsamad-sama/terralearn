@@ -16,7 +16,7 @@ import {
   getMediaItemAction,
   getMediaUploadUrlAction,
   finalizeMediaUploadAction,
-} from "@/app/(admin)/admin/media/actions";
+} from "@/app/(admin)/_legacy/admin/media/actions";
 import { MEDIA_LIMITS, isAllowedImageMime, isAllowedDocMime } from "@/lib/validations/media";
 import type { MediaType } from "@prisma/client";
 import {

@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, LayoutDashboard } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
 import Image from "next/image";
-import { ADMIN_NAV, NavGroup } from "@/lib/config/admin-nav";
+import { ADMIN_NAV, NavGroup } from "@/lib/config/_legacy/admin-nav";
 import type { UserRole } from "@prisma/client";
 
 const GROUP_LABELS: Record<NavGroup, string> = {

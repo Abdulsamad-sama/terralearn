@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { savePage } from "@/app/(admin)/admin/pages/actions";
+import { savePage } from "@/app/(admin)/_legacy/admin/pages/actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 

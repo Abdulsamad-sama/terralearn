@@ -1,96 +1,115 @@
 # TerraLearn V1 — Developer & AI Agent Rules
 
 ## Scope guardrail
-V1 is a content platform + custom CMS. Student/school accounts, dashboards, enrollment, lessons/progress, certificates, access codes, payments, LMS and Paystack are out of scope.
+V1 is a content platform + Payload CMS. Student/school accounts, dashboards, enrollment, lessons/progress, certificates, access codes, payments, LMS and Paystack are out of scope.
+
+## Stack (post Phase 7 Payload migration)
+- **Next.js** App Router, Server Components preferred
+- **Payload CMS 3** — collections, globals, access policies, audit, auth
+- **PostgreSQL** accessed exclusively via Payload local API (`getPayload({ config })`)
+- **Better Auth** — REMOVED; Payload handles all CMS authentication
+- **Prisma** — REMOVED from active code; kept only by Mux webhook route until Mux removal is confirmed
+- **Cloudflare R2** — non-video media (images, covers, PDFs, docs)
+- **Mux** — video hosting, encoding, streaming, analytics (kept for now)
+- **Resend** — transactional email (newsletter, inquiries)
+- **PostHog** — privacy-conscious analytics
 
 ## Rules
-1. Prefer Server Components.
-2. Use Client Components only for browser interaction.
-3. Use Prisma for DB access.
-4. Validate all external/user input.
-5. Enforce authorization server-side.
-6. Mux = video; R2 = non-video.
-7. Resend = email; PostHog = analytics.
-8. Never expose secrets.
-9. Use migrations and indexes.
-10. Audit important CMS mutations.
-11. Public header: Explore, About, Impact, Schools & Partners, Courses, plus a 'Get involved' CTA to /get-involved. No sign-in or account links anywhere in the public UI. Staff log in at /login via a footer link.
+
+1. **Prefer Server Components.** Use `"use client"` only for browser interaction.
+2. **Use Payload local API for all DB access.** `getPayload({ config })` from `payload` package. Never use Prisma for new code.
+3. **Validate all external/user input with Zod.** Server actions and API endpoints return `ActionResult<T>`.
+4. **Enforce authorization server-side on every route, action, and API handler.** Use `access` policies in Payload collections. Hiding UI is never sufficient.
+5. **Mux = video; R2 = non-video files.** Never proxy video through Vercel.
+6. **Resend = email; PostHog = analytics.**
+7. **Never expose secrets or stack traces to clients.**
+8. **Use Payload migrations** for schema changes.
+9. **Audit important CMS mutations** using `writeAudit` from `@/components/payload/audit/write-audit`.
+10. **Public header**: Explore, About, Impact, Schools & Partners, Courses, plus "Get involved" CTA to `/get-involved`. No sign-in or account links in the public UI. Staff log in at `/admin` via a discreet footer link.
+
+## Authentication & Authorization (V1)
+- **Payload handles ALL CMS auth.** Admin login is at `/admin/login` (Payload built-in).
+- **Custom login page** at `/login` (old styled form): POSTs to Payload's `/api/users/login` REST endpoint. Google OAuth via `/api/auth/google` server-side flow.
+- **Forgot/reset password** routes at `/forgot-password` and `/reset-password` redirect to `/admin/forgot-password` and `/admin/reset-password` (Payload built-in).
+- **CMS roles**: `admin` and `editor` (Payload User roles, NOT Prisma UserRole enum). Check via `user.roles` array or Payload `access` functions.
+- `TeamMember` is a public team profile, not a system role.
+- No STUDENT or SCHOOL roles in V1. Public user registration is disabled.
+- A user cannot remove or deactivate their own access.
+- The last admin cannot be demoted or deactivated.
 
 ## Content & Video Library
-- A video is one item in a single video library (`Content` with `type = VIDEO`).
-- A video source is **Mux direct upload** OR **external link (YouTube)**. A video is **never a raw URL on Content**.
-- Everything else (home page slots, explore, topic pages, articles) REFERENCES library videos by id (`contentId`). Never hard-code a video or paste a video URL into a page or section.
-- Exactly one valid video source is required to publish: either `muxVideo` (status = `READY`) OR `externalVideo` (provider = `YOUTUBE`). Enforced via Zod publish schema and the server function `assertVideoSource`.
-- Video Player: YouTube uses a **click-to-load facade** (cover image + play button; no iframe until click, loaded from `https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1`). Mux player is used for Mux videos when status is READY. Define theme aspect tokens for 16:9 and 9:16 (Shorts); never use arbitrary aspect classes.
-- Articles support formats `EXPLAINER`, `HOW_TO`, `GUIDE`, `STORY`, `NEWS` authored via BlockNote, referencing library videos by `contentId` and Media images by `mediaId`.
+- A **Video** is a Payload `videos` collection document. Categories replace the old Topics concept (renamed for clarity; public URLs use `/categories/[slug]`).
+- Articles: `articles` collection (if implemented in future phases).
+- A single video library — no separate systems.
 
-## Pages
-Fixed slots for Home (`FEATURED_VIDEO { contentId }`, `VIDEO_ROW { topicId | contentIds[] }`, `ANNOUNCEMENTS`), approved section types for other pages. Never permit arbitrary imports, scripts or executable code.
+## Repositories
+Active Payload-backed repositories (use these):
+- `lib/repositories/content.repository.ts` — public video reads (explore, video detail)
+- `lib/repositories/payload-page.repository.ts` — CMS page reads
+- `lib/repositories/payload-program.repository.ts` — programs / announcements
+- `lib/repositories/payload-category.repository.ts` — categories
 
-## Publishing
-Explicit publish action only. Workflow: DRAFT → READY_FOR_REVIEW → PUBLISHED; CHANGES_REQUESTED returns to DRAFT; PUBLISHED → ARCHIVED.
+Dead legacy repositories (keep but do not import from active code):
+- `lib/repositories/{page,program,team,topic,media}.repository.ts` — Prisma-backed, inactive
 
-## API mutation contract
-Authenticate → authorize → validate → execute → audit where appropriate → predictable result. Every server action and API endpoint returns `ActionResult<T>`.
+## Public IA & URLs
+```
+/                      ← home
+/explore               ← video library
+/explore/[slug]        ← video detail
+/categories/[slug]     ← category filter (formerly /topics/[slug])
+/explore/topics/[slug] ← redirects to /categories/[slug]
+/about                 ← Payload page
+/impact                ← Payload page
+/partners              ← Payload page
+/get-involved          ← Payload page
+/courses               ← Payload page (coming soon waitlist)
+/privacy               ← Payload page
+/terms                 ← Payload page
+/contact               ← Payload page
+/login                 ← custom styled login (posts to Payload REST)
+/forgot-password       ← redirects to /admin/forgot-password
+/reset-password        ← redirects to /admin/reset-password
+/admin                 ← Payload CMS (staff only, discreet footer link)
+```
 
-## Webhooks
-Verify authenticity; handle retries/idempotency; avoid duplicate mutation; log actionable failures.
+## Styling
+- Tailwind CSS with tokens in `@theme` / `globals.css`.
+- Semantic tokens only: `bg-surface`, `text-ink`, `border-line`, etc.
+- No one-off arbitrary values, no hex codes inline.
+- All global styles in `app/globals.css` only.
+- Shared UI primitives in `src/components/ui/` (`Button`, `Card`, `Badge`, etc.).
 
-## AI coding workflow
-Inspect existing implementation first; reuse patterns (search for an existing type, schema, token, UI primitive or component before writing a new one); avoid new dependencies without need; preserve unrelated behavior; do not invent APIs/env vars; do not bypass auth; do not rewrite unrelated files; make the smallest safe change.
+## DO NOT
+- Do not import from `@prisma/client` or `lib/prisma` in new code.
+- Do not import from `lib/auth`, `lib/auth-client`, or `lib/auth-check` in new code.
+- Do not build new features using the dead legacy admin components in `app/(admin)/_legacy/`.
+- Do not add payment tables, webhooks, or Paystack integration (V1 deferred).
+- Do not make every component a Client Component.
+- Do not hard-code CMS-managed content.
+- Do not add dependencies without justification.
+- Do not put secrets in client code.
 
-## Admin navigation rules
-- The CMS sidebar, mobile drawer, page titles and route guards read one typed config (`src/config/admin-nav.ts`). Never hard-code admin links elsewhere.
-- `Videos` is the primary entry point while only videos exist; `Content` is hidden in the sidebar for now (route and nav config entry preserved for later).
-- Hiding a nav item is cosmetic. Every admin route, server action and API handler must still enforce the role server-side via `requireRole(...)`.
-- A new admin page needs: route, nav config entry, permission-matrix row in 03-CMS-Specification, server guard, and loading/empty/error states.
-- Courses & Events manages `Program` (coming-soon waitlist, events, campaigns, announcements); do not add an Event model or ticket registration.
-- Audit log UI shows human-readable entity labels, not raw IDs.
-
-## TypeScript rules
-**Compiler**
-- `strict: true` plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noFallthroughCasesInSwitch`. Never loosen `tsconfig` to make an error go away.
-- Use `import type` for type-only imports. Use the `@/` alias; no deep relative imports (`../../../`).
-
-**Banned without a written reason in the PR**
-- `any`, `@ts-ignore`, non-null assertion (`!`), and `as` casts used to silence the compiler.
-- If a type is genuinely unknown (request bodies, webhook payloads, JSON columns, CMS section JSON), type it `unknown` and narrow with a schema. `@ts-expect-error` is allowed only with a comment saying why.
-- Allowed: `as const` and `satisfies`.
-
-**One source of truth per type. Never redeclare.**
-- External/user input: one validation schema (Zod unless the repo already uses another) in `src/lib/validation/`. The TS type is `z.infer<typeof schema>`. The same schema validates on the server and drives form validation on the client.
-- Database shapes: derive from Prisma (`Prisma.ContentGetPayload<...>`). Do not hand-write a second copy of a model.
-- Enums: import Prisma enums (`ContentType`, `ArticleFormat`, workflow status, `UserRole`). Do not retype them as string literals.
-- Shared domain types that are not DB or input shapes live in `src/types/`. Component props live next to the component and are exported as `Props`.
-- Primitive-wrapping components extend `ComponentPropsWithoutRef<"element">` instead of re-listing HTML attributes.
-
-**Shared types every feature reuses**
-- `ActionResult<T>` = `{ ok: true; data: T } | { ok: false; error: { code: string; message: string; fieldErrors?: Record<string, string[]> } }`. Every API route and server action returns it. This is the "predictable result" in the mutation contract.
-- Page sections: a discriminated union on `type`, plus one registry `satisfies Record<SectionType, SectionDefinition>` so adding a section type without its component, schema and editor fails the build. Switches over unions end in `assertNever`.
-
-**Environment**
-- All env vars are parsed once in `src/env.ts` (server and client schemas separate). No `process.env` anywhere else. Server-only modules import `server-only`. Only validated vars appear in code; do not invent new ones.
-
-**Lint and CI** (enforced, not advisory)
-- `@typescript-eslint`: `no-explicit-any`, `no-non-null-assertion`, `consistent-type-imports`, `no-floating-promises`, `no-unused-vars`.
-- `typecheck` (`tsc --noEmit`) must pass before merge.
-
-## Styling rules (Tailwind CSS)
-**Global first. Style once, reuse everywhere.**
-1. **Tokens are the only source of design values.** Colors, fonts, type scale, spacing, radius, shadows, breakpoints and motion are defined once in the Tailwind theme: `@theme` in `app/globals.css` (Tailwind v4) or `theme.extend` in the Tailwind config (v3). Check which the repo uses before editing.
-2. **Use semantic token names, not raw palette values.** `bg-surface text-ink border-line`, not `bg-green-700` or `text-[#1a3d2b]`. Re-branding or adding a theme then means changing one file.
-3. **No one-off values.** No hex codes, no arbitrary values (`w-[413px]`, `mt-[13px]`, `text-[17px]`) in components. If the design needs a value that is not in the scale, add a token, then use it.
-4. **Global styles live only in `app/globals.css`**: base layer (typography, focus ring, reduced motion, selection), tokens, and a very small `@layer components` set. No CSS Modules, no per-component CSS files, no styled-jsx, no inline `style` (the one exception is passing a dynamic value as a CSS variable).
-5. **Reuse order:** token → shared UI primitive → existing component → new component. A new style or component is the last resort.
-6. **Shared primitives** live in `src/components/ui/` (e.g. `Button`, `Card`, `Badge`, `StatusBadge`, `Input`, `Container`, `Section`, `Heading`, `Prose`). They own variants, sizes, states (hover, focus-visible, disabled, loading, error) and accessibility. Variants are a typed map or the repo's existing variant helper; do not add a new dependency for it. The public site and the CMS share these primitives; the CMS may use a denser size variant, not a separate set.
-7. **Domain components compose primitives** (`ContentCard`, `TopicCard`, section components). They do not re-style them. If the same utility string appears in two places, extract it into a primitive.
-8. **Class merging goes through one `cn()` helper** (`src/lib/cn.ts`). Components accept `className` and merge it last.
-9. **`@apply` only where a component cannot be used**: rich-text output (`Prose`/BlockNote content) and third-party markup (Mux player, embeds). Everywhere else use a React component.
-10. **Never build class names dynamically.** `bg-${color}` is not seen by Tailwind and silently fails. Map a typed value to a full class string (`const align = { left: "text-left", center: "text-center" } satisfies Record<Align, string>`).
-11. **The CMS never supplies classes, CSS or arbitrary styles.** It supplies approved enum values (alignment, tone, width) that engineering maps to classes. This keeps "engineering controls layout and design tokens".
-12. **Layout consistency:** every page and section uses `Container` and `Section` for width and vertical rhythm. Responsive design is mobile-first using only theme breakpoints.
-13. **Accessibility lives in the system, not each page:** global `:focus-visible` ring, minimum tap target size on interactive primitives, `motion-reduce` variants for animation, contrast-checked color pairs in tokens, and status shown with text or icon, never color alone.
-14. **Formatting:** `prettier-plugin-tailwindcss` sorts classes. Do not hand-order them.
+## Adding an Admin CMS Feature
+1. Create/update the Payload collection or global in `components/payload/collections/` or `components/payload/globals/`.
+2. Add access policies in `components/payload/access/`.
+3. Register in `payload.config.ts`.
+4. Add any custom UI components to `components/admin/` (Payload custom components, not legacy CMS).
+5. Verify no new Prisma or Better Auth imports are introduced.
+6. Run `pnpm typecheck && pnpm lint && pnpm test && pnpm build`.
 
 ## Definition of Done
-Feature meets acceptance criteria; typecheck/build pass; auth/validation present; UI states handled; responsive/accessibility considered; appropriate tests; scope respected; docs updated when architecture changes; no `any`, `@ts-ignore` or unvalidated casts; types derived from schema/Prisma rather than duplicated; no raw hex, arbitrary Tailwind values or dynamically built class names; new UI built from shared tokens and primitives.
+A feature is complete only when:
+- Requirements are implemented.
+- TypeScript passes (`pnpm typecheck` — zero errors).
+- Lint passes (`pnpm lint` — zero errors).
+- Relevant tests pass.
+- Loading/error/empty states are handled.
+- Responsive behavior is verified.
+- Accessibility requirements are addressed.
+- Server-side validation exists for untrusted input.
+- Authorization is correct for protected features.
+- SEO is addressed for public pages.
+- No secrets are exposed.
+- No unnecessary dependency was added.
+- The final diff contains only intended changes.

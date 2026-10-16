@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveSettings } from "@/app/(admin)/admin/settings/actions";
+import { saveSettings } from "@/app/(admin)/_legacy/admin/settings/actions";
 import { Save, Loader2 } from "lucide-react";
 
 export function SettingsForm({ initialData }: { initialData: Record<string, string> }) {

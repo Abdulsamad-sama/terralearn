@@ -18,7 +18,7 @@ import {
   ExternalLinkIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { fetchYouTubeMetadataAction, createMuxUploadAction } from "@/app/(admin)/admin/videos/actions";
+import { fetchYouTubeMetadataAction, createMuxUploadAction } from "@/app/(admin)/_legacy/admin/videos/actions";
 import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 
 function YoutubeIcon({ className }: { className?: string }) {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Loader2, ImageIcon } from "lucide-react";
-import { saveProgramAction } from "@/app/(admin)/admin/programs/actions";
+import { saveProgramAction } from "@/app/(admin)/_legacy/admin/programs/actions";
 import { MediaPicker } from "@/components/admin/media-picker";
 import type { MediaPickerValue } from "@/components/admin/media-picker";
 import type { ProgramWithFlyer } from "@/lib/repositories/program.repository";

@@ -1,28 +1,16 @@
 import "server-only";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import type { UserRole } from "@prisma/client";
 
-export async function requireRole(...roles: UserRole[]): Promise<string> {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
-  const role = session.user.role as UserRole | null;
-  if (!role || !roles.includes(role)) redirect("/");
-  return session.user.id;
-}
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
 
 export async function getSession() {
-  const headersList = await headers();
-  return await auth.api.getSession({
-    headers: headersList,
-  });
+  return auth.api.getSession({ headers: await headers() });
 }
 
-export async function requireAdmin() {
-  return requireRole("ADMIN");
-}
-
-export async function requireEditor() {
-  return requireRole("ADMIN", "EDITOR");
+export async function requireEditor(): Promise<string> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+  if (session.user.role !== "ADMIN" && session.user.role !== "EDITOR") redirect("/");
+  return session.user.id;
 }

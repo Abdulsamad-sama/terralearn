@@ -5,11 +5,11 @@ import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Loader2, ImageIcon, ArrowUp, ArrowDown, Trash2, Video } from "lucide-react";
-import { saveTopicAction } from "@/app/(admin)/admin/topics/actions";
+import { saveTopicAction } from "@/app/(admin)/_legacy/admin/topics/actions";
 import { MediaPicker } from "@/components/admin/media-picker";
 import type { MediaPickerValue } from "@/components/admin/media-picker";
 import { VideoPicker } from "@/components/admin/video-picker";
-import type { VideoPickerItem } from "@/app/(admin)/admin/videos/actions";
+import type { VideoPickerItem } from "@/app/(admin)/_legacy/admin/videos/actions";
 import type { TopicWithVideos } from "@/lib/repositories/topic.repository";
 
 // ---------------------------------------------------------------------------
