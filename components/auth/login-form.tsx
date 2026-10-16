@@ -44,17 +44,16 @@ export function LoginForm() {
   };
 
   const handleGoogleSignIn = () => {
-    // Navigate to server-side Google OAuth initiation route
     router.push("/api/auth/google");
   };
 
   return (
     <>
       <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           Welcome back
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted">
           Sign in to your account
         </p>
       </div>
@@ -62,10 +61,10 @@ export function LoginForm() {
       <form className="mt-8 space-y-5" onSubmit={handleLogin} noValidate>
         {error && (
           <div
-            className="bg-red-50 border border-red-100 text-red-600 p-3 rounded-xl text-sm flex items-start gap-2"
+            className="bg-destructive/10 border border-destructive/20 text-destructive p-3 rounded-xl text-sm flex items-start gap-2"
             role="alert"
           >
-            <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
@@ -73,7 +72,7 @@ export function LoginForm() {
         <div className="space-y-4">
           <div>
             <label
-              className="block text-sm font-medium text-slate-700 mb-1.5"
+              className="block text-sm font-medium text-ink mb-1.5"
               htmlFor="email"
             >
               Email address
@@ -87,14 +86,14 @@ export function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 disabled:opacity-50"
+              className="w-full rounded-input border border-line bg-surface px-3.5 py-2.5 text-sm text-ink outline-none transition-all focus:border-green focus:ring-2 focus:ring-green/20 disabled:opacity-50"
             />
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label
-                className="block text-sm font-medium text-slate-700"
+                className="block text-sm font-medium text-ink"
                 htmlFor="password"
               >
                 Password
@@ -102,7 +101,7 @@ export function LoginForm() {
               {/* Link to Payload's built-in forgot-password page */}
               <Link
                 href="/admin/forgot-password"
-                className="text-xs font-medium text-teal-600 hover:text-teal-700 transition-colors"
+                className="text-xs font-medium text-green transition-colors hover:text-green/80"
               >
                 Forgot password?
               </Link>
@@ -116,14 +115,15 @@ export function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={loading}
-                className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition-all focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 disabled:opacity-50 pr-10"
+                className="w-full rounded-input border border-line bg-surface px-3.5 py-2.5 pr-10 text-sm text-ink outline-none transition-all focus:border-green focus:ring-2 focus:ring-green/20 disabled:opacity-50"
               />
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-muted transition-colors hover:text-ink"
                 onClick={() => setShowPassword(!showPassword)}
                 tabIndex={-1}
                 aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -140,7 +140,7 @@ export function LoginForm() {
             type="submit"
             disabled={loading}
             aria-busy={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-green text-white py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors hover:bg-green/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
           >
             {loading ? (
               <>
@@ -157,10 +157,10 @@ export function LoginForm() {
       <div className="mt-6">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
+            <div className="w-full border-t border-line" />
           </div>
           <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-3 text-slate-400">Or continue with</span>
+            <span className="bg-surface px-3 text-muted">Or continue with</span>
           </div>
         </div>
 
@@ -169,9 +169,9 @@ export function LoginForm() {
             type="button"
             disabled={loading}
             onClick={handleGoogleSignIn}
-            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-slate-700 py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full flex items-center justify-center gap-2.5 rounded-xl border border-line bg-surface text-ink py-2.5 px-4 text-sm font-semibold shadow-xs transition-colors hover:bg-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none"
           >
-            {/* Google "G" coloured logo */}
+            {/* Google "G" brand colours — fixed per Google brand guidelines, not ad-hoc */}
             <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
               <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
               <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
@@ -185,12 +185,12 @@ export function LoginForm() {
 
       {/* Surface OAuth error codes as friendly messages */}
       {searchParams.get("error") === "not_provisioned" && (
-        <p className="mt-4 text-center text-xs text-red-600">
+        <p className="mt-4 text-center text-xs text-destructive">
           Your Google account isn&apos;t linked to a CMS account. Ask an Admin to invite you first.
         </p>
       )}
       {searchParams.get("error") === "oauth_failed" && (
-        <p className="mt-4 text-center text-xs text-red-600">
+        <p className="mt-4 text-center text-xs text-destructive">
           Google sign-in failed. Please try again.
         </p>
       )}

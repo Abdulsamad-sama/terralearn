@@ -25,6 +25,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 import { CMSDashboard as CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d } from '@/components/admin/cms-dashboard'
 import { CMSGuide as CMSGuide_6ade12ce9bc170f4ad7b79faf5478814 } from '@/components/admin/cms-guide'
 import { InviteUserView as InviteUserView_98c5ddd2ec9431fd0165514f7aed2b62 } from '@/components/admin/invite-user-view'
+import { CMSLoginView as CMSLoginView_f812121636bf4b76675e2afdc4caa715 } from '@/components/admin/cms-login-view'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -56,5 +57,6 @@ export const importMap = {
   "@/components/admin/cms-dashboard#CMSDashboard": CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d,
   "@/components/admin/cms-guide#CMSGuide": CMSGuide_6ade12ce9bc170f4ad7b79faf5478814,
   "@/components/admin/invite-user-view#InviteUserView": InviteUserView_98c5ddd2ec9431fd0165514f7aed2b62,
+  "@/components/admin/cms-login-view#CMSLoginView": CMSLoginView_f812121636bf4b76675e2afdc4caa715,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

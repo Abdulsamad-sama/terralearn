@@ -175,7 +175,7 @@ export function ContentForm({
                   id="articleFormat"
                   value={articleFormat}
                   onChange={(e) => setArticleFormat(e.target.value as ArticleFormat)}
-                  className="w-full h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                  className="w-full h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <option value="">Select format...</option>
                   <option value="EXPLAINER">Explainer</option>
@@ -263,7 +263,7 @@ export function ContentForm({
                 defaultValue={initialData?.excerpt || ""}
                 rows={3}
                 placeholder="A compelling 1–2 sentence summary shown on exploration cards..."
-                className="w-full rounded-lg border border-line bg-surface p-3 text-sm text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="w-full rounded-lg border border-line bg-surface p-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 onChange={(e) => {
                   if (!seoDescTouched) {
                     const seoDescInput = document.getElementById("seoDescription") as HTMLTextAreaElement;
@@ -287,7 +287,7 @@ export function ContentForm({
                 defaultValue={initialData?.description || ""}
                 rows={6}
                 placeholder="Detailed summary or overview of the topic and what young learners will discover..."
-                className="w-full rounded-lg border border-line bg-surface p-3 text-sm text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="w-full rounded-lg border border-line bg-surface p-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               />
               {fieldErrors.description && (
                 <p className="text-xs text-destructive">{fieldErrors.description[0]}</p>
@@ -442,7 +442,7 @@ export function ContentForm({
             <select
               value={authorId}
               onChange={(e) => setAuthorId(e.target.value)}
-              className="w-full h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+              className="w-full h-9 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               <option value="">No author assigned</option>
               {availableAuthors.map((author) => (
@@ -527,7 +527,7 @@ export function ContentForm({
                 rows={3}
                 placeholder="Defaults to Excerpt"
                 maxLength={160}
-                className="w-full rounded-lg border border-line bg-surface p-2.5 text-xs text-ink outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="w-full rounded-lg border border-line bg-surface p-2.5 text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 onChange={() => setSeoDescTouched(true)}
               />
             </div>

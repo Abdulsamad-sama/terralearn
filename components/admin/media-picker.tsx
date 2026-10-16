@@ -536,7 +536,7 @@ export function MediaPicker({
 
                           {isSelected && (
                             <div className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-green text-paper shadow-xs">
-                              <CheckIcon className="h-3.5 w-3.5 stroke-[3]" />
+                              <CheckIcon className="h-3.5 w-3.5 stroke-3" />
                             </div>
                           )}
                         </div>
