@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { EyeOff, Eye } from "lucide-react";
 
 export function CreateFirstUserForm() {
   const [name, setName] = useState("");
@@ -30,7 +31,7 @@ export function CreateFirstUserForm() {
       if (!res.ok) {
         const msg =
           typeof body === "object" && body !== null && "errors" in body &&
-          Array.isArray((body as { errors: { message: string }[] }).errors)
+            Array.isArray((body as { errors: { message: string }[] }).errors)
             ? (body as { errors: { message: string }[] }).errors[0]?.message
             : typeof body === "object" && body !== null && "message" in body
               ? (body as { message: string }).message
@@ -107,7 +108,11 @@ export function CreateFirstUserForm() {
               <button type="button" onClick={() => setShowPw((v) => !v)}
                 aria-label={showPw ? "Hide password" : "Show password"}
                 style={s.eye}>
-                {showPw ? "🙈" : "👁"}
+                {showPw
+                  ? <EyeOff style={{ width: "1rem", height: "1rem" }} aria-hidden="true" />
+                  : <Eye style={{ width: "1rem", height: "1rem" }} aria-hidden="true" />
+                }
+
               </button>
             </div>
           </label>
@@ -125,7 +130,10 @@ export function CreateFirstUserForm() {
               <button type="button" onClick={() => setShowCf((v) => !v)}
                 aria-label={showCf ? "Hide password" : "Show password"}
                 style={s.eye}>
-                {showCf ? "🙈" : "👁"}
+                {showCf
+                  ? <EyeOff style={{ width: "1rem", height: "1rem" }} aria-hidden="true" />
+                  : <Eye style={{ width: "1rem", height: "1rem" }} aria-hidden="true" />
+                }
               </button>
             </div>
           </label>

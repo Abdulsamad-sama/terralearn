@@ -252,6 +252,8 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Read-only record of important content, user and role changes.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-logs".
  */
