@@ -182,85 +182,110 @@ function activeProgramWhere(): Where {
 }
 
 async function renderAnnouncements(block: BlockOf<"announcements">) {
-  const payload = await getPayload({ config });
-  const rows = await payload.find({ collection: "announcements", where: activeProgramWhere(), sort: "-startsAt", limit: block.maxItems, depth: 2, overrideAccess: false });
-  if (!rows.docs.length) return null;
-  return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">Announcements</h2><ProgramCards records={rows.docs} /></Container></section>;
+  try {
+    const payload = await getPayload({ config });
+    const rows = await payload.find({ collection: "announcements", where: activeProgramWhere(), sort: "-startsAt", limit: block.maxItems, depth: 2, overrideAccess: false });
+    if (!rows.docs.length) return null;
+    return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">Announcements</h2><ProgramCards records={rows.docs} /></Container></section>;
+  } catch (error) {
+    console.error("Could not render announcements block.", error);
+    return null;
+  }
 }
 
 async function renderPrograms(block: BlockOf<"programs">) {
-  const payload = await getPayload({ config });
-  const collection = block.programType;
-  let records: (Announcement | Event | Campaign | Course)[] = [];
-  if (block.selection === "selected") {
-    records = (block.items ?? []).flatMap((item) => {
-      const record = populated(item.value);
-      return record?._status === "published" && item.relationTo === collection ? [record] : [];
-    });
-  } else if (collection === "courses") {
-    const result = await payload.find({ collection: "courses", where: { _status: { equals: "published" } }, sort: "-updatedAt", limit: block.maxItems, depth: 2, overrideAccess: false });
-    records = result.docs;
-  } else {
-    const result = await payload.find({ collection, where: activeProgramWhere(), sort: "startsAt", limit: block.maxItems, depth: 2, overrideAccess: false });
-    records = result.docs;
+  try {
+    const payload = await getPayload({ config });
+    const collection = block.programType;
+    let records: (Announcement | Event | Campaign | Course)[] = [];
+    if (block.selection === "selected") {
+      records = (block.items ?? []).flatMap((item) => {
+        const record = populated(item.value);
+        return record?._status === "published" && item.relationTo === collection ? [record] : [];
+      });
+    } else if (collection === "courses") {
+      const result = await payload.find({ collection: "courses", where: { _status: { equals: "published" } }, sort: "-updatedAt", limit: block.maxItems, depth: 2, overrideAccess: false });
+      records = result.docs;
+    } else {
+      const result = await payload.find({ collection, where: activeProgramWhere(), sort: "startsAt", limit: block.maxItems, depth: 2, overrideAccess: false });
+      records = result.docs;
+    }
+    const titles = { events: "Upcoming events", campaigns: "Campaigns", announcements: "Announcements", courses: "Courses" } satisfies Record<typeof collection, string>;
+    const limited = records.slice(0, block.maxItems);
+    if (!limited.length) return null;
+    return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2><ProgramCards records={limited} /></Container></section>;
+  } catch (error) {
+    console.error("Could not render programs block.", error);
+    return null;
   }
-  const titles = { events: "Upcoming events", campaigns: "Campaigns", announcements: "Announcements", courses: "Courses" } satisfies Record<typeof collection, string>;
-  const limited = records.slice(0, block.maxItems);
-  if (!limited.length) return null;
-  return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2><ProgramCards records={limited} /></Container></section>;
 }
 
 async function renderFaq(block: BlockOf<"faq">) {
-  const payload = await getPayload({ config });
-  let items: Faq[] = [];
-  if (block.selection === "selected") {
-    items = (block.items ?? []).flatMap((item) => {
-      const faq = populated(item);
-      return faq?._status === "published" ? [faq] : [];
-    });
-  } else if (block.placement?.length) {
-    const result = await payload.find({ collection: "faq", where: { and: [{ _status: { equals: "published" } }, { placement: { in: block.placement } }] }, sort: "sortOrder", limit: block.maxItems, depth: 2, overrideAccess: false });
-    items = result.docs;
+  try {
+    const payload = await getPayload({ config });
+    let items: Faq[] = [];
+    if (block.selection === "selected") {
+      items = (block.items ?? []).flatMap((item) => {
+        const faq = populated(item);
+        return faq?._status === "published" ? [faq] : [];
+      });
+    } else if (block.placement?.length) {
+      const result = await payload.find({ collection: "faq", where: { and: [{ _status: { equals: "published" } }, { placement: { in: block.placement } }] }, sort: "sortOrder", limit: block.maxItems, depth: 2, overrideAccess: false });
+      items = result.docs;
+    }
+    items = items.slice(0, block.maxItems);
+    if (!items.length) return null;
+    return <section className="py-12 md:py-16"><Container className="max-w-3xl space-y-5"><h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2><div className="space-y-3">{items.map((faq) => <details key={faq.id} className="rounded-xl border border-line bg-card p-5"><summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary><div className="mt-4"><RichText value={faq.answer} /></div></details>)}</div></Container></section>;
+  } catch (error) {
+    console.error("Could not render FAQ block.", error);
+    return null;
   }
-  items = items.slice(0, block.maxItems);
-  if (!items.length) return null;
-  return <section className="py-12 md:py-16"><Container className="max-w-3xl space-y-5"><h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2><div className="space-y-3">{items.map((faq) => <details key={faq.id} className="rounded-xl border border-line bg-card p-5"><summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary><div className="mt-4"><RichText value={faq.answer} /></div></details>)}</div></Container></section>;
 }
 
 async function renderTestimonials(block: BlockOf<"testimonials">) {
-  const payload = await getPayload({ config });
-  let items: Testimonial[] = [];
-  if (block.selection === "selected") {
-    items = (block.items ?? []).flatMap((item) => {
-      const testimonial = populated(item);
-      return testimonial?._status === "published" && testimonial.consentConfirmed ? [testimonial] : [];
-    });
-  } else {
-    const result = await payload.find({ collection: "testimonials", where: { and: [{ _status: { equals: "published" } }, { consentConfirmed: { equals: true } }] }, sort: "sortOrder", limit: block.maxItems, depth: 2, overrideAccess: false });
-    items = result.docs;
+  try {
+    const payload = await getPayload({ config });
+    let items: Testimonial[] = [];
+    if (block.selection === "selected") {
+      items = (block.items ?? []).flatMap((item) => {
+        const testimonial = populated(item);
+        return testimonial?._status === "published" && testimonial.consentConfirmed ? [testimonial] : [];
+      });
+    } else {
+      const result = await payload.find({ collection: "testimonials", where: { and: [{ _status: { equals: "published" } }, { consentConfirmed: { equals: true } }] }, sort: "sortOrder", limit: block.maxItems, depth: 2, overrideAccess: false });
+      items = result.docs;
+    }
+    items = items.slice(0, block.maxItems);
+    if (!items.length) return null;
+    return <section className="bg-soft py-12 md:py-16"><Container className="space-y-6">{block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}<div className="grid gap-5 md:grid-cols-2">{items.map((item) => <Card key={item.id}><CardContent className="space-y-4 pt-5"><blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote><p className="font-semibold text-ink">{item.name}{item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}</p></CardContent></Card>)}</div></Container></section>;
+  } catch (error) {
+    console.error("Could not render testimonials block.", error);
+    return null;
   }
-  items = items.slice(0, block.maxItems);
-  if (!items.length) return null;
-  return <section className="bg-soft py-12 md:py-16"><Container className="space-y-6">{block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}<div className="grid gap-5 md:grid-cols-2">{items.map((item) => <Card key={item.id}><CardContent className="space-y-4 pt-5"><blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote><p className="font-semibold text-ink">{item.name}{item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}</p></CardContent></Card>)}</div></Container></section>;
 }
 
 async function renderLogoStrip(block: BlockOf<"logoStrip">) {
-  const payload = await getPayload({ config });
-  let items: Logo[] = (block.logos ?? []).flatMap((item) => {
-    const logo = populated(item);
-    return logo?._status === "published" ? [logo] : [];
-  });
-  if (!items.length && block.showAll) {
-    const result = await payload.find({ collection: "logos", where: { _status: { equals: "published" } }, sort: "sortOrder", limit: 50, depth: 2, overrideAccess: false });
-    items = result.docs;
+  try {
+    const payload = await getPayload({ config });
+    let items: Logo[] = (block.logos ?? []).flatMap((item) => {
+      const logo = populated(item);
+      return logo?._status === "published" ? [logo] : [];
+    });
+    if (!items.length && block.showAll) {
+      const result = await payload.find({ collection: "logos", where: { _status: { equals: "published" } }, sort: "sortOrder", limit: 50, depth: 2, overrideAccess: false });
+      items = result.docs;
+    }
+    if (!items.length) return null;
+    return <section className="py-10"><Container className="space-y-5">{block.title ? <h2 className="text-center text-2xl font-bold text-ink">{block.title}</h2> : null}<ul className="flex flex-wrap items-center justify-center gap-8">{items.map((item) => {
+      const logo = populated(item.logo);
+      if (!logo?.url) return null;
+      const image = <Image src={logo.url} alt={logo.altText ?? item.name} width={200} height={100} className="max-h-16 w-auto object-contain" />;
+      return <li key={item.id}>{item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>{image}</a> : image}</li>;
+    })}</ul></Container></section>;
+  } catch (error) {
+    console.error("Could not render logo strip block.", error);
+    return null;
   }
-  if (!items.length) return null;
-  return <section className="py-10"><Container className="space-y-5">{block.title ? <h2 className="text-center text-2xl font-bold text-ink">{block.title}</h2> : null}<ul className="flex flex-wrap items-center justify-center gap-8">{items.map((item) => {
-    const logo = populated(item.logo);
-    if (!logo?.url) return null;
-    const image = <Image src={logo.url} alt={logo.altText ?? item.name} width={200} height={100} className="max-h-16 w-auto object-contain" />;
-    return <li key={item.id}>{item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>{image}</a> : image}</li>;
-  })}</ul></Container></section>;
 }
 
 function renderSchoolsPartners(block: BlockOf<"schoolsPartners">) {
