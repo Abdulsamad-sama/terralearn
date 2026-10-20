@@ -4,7 +4,7 @@
 export const dynamic = "force-dynamic";
 
 import { type NextRequest, NextResponse } from "next/server";
-import { getPayload } from "payload";
+import { getPayload, jwtSign } from "payload";
 import config from "@/payload.config";
 import { env } from "@/lib/env";
 
@@ -83,11 +83,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       overrideAccess: true,
     });
 
-    let userId: number | string;
-
-    if (existing.docs.length > 0) {
-      userId = existing.docs[0]!.id;
-    } else {
+    if (existing.docs.length === 0) {
       // No existing user — only an Admin can pre-provision users.
       // Google OAuth cannot auto-create CMS accounts for security.
       return NextResponse.redirect(
@@ -95,25 +91,21 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       );
     }
 
-    // Generate a Payload token for this user
-    const tokenResult = await payload.find({
-      collection: "users",
-      where: { id: { equals: userId } },
-      limit: 1,
-      overrideAccess: true,
+    // Generate a Payload-compatible JWT directly — payload.login() validates
+    // the password field even with overrideAccess:true, which fails for OAuth
+    // users who have no password. jwtSign is Payload's own internal utility.
+    const user = existing.docs[0]!;
+    const TOKEN_EXPIRATION_SECONDS = 60 * 60 * 2; // 2 h, matches Payload default
+    const { token } = await jwtSign({
+      fieldsToSign: {
+        id: user.id,
+        email: user.email,
+        collection: "users",
+      },
+      secret: payload.secret,
+      tokenExpiration: TOKEN_EXPIRATION_SECONDS,
     });
-
-    if (!tokenResult.docs[0]) throw new Error("User not found after lookup");
-
-    // Use Payload's REST login endpoint to get a proper cookie-bearing response
-    // We do this by calling the local API with overrideAccess to generate a token
-    const loginRes = await payload.login({
-      collection: "users",
-      data: { email: googleUser.email, password: "" },
-      overrideAccess: true,
-    });
-
-    payloadToken = (loginRes as unknown as { token?: string }).token ?? null;
+    payloadToken = token;
   } catch (err) {
     console.error("[Google OAuth] Payload user error:", err);
     return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=auth_failed`);
