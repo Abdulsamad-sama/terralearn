@@ -35,11 +35,12 @@ function normalise_url() {
     -e 's/[?&]channel_binding=[^&]*//g' \
     -e 's/[?&]pgbouncer=[^&]*//g' \
     -e 's/[?&]connect_timeout=[^&]*//g')
-  # Re-attach needed SSL params
+  # Re-attach needed SSL params.
+  # sslrootcert=system uses the OS CA bundle and REQUIRES verify-full (not just require).
   if [[ "$url" == *"?"* ]]; then
-    url="${url}&sslmode=require&sslrootcert=system"
+    url="${url}&sslmode=verify-full&sslrootcert=system"
   else
-    url="${url}?sslmode=require&sslrootcert=system"
+    url="${url}?sslmode=verify-full&sslrootcert=system"
   fi
   echo "$url"
 }
