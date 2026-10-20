@@ -39,7 +39,7 @@ export const Home: GlobalConfig = {
       },
     },
     components: {
-      edit: {
+      elements: {
         beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
       },
     },

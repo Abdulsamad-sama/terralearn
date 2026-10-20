@@ -19,7 +19,7 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: "Content Manager",
     components: {
-      edit: {
+      elements: {
         beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
       },
     },
