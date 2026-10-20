@@ -1,3 +1,4 @@
+import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6 } from '@/components/admin/cms-guide-help-button'
 import { InviteUserAction as InviteUserAction_50a0381f7e9005ee568b4470110ed320 } from '@/components/admin/invite-user-action'
 import { BackToCollectionList as BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df } from '@/components/admin/back-to-collection-list'
 import { FetchVideoThumbnailButton as FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb } from '@/components/admin/fetch-video-thumbnail-button'
@@ -20,7 +21,6 @@ import { PageSEOHealth as PageSEOHealth_152864eb952dbee1d2d84b970be10fa2 } from 
 import { PayloadAdminNav as PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4 } from '@/components/admin/payload-admin-nav'
 import { TerraLearnAdminIcon as TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
 import { TerraLearnAdminLogo as TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
-import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6 } from '@/components/admin/cms-guide-help-button'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { CMSDashboard as CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d } from '@/components/admin/cms-dashboard'
 import { CMSGuide as CMSGuide_6ade12ce9bc170f4ad7b79faf5478814 } from '@/components/admin/cms-guide'
@@ -30,6 +30,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/components/admin/cms-guide-help-button#CMSGuideHelpButton": CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6,
   "@/components/admin/invite-user-action#InviteUserAction": InviteUserAction_50a0381f7e9005ee568b4470110ed320,
   "@/components/admin/back-to-collection-list#BackToCollectionList": BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df,
   "@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton": FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb,
@@ -52,7 +53,6 @@ export const importMap = {
   "@/components/admin/payload-admin-nav#PayloadAdminNav": PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminIcon": TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminLogo": TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060,
-  "@/components/admin/cms-guide-help-button#CMSGuideHelpButton": CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "@/components/admin/cms-dashboard#CMSDashboard": CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d,
   "@/components/admin/cms-guide#CMSGuide": CMSGuide_6ade12ce9bc170f4ad7b79faf5478814,

@@ -184,6 +184,7 @@ function activeProgramWhere(): Where {
 async function renderAnnouncements(block: BlockOf<"announcements">) {
   const payload = await getPayload({ config });
   const rows = await payload.find({ collection: "announcements", where: activeProgramWhere(), sort: "-startsAt", limit: block.maxItems, depth: 2, overrideAccess: false });
+  if (!rows.docs.length) return null;
   return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">Announcements</h2><ProgramCards records={rows.docs} /></Container></section>;
 }
 
@@ -204,7 +205,9 @@ async function renderPrograms(block: BlockOf<"programs">) {
     records = result.docs;
   }
   const titles = { events: "Upcoming events", campaigns: "Campaigns", announcements: "Announcements", courses: "Courses" } satisfies Record<typeof collection, string>;
-  return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2><ProgramCards records={records.slice(0, block.maxItems)} /></Container></section>;
+  const limited = records.slice(0, block.maxItems);
+  if (!limited.length) return null;
+  return <section className="py-12 md:py-16"><Container className="space-y-6"><h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2><ProgramCards records={limited} /></Container></section>;
 }
 
 async function renderFaq(block: BlockOf<"faq">) {

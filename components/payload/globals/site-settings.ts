@@ -16,7 +16,14 @@ const httpsUrl: Validate = (value) => {
 export const SiteSettings: GlobalConfig = {
   slug: "siteSettings",
   label: "Site Settings",
-  admin: { group: "Content Manager" },
+  admin: {
+    group: "Content Manager",
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
+  },
   fields: [
     { name: "siteName", type: "text", required: true, maxLength: 80, defaultValue: "TerraLearn", admin: { placeholder: "TerraLearn" } },
     { name: "tagline", type: "text", maxLength: 180, admin: { placeholder: "Stories for a brighter future" } },

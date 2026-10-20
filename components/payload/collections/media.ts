@@ -25,6 +25,11 @@ export const Media: CollectionConfig = {
     useAsTitle: "filename",
     defaultColumns: ["filename", "altText", "mimeType", "filesize"],
     listSearchableFields: ["filename", "altText"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   upload: {
     mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"],

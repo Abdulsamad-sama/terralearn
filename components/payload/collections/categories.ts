@@ -10,6 +10,11 @@ export const Categories: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "sortOrder", "_status", "updatedAt"],
     listSearchableFields: ["name", "slug"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   versions: { drafts: true },
   hooks: {

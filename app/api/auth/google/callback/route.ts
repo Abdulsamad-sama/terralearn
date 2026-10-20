@@ -1,6 +1,8 @@
 /**
  * Google OAuth callback — exchange code for identity, upsert Payload user, redirect.
  */
+export const dynamic = "force-dynamic";
+
 import { type NextRequest, NextResponse } from "next/server";
 import { getPayload } from "payload";
 import config from "@/payload.config";

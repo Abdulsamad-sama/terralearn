@@ -11,6 +11,11 @@ export const AuditLogs: CollectionConfig<"audit-logs"> = {
     useAsTitle: "entityLabel",
     defaultColumns: ["createdAt", "actorName", "action", "entityType", "entityLabel"],
     listSearchableFields: ["actorName", "action", "entityType", "entityLabel"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
     description: "Read-only record of important content, user and role changes.",
   },
   disableBulkDelete: true,

@@ -11,6 +11,11 @@ export const FAQ: CollectionConfig = {
     useAsTitle: "question",
     defaultColumns: ["question", "placement", "sortOrder", "_status", "updatedAt"],
     listSearchableFields: ["question"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   versions: { drafts: { autosave: false } },
   hooks: {

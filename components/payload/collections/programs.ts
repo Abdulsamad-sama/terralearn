@@ -11,6 +11,11 @@ function programCollection(slug: "announcements" | "events" | "campaigns" | "cou
       useAsTitle: "title",
       defaultColumns: ["title", "startsAt", "endsAt", "ctaUrl", "_status", "updatedAt"],
       listSearchableFields: ["title", "slug", "description"],
+      components: {
+        edit: {
+          beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+        },
+      },
       description: `${label} content. External registration links must use HTTPS.`,
     },
     versions: { drafts: true },

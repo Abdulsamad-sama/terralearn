@@ -174,7 +174,10 @@ export const Videos: CollectionConfig = {
     listSearchableFields: ["title", "slug", "providerVideoId"],
     components: {
       edit: {
-        beforeDocumentControls: ["@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton"],
+        beforeDocumentControls: [
+          "@/components/admin/cms-guide-help-button#CMSGuideHelpButton",
+          "@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton",
+        ],
       },
     },
   },

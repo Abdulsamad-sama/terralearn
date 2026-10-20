@@ -25,6 +25,11 @@ export const Testimonials: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "roleOrganization", "consentConfirmed", "sortOrder", "_status"],
     listSearchableFields: ["name", "roleOrganization", "quote"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   versions: { drafts: { autosave: false } },
   hooks: {

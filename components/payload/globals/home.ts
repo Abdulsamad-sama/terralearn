@@ -38,6 +38,11 @@ export const Home: GlobalConfig = {
         return preview.toString();
       },
     },
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   fields: [
     PageSectionsField,

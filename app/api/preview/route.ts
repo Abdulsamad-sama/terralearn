@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { draftMode } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPayload } from "payload";

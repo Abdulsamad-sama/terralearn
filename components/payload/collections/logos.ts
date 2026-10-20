@@ -23,6 +23,11 @@ export const Logos: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "logo", "sortOrder", "_status", "updatedAt"],
     listSearchableFields: ["name"],
+    components: {
+      edit: {
+        beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+      },
+    },
   },
   versions: { drafts: { autosave: false } },
   hooks: {

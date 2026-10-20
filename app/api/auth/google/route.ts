@@ -2,6 +2,8 @@
  * Google OAuth initiation route.
  * GET /api/auth/google → redirects to Google consent screen with a CSRF state cookie.
  */
+export const dynamic = "force-dynamic";
+
 import { NextResponse } from "next/server";
 import { env } from "@/lib/env";
 

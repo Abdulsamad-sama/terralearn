@@ -70,6 +70,11 @@ export function createRolesCollection(resources: readonly PermissionResource[]):
       group: "Settings",
       useAsTitle: "name",
       defaultColumns: ["name", "description", "isSystem", "updatedAt"],
+      components: {
+        edit: {
+          beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
+        },
+      },
       description: "Admin permissions are fixed. The Editor role is editable.",
     },
     access: {
