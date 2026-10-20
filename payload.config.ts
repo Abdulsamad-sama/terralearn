@@ -58,6 +58,7 @@ export default buildConfig({
         dashboard: { Component: "@/components/admin/cms-dashboard#CMSDashboard" },
         guide: { Component: "@/components/admin/cms-guide#CMSGuide", path: "/guide", exact: true },
         inviteUser: { Component: "@/components/admin/invite-user-view#InviteUserView", path: "/invite-user", exact: true },
+        setPassword: { Component: "@/components/admin/set-password-view#SetPasswordView", path: "/reset/:token", exact: true },
         login: { Component: "@/components/admin/cms-login-view#CMSLoginView" },
       },
     },
