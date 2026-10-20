@@ -24,6 +24,26 @@ source <(grep -E '^(PAYLOAD_DATABASE_URL|DATABASE_URL)=' "$ENV_FILE" | sed 's/^/
 
 LOCAL_URL="${PAYLOAD_DATABASE_URL:?PAYLOAD_DATABASE_URL not set in .env.local}"
 
+# Normalise SSL params: pg_dump needs sslrootcert=system (uses OS trusted roots)
+# instead of verify-full which requires ~/.postgresql/root.crt
+function normalise_url() {
+  local url="$1"
+  # Strip any existing sslmode, sslrootcert, channel_binding, pgbouncer params
+  url=$(echo "$url" | sed \
+    -e 's/[?&]sslmode=[^&]*//g' \
+    -e 's/[?&]sslrootcert=[^&]*//g' \
+    -e 's/[?&]channel_binding=[^&]*//g' \
+    -e 's/[?&]pgbouncer=[^&]*//g' \
+    -e 's/[?&]connect_timeout=[^&]*//g')
+  # Re-attach needed SSL params
+  if [[ "$url" == *"?"* ]]; then
+    url="${url}&sslmode=require&sslrootcert=system"
+  else
+    url="${url}?sslmode=require&sslrootcert=system"
+  fi
+  echo "$url"
+}
+
 # ── Prompt for production URL ─────────────────────────────────────────────────
 echo ""
 echo "╔══════════════════════════════════════════════════════════════╗"
@@ -97,6 +117,8 @@ CMS_TABLES=(
 )
 
 DUMP_FILE="/tmp/terralearn-cms-dump-$(date +%Y%m%d-%H%M%S).sql"
+PG_LOCAL_URL=$(normalise_url "$LOCAL_URL")
+PG_PROD_URL=$(normalise_url "$PROD_URL")
 
 echo ""
 echo "⏳  Dumping ${#CMS_TABLES[@]} table groups from local branch…"
@@ -114,7 +136,7 @@ pg_dump \
   --column-inserts \
   --on-conflict-do-nothing \
   "${TABLE_FLAGS[@]}" \
-  "$LOCAL_URL" \
+  "$PG_LOCAL_URL" \
   -f "$DUMP_FILE" 2>/dev/null || {
     # Fall back: dump all tables with data only (pg_dump will skip missing ones)
     echo "⚠️   Selective dump failed — falling back to full data dump"
@@ -128,7 +150,7 @@ pg_dump \
       --exclude-table="audit_logs" \
       --exclude-table="payload_migrations" \
       --exclude-table="payload_preferences" \
-      "$LOCAL_URL" \
+      "$PG_LOCAL_URL" \
       -f "$DUMP_FILE"
   }
 
@@ -147,7 +169,7 @@ fi
 
 echo ""
 echo "⏳  Restoring to production…"
-psql "$PROD_URL" -f "$DUMP_FILE" -v ON_ERROR_STOP=0 2>&1 | grep -E "ERROR|WARNING|^psql:" || true
+psql "$PG_PROD_URL" -f "$DUMP_FILE" -v ON_ERROR_STOP=0 2>&1 | grep -E "ERROR|WARNING|^psql:" || true
 
 echo ""
 echo "✅  Done! Check production CMS to verify your content."
