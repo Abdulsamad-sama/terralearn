@@ -11,7 +11,7 @@ import type { Page } from "@/payload-types";
 export const validatePageSlug: CollectionBeforeValidateHook<Page> = async ({ data, operation, originalDoc, req }) => {
   if (!data) return data;
   let slug = data.slug ?? originalDoc?.slug;
-  if (operation === "create" && originalDoc) {
+  if (operation === "create" && originalDoc && originalDoc.slug && !data.slug) {
     const sourceSlug = originalDoc.slug;
     if (typeof sourceSlug !== "string") throw new APIError("The source page has no valid slug to duplicate.", 400);
     const matchingPages = await req.payload.find({

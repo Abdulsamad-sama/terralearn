@@ -26,9 +26,17 @@ function requirePayloadDatabaseUrl(): string {
     }
   }
 
+  if (!payloadDatabaseUrl.port) {
+    payloadDatabaseUrl.port = "5432";
+  }
+
   const sslMode = payloadDatabaseUrl.searchParams.get("sslmode");
-  if (sslMode && ["prefer", "require", "verify-ca"].includes(sslMode)) {
-    payloadDatabaseUrl.searchParams.set("sslmode", "verify-full");
+  if (!sslMode) {
+    payloadDatabaseUrl.searchParams.set("sslmode", "require");
+  }
+
+  if (!payloadDatabaseUrl.searchParams.has("uselibpqcompat")) {
+    payloadDatabaseUrl.searchParams.set("uselibpqcompat", "true");
   }
 
   return payloadDatabaseUrl.toString();

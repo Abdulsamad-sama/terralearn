@@ -4,6 +4,7 @@ import * as migration_20261015_024602_phase3_programs_audience from './20261015_
 import * as migration_20261015_042145_phase4_pages_home_blocks from './20261015_042145_phase4_pages_home_blocks';
 import * as migration_20261015_084042_page_foundation_drafts from './20261015_084042_page_foundation_drafts';
 import * as migration_20261020_100759 from './20261020_100759';
+import * as migration_20261110_183000_add_navigation_global from './20261110_183000_add_navigation_global';
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20261020_100759.up,
     down: migration_20261020_100759.down,
     name: '20261020_100759'
+  },
+  {
+    up: migration_20261110_183000_add_navigation_global.up,
+    down: migration_20261110_183000_add_navigation_global.down,
+    name: '20261110_183000_add_navigation_global',
   },
 ];

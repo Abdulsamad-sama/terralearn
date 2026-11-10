@@ -12,14 +12,22 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Container } from "@/components/ui/Container";
-import { SITE_NAV, SITE_CTA } from "@/lib/config/site-nav";
+import type { NavigationData } from "@/lib/repositories/navigation.repository";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 
+const DEFAULT_NAVIGATION: NavigationData = {
+  headerItems: [],
+  cta: { label: "Get involved", url: "/get-involved" },
+  footerLinks: [],
+};
+
 export default function Header({
   settings = { siteName: "TerraLearn", logoUrl: null },
+  navigation = DEFAULT_NAVIGATION,
 }: {
   settings?: { siteName: string; logoUrl: string | null };
+  navigation?: NavigationData;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -61,12 +69,12 @@ export default function Header({
 
           {/* Desktop Navigation */}
           <nav aria-label="Main navigation" className="hidden lg:flex gap-6 items-center flex-1 justify-end">
-            {SITE_NAV.map((item) => {
-              const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            {navigation.headerItems.map((item) => {
+              const isActive = pathname === item.url || pathname.startsWith(`${item.url}/`);
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  key={item.url}
+                  href={item.url}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "text-sm font-bold transition-colors min-h-[44px] flex items-center px-1",
@@ -78,13 +86,13 @@ export default function Header({
               );
             })}
             <Link
-              href={SITE_CTA.href}
+              href={navigation.cta.url}
               className={buttonVariants({
                 variant: "default",
                 className: "rounded-full px-5 py-2.5 font-bold text-sm ml-2",
               })}
             >
-              {SITE_CTA.label}
+              {navigation.cta.label}
             </Link>
           </nav>
 
@@ -105,12 +113,12 @@ export default function Header({
                 <div>
                   <SheetTitle className="text-lg font-bold text-ink mb-6">Navigation</SheetTitle>
                   <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
-                    {SITE_NAV.map((item) => {
-                      const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    {navigation.headerItems.map((item) => {
+                      const isActive = pathname === item.url || pathname.startsWith(`${item.url}/`);
                       return (
                         <Link
-                          key={item.href}
-                          href={item.href}
+                          key={item.url}
+                          href={item.url}
                           onClick={() => setOpen(false)}
                           aria-current={isActive ? "page" : undefined}
                           className={cn(
@@ -127,14 +135,14 @@ export default function Header({
 
                 <div className="pt-6 border-t border-line mt-auto">
                   <Link
-                    href={SITE_CTA.href}
+                    href={navigation.cta.url}
                     onClick={() => setOpen(false)}
                     className={buttonVariants({
                       variant: "default",
                       className: "w-full justify-center rounded-full py-3.5 font-bold text-base min-h-[44px]",
                     })}
                   >
-                    {SITE_CTA.label}
+                    {navigation.cta.label}
                   </Link>
                 </div>
               </SheetContent>

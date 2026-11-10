@@ -124,10 +124,12 @@ export interface Config {
   globals: {
     home: Home;
     siteSettings: SiteSetting;
+    navigation: Navigation;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
   };
   locale: null;
   widgets: {
@@ -214,6 +216,7 @@ export interface Role {
           | 'inquiries'
           | 'logos'
           | 'media'
+          | 'navigation'
           | 'pages'
           | 'siteSettings'
           | 'subscribers'
@@ -1705,6 +1708,32 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  headerItems: {
+    label: string;
+    url: string;
+    page?: (number | null) | Page;
+    id?: string | null;
+  }[];
+  cta: {
+    label: string;
+    url: string;
+    page?: (number | null) | Page;
+  };
+  footerLinks: {
+    label: string;
+    url: string;
+    page?: (number | null) | Page;
+    id?: string | null;
+  }[];
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
@@ -1909,6 +1938,38 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerText?: T;
   logo?: T;
   defaultShareImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  headerItems?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        page?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        page?: T;
+      };
+  footerLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        page?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

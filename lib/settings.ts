@@ -19,7 +19,7 @@ export type SiteSettings = {
   defaultShareImageUrl: string | null;
 };
 
-const DEFAULT_SETTINGS: SiteSettings = {
+export const DEFAULT_SETTINGS: SiteSettings = {
   siteName: "TerraLearn",
   defaultSeoTitle: "TerraLearn — Learn through stories",
   defaultSeoDesc: "TerraLearn makes environmental and developmental education engaging, accessible and relevant to young people through powerful stories and media.",
@@ -29,14 +29,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
   adminNotificationEmail: null,
   requireApprovalForPublish: true,
   enableMuxUploads: false,
-  footerText: "Environmental and developmental education through storytelling.",
-  socialLinks: [
-    { label: "Facebook", url: "https://www.facebook.com/Terralearnhub/" },
-    { label: "Instagram", url: "https://www.instagram.com/terralearnhub/" },
-    { label: "TikTok", url: "https://www.tiktok.com/@terralearn__" },
-    { label: "YouTube", url: "https://www.youtube.com/@terralearnhub" },
-    { label: "LinkedIn", url: "https://www.linkedin.com/company/terra-learn/" },
-  ],
+  footerText: null,
+  socialLinks: [],
   defaultShareImageUrl: null,
 };
 
@@ -84,7 +78,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     logoUrl: logo?.url ?? null,
     supportEmail: settings.contactEmail ?? null,
     footerText: settings.footerText ?? null,
-    socialLinks: (settings.socialLinks?.length ? settings.socialLinks : DEFAULT_SETTINGS.socialLinks).flatMap((item) =>
+    socialLinks: (settings.socialLinks ?? []).flatMap((item) =>
       typeof item.label === "string" && typeof item.url === "string"
         ? [{ label: item.label, url: item.url }]
         : [],

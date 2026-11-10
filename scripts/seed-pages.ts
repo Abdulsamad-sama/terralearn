@@ -1,3 +1,6 @@
+import dns from "node:dns";
+dns.setDefaultResultOrder("ipv4first");
+
 import { getPayload } from "payload";
 import { config as loadDotEnv } from "dotenv";
 import type { Home, Page } from "@/payload-types";
@@ -24,6 +27,7 @@ function richText(blocks: RichTextBlock[]) {
           return {
             type: "list",
             listType: "bullet",
+            tag: "ul",
             direction: null,
             format: "",
             indent: 0,
@@ -250,8 +254,15 @@ const pages: SeedPage[] = [
     metaTitle: "Contact",
     metaDescription: "Get in touch with TerraLearn.",
     sections: [
+      {
+        blockType: "hero",
+        heading: "Let's collaborate.",
+        subheading: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you.",
+        primaryLink: { label: "Explore stories", url: "/explore" },
+        secondaryLink: { label: "Get involved", url: "/get-involved" },
+      },
       { blockType: "richText", content: richText([
-        { type: "paragraph", text: "Are you a school administrator, potential partner, or NGO? We'd love to hear from you. Fill out the form, and a member of our team will get back to you shortly." },
+        { type: "paragraph", text: "Fill out the form below or reach out directly, and a member of our team will get back to you shortly." },
         { type: "heading", tag: "h4", text: "General Inquiries" },
         { type: "link", text: "hello@terralearn.org", url: "mailto:hello@terralearn.org" },
         { type: "heading", tag: "h2", text: "Connect With Us" },
@@ -269,7 +280,15 @@ const pages: SeedPage[] = [
     slug: "privacy",
     metaTitle: "Privacy Policy | TerraLearn",
     metaDescription: "Privacy Policy for TerraLearn.",
-    sections: [{ blockType: "richText", content: richText([
+    sections: [
+      {
+        blockType: "hero",
+        heading: "Privacy Policy",
+        subheading: "How TerraLearn collects, protects, and respects your personal data.",
+        primaryLink: { label: "Explore stories", url: "/explore" },
+        secondaryLink: { label: "Contact us", url: "/contact" },
+      },
+      { blockType: "richText", content: richText([
       { type: "paragraph", text: "Last updated: October 15, 2026" },
       { type: "heading", tag: "h3", text: "1. Introduction" },
       { type: "paragraph", text: "Welcome to TerraLearn. We respect your privacy and are committed to protecting your personal data. This privacy policy will inform you as to how we look after your personal data when you visit our website and tell you about your privacy rights." },
@@ -300,7 +319,15 @@ const pages: SeedPage[] = [
     slug: "terms",
     metaTitle: "Terms of Service | TerraLearn",
     metaDescription: "Terms of Service for TerraLearn.",
-    sections: [{ blockType: "richText", content: richText([
+    sections: [
+      {
+        blockType: "hero",
+        heading: "Terms of Service",
+        subheading: "The rules, guidelines, and terms governing your use of TerraLearn.",
+        primaryLink: { label: "Contact us", url: "/contact" },
+        secondaryLink: { label: "Explore stories", url: "/explore" },
+      },
+      { blockType: "richText", content: richText([
       { type: "paragraph", text: "Last updated: October 15, 2026" },
       { type: "heading", tag: "h3", text: "1. Agreement to Terms" },
       { type: "paragraph", text: "By accessing our website at terralearn.org, you are agreeing to be bound by these terms of service, all applicable laws and regulations, and agree that you are responsible for compliance with any applicable local laws." },
@@ -366,7 +393,24 @@ async function main() {
       const existing = await payload.find({ collection: "pages", where: { slug: { equals: page.slug } }, limit: 1, depth: 0, overrideAccess: true });
       if (existing.docs[0]) {
         existingPages += 1;
-        console.info(`${dryRun ? "Would skip existing" : "Skipped existing"} page: /${page.slug}`);
+        if (existing.docs[0]._status !== "published" && !dryRun) {
+          await payload.update({
+            collection: "pages",
+            id: existing.docs[0].id,
+            data: {
+              title: page.title,
+              sections: page.sections,
+              seo: { metaTitle: page.metaTitle, metaDescription: page.metaDescription },
+              _status: "published",
+            },
+            draft: false,
+            overrideAccess: true,
+            context: { skipAudit: true, skipRevalidate: true },
+          });
+          console.info(`Published draft page: /${page.slug}`);
+        } else {
+          console.info(`${dryRun ? "Would skip existing" : "Skipped existing"} page: /${page.slug}`);
+        }
         continue;
       }
       if (dryRun) {
@@ -381,6 +425,7 @@ async function main() {
           slug: page.slug,
           sections: page.sections,
           seo: { metaTitle: page.metaTitle, metaDescription: page.metaDescription },
+          _status: "published",
         },
         draft: false,
         overrideAccess: true,
@@ -406,6 +451,74 @@ async function main() {
         });
         console.info("Created published Home global for local verification.");
       }
+
+      const settings = await payload.findGlobal({ slug: "siteSettings", depth: 0, overrideAccess: true });
+      const settingsUpdates: Record<string, unknown> = {};
+      if (!settings.footerText) {
+        settingsUpdates.footerText = "Environmental and developmental education through storytelling.";
+      }
+      if (!settings.socialLinks?.length) {
+        settingsUpdates.socialLinks = [
+          { label: "Facebook", url: "https://www.facebook.com/Terralearnhub/" },
+          { label: "Instagram", url: "https://www.instagram.com/terralearnhub/" },
+          { label: "TikTok", url: "https://www.tiktok.com/@terralearn__" },
+          { label: "YouTube", url: "https://www.youtube.com/@terralearnhub" },
+          { label: "LinkedIn", url: "https://www.linkedin.com/company/terra-learn/" },
+        ];
+      }
+      if (Object.keys(settingsUpdates).length > 0) {
+        if (!dryRun) {
+          await payload.updateGlobal({
+            slug: "siteSettings",
+            data: settingsUpdates,
+            overrideAccess: true,
+            context: { skipAudit: true, skipRevalidate: true },
+          });
+        }
+        console.info(`${dryRun ? "Would seed" : "Seeded"} siteSettings default footerText and socialLinks.`);
+      }
+
+      const nav = await payload.findGlobal({ slug: "navigation", depth: 0, overrideAccess: true });
+      const navUpdates: Record<string, unknown> = {};
+      if (!nav.headerItems?.length) {
+        navUpdates.headerItems = [
+          { label: "Explore", url: "/explore" },
+          { label: "About", url: "/about" },
+          { label: "Impact", url: "/impact" },
+          { label: "Schools & Partners", url: "/partners" },
+          { label: "Courses", url: "/courses" },
+        ];
+      }
+      if (!nav.cta?.label) {
+        navUpdates.cta = {
+          label: "Get involved",
+          url: "/get-involved",
+        };
+      }
+      if (!nav.footerLinks?.length) {
+        navUpdates.footerLinks = [
+          { label: "Explore", url: "/explore" },
+          { label: "About", url: "/about" },
+          { label: "Impact", url: "/impact" },
+          { label: "Schools & Partners", url: "/partners" },
+          { label: "Courses", url: "/courses" },
+          { label: "Get involved", url: "/get-involved" },
+          { label: "Contact", url: "/contact" },
+          { label: "Privacy Policy", url: "/privacy" },
+          { label: "Terms of Service", url: "/terms" },
+        ];
+      }
+      if (Object.keys(navUpdates).length > 0) {
+        if (!dryRun) {
+          await payload.updateGlobal({
+            slug: "navigation",
+            data: navUpdates,
+            overrideAccess: true,
+            context: { skipAudit: true, skipRevalidate: true },
+          });
+        }
+        console.info(`${dryRun ? "Would seed" : "Seeded"} navigation global.`);
+      }
     }
 
     console.info(`${dryRun ? "Dry run complete" : "Seed complete"}: ${createdPages} published pages ${dryRun ? "would be created" : "created"}; ${existingPages} existing pages left untouched.`);
@@ -414,11 +527,17 @@ async function main() {
   }
 }
 
-void main().catch((error: unknown) => {
-  if (typeof error === "object" && error !== null && "cause" in error) {
-    console.error("Could not seed Payload pages.", Reflect.get(error, "cause"));
-  } else {
-    console.error("Could not seed Payload pages.", error);
-  }
-  process.exitCode = 1;
-});
+void main()
+  .then(() => {
+    process.exit(0);
+  })
+  .catch((error: unknown) => {
+    if (error && typeof error === "object") {
+      console.error("Could not seed Payload pages.", error);
+      if ("data" in error) console.error("Error data:", JSON.stringify((error as any).data, null, 2));
+      if ("errors" in error) console.error("Errors:", JSON.stringify((error as any).errors, null, 2));
+    } else {
+      console.error("Could not seed Payload pages.", error);
+    }
+    process.exit(1);
+  });

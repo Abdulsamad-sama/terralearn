@@ -1,5 +1,8 @@
+import dns from "node:dns";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+dns.setDefaultResultOrder("ipv4first");
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";
@@ -24,13 +27,14 @@ import { CollectionDefinitions } from "@/components/payload/collections/programs
 import { AudienceCollections } from "@/components/payload/collections/audience";
 import { Home } from "@/components/payload/globals/home";
 import { SiteSettings } from "@/components/payload/globals/site-settings";
+import { Navigation } from "@/components/payload/globals/navigation";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const phaseFourCollections = [
   Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
   ...CollectionDefinitions, ...AudienceCollections,
 ];
-const phaseFourGlobals = [Home, SiteSettings];
+const phaseFourGlobals = [Home, SiteSettings, Navigation];
 const permissionResources = buildPermissionResources(phaseFourCollections, phaseFourGlobals);
 const Roles = createRolesCollection(permissionResources);
 
@@ -75,6 +79,8 @@ export default buildConfig({
       connectionTimeoutMillis: 60000,
       idleTimeoutMillis: 30000,
       max: 5,
+      // @ts-expect-error pg.Pool accepts family: 4 to force IPv4 and prevent IPv6 connection timeouts on dual-stack hosts
+      family: 4,
     },
     push: false,
     migrationDir: path.resolve(dirname, "migrations"),
