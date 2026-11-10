@@ -2,6 +2,7 @@ import "server-only";
 
 import { getPayload } from "payload";
 import config from "@/payload.config";
+import { ContentUnavailableError } from "@/lib/errors";
 
 export async function getPublishedPageBySlug(slug: string) {
   try {
@@ -16,8 +17,8 @@ export async function getPublishedPageBySlug(slug: string) {
     });
     return result.docs[0] ?? null;
   } catch (error) {
-    console.error("Could not fetch published Payload page by slug.", error);
-    return null;
+    console.error(`Could not fetch published Payload page "${slug}" from collection "pages".`, error);
+    throw new ContentUnavailableError(`Could not fetch page "${slug}"`, { cause: error });
   }
 }
 
@@ -34,8 +35,8 @@ export async function getPublishedPages() {
     });
     return result.docs;
   } catch (error) {
-    console.error("Could not fetch published Payload pages.", error);
-    return [];
+    console.error('Could not fetch published Payload pages from collection "pages".', error);
+    throw new ContentUnavailableError("Could not fetch published pages", { cause: error });
   }
 }
 
@@ -50,7 +51,7 @@ export async function getPublishedHome() {
     });
     return home ?? null;
   } catch (error) {
-    console.error("Could not fetch published Payload home global.", error);
-    return null;
+    console.error('Could not fetch published Payload home global from global "home".', error);
+    throw new ContentUnavailableError("Could not fetch published home", { cause: error });
   }
 }

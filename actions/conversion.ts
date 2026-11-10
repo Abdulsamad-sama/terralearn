@@ -52,11 +52,15 @@ export async function subscribeToNewsletter(data: NewsletterInput): Promise<Acti
       overrideAccess: true,
     });
 
-    // Send confirmation email
-    await sendNewsletterConfirmation(subscriber.email);
+    try {
+      await sendNewsletterConfirmation(subscriber.email);
+    } catch (emailError) {
+      console.error("Failed to send newsletter confirmation email:", emailError);
+    }
 
     return { ok: true, data: undefined };
-  } catch {
+  } catch (error) {
+    console.error("subscribeToNewsletter error:", { email: result.data.email, error });
     return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
@@ -96,11 +100,15 @@ export async function joinWaitlist(data: WaitlistInput): Promise<ActionResult<vo
       overrideAccess: true,
     });
 
-    // Send confirmation email
-    await sendWaitlistConfirmation(entry.email, entry.name ?? undefined);
+    try {
+      await sendWaitlistConfirmation(entry.email, entry.name ?? undefined);
+    } catch (emailError) {
+      console.error("Failed to send waitlist confirmation email:", emailError);
+    }
 
     return { ok: true, data: undefined };
-  } catch {
+  } catch (error) {
+    console.error("joinWaitlist error:", { email: result.data.email, error });
     return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
@@ -140,10 +148,15 @@ export async function joinWaitlistSimple(data: SimpleWaitlistInput): Promise<Act
       overrideAccess: true,
     });
 
-    await sendWaitlistConfirmation(entry.email, "there");
+    try {
+      await sendWaitlistConfirmation(entry.email, "there");
+    } catch (emailError) {
+      console.error("Failed to send simple waitlist confirmation email:", emailError);
+    }
 
     return { ok: true, data: undefined };
-  } catch {
+  } catch (error) {
+    console.error("joinWaitlistSimple error:", { email: result.data.email, error });
     return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }
@@ -175,16 +188,20 @@ export async function submitInquiry(data: InquiryInput): Promise<ActionResult<vo
       overrideAccess: true,
     });
 
-    // Send notification to the internal team
-    await sendInquiryNotification(
-      inquiry.name,
-      inquiry.email,
-      inquiry.organization,
-      inquiry.message
-    );
+    try {
+      await sendInquiryNotification(
+        inquiry.name,
+        inquiry.email,
+        inquiry.organization,
+        inquiry.message
+      );
+    } catch (emailError) {
+      console.error("Failed to send inquiry notification email:", emailError);
+    }
 
     return { ok: true, data: undefined };
-  } catch {
+  } catch (error) {
+    console.error("submitInquiry error:", { email: result.data.email, error });
     return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
   }
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { getPayload, type Where } from "payload";
 import config from "@/payload.config";
 import type { Category, Media, Video } from "@/payload-types";
+import { ContentUnavailableError } from "@/lib/errors";
 
 export type PublicVideo = Omit<Video, "categories" | "cover"> & {
   categories: Category[];
@@ -45,8 +46,8 @@ export async function getPublishedContent(filters?: {
     });
     return result.docs.map(toPublicVideo);
   } catch (error) {
-    console.error("Could not fetch published Payload videos; using an empty result.", error);
-    return [];
+    console.error('Could not fetch published Payload videos from collection "videos".', error);
+    throw new ContentUnavailableError("Could not fetch published videos", { cause: error });
   }
 }
 
@@ -72,7 +73,7 @@ export async function getContentBySlug(slug: string): Promise<PublicVideo | null
     const video = result.docs[0];
     return video ? toPublicVideo(video) : null;
   } catch (error) {
-    console.error("Could not fetch the published Payload video.", error);
-    return null;
+    console.error(`Could not fetch published Payload video "${slug}" from collection "videos".`, error);
+    throw new ContentUnavailableError(`Could not fetch video "${slug}"`, { cause: error });
   }
 }

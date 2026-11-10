@@ -3,6 +3,7 @@ import "server-only";
 import { getPayload } from "payload";
 import type { Config } from "@/payload-types";
 import config from "@/payload.config";
+import { ContentUnavailableError } from "@/lib/errors";
 
 export type PublicProgram = Pick<
   Config["collections"]["events"],
@@ -48,8 +49,8 @@ export async function getPublishedProgramsByType(type: "events" | "campaigns" | 
       }
     }
   } catch (error) {
-    console.error(`Could not fetch published Payload ${type}.`, error);
-    return [];
+    console.error(`Could not fetch published Payload programs for collection "${type}".`, error);
+    throw new ContentUnavailableError(`Could not fetch programs for "${type}"`, { cause: error });
   }
 }
 
@@ -73,7 +74,7 @@ export async function getActiveAnnouncements(now = new Date()): Promise<Config["
     });
     return result.docs;
   } catch (error) {
-    console.error("Could not fetch active Payload announcements.", error);
-    return [];
+    console.error('Could not fetch active Payload announcements from collection "announcements".', error);
+    throw new ContentUnavailableError("Could not fetch active announcements", { cause: error });
   }
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { getPayload } from "payload";
 import config from "@/payload.config";
+import { ContentUnavailableError } from "@/lib/errors";
 
 export async function getPublicCategoryBySlug(slug: string) {
   try {
@@ -33,8 +34,8 @@ export async function getPublicCategoryBySlug(slug: string) {
     );
     return { category, videos };
   } catch (error) {
-    console.error("Could not fetch the published Payload category.", error);
-    return null;
+    console.error(`Could not fetch published Payload category "${slug}" from collection "categories".`, error);
+    throw new ContentUnavailableError(`Could not fetch category "${slug}"`, { cause: error });
   }
 }
 
@@ -51,7 +52,7 @@ export async function getPublicCategories() {
     });
     return result.docs;
   } catch (error) {
-    console.error("Could not fetch published Payload categories.", error);
-    return [];
+    console.error('Could not fetch published Payload categories from collection "categories".', error);
+    throw new ContentUnavailableError("Could not fetch published categories", { cause: error });
   }
 }
