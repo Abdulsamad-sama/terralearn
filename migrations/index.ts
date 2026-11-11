@@ -5,6 +5,7 @@ import * as migration_20261015_042145_phase4_pages_home_blocks from './20261015_
 import * as migration_20261015_084042_page_foundation_drafts from './20261015_084042_page_foundation_drafts';
 import * as migration_20261020_100759 from './20261020_100759';
 import * as migration_20261110_183000_add_navigation_global from './20261110_183000_add_navigation_global';
+import * as migration_20261111_213000_fix_roles_permissions from './20261111_213000_fix_roles_permissions';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261110_183000_add_navigation_global.up,
     down: migration_20261110_183000_add_navigation_global.down,
     name: '20261110_183000_add_navigation_global',
+  },
+  {
+    up: migration_20261111_213000_fix_roles_permissions.up,
+    down: migration_20261111_213000_fix_roles_permissions.down,
+    name: '20261111_213000_fix_roles_permissions',
   },
 ];

@@ -5,14 +5,6 @@ import type { Role } from "@/payload-types";
 
 const SYSTEM_ROLE_CONTEXT = { allowSystemRoleSeed: true, skipAudit: true };
 
-function seededPermissions(name: "Admin" | "Editor", resources: readonly PermissionResource[], existing: Role["permissions"]): NonNullable<Role["permissions"]> {
-  const defaults = createDefaultPermissions(resources, name);
-  if (name === "Admin" || !existing) return defaults;
-
-  const existingByResource = new Map(existing.map((entry) => [entry.resource, entry]));
-  return defaults.map((entry) => existingByResource.get(entry.resource) ?? entry);
-}
-
 function permissionsMatch(
   current: Role["permissions"],
   desired: NonNullable<Role["permissions"]>,
@@ -40,13 +32,16 @@ export async function seedSystemRoles(payload: Payload, resources: readonly Perm
         overrideAccess: true,
       });
       const existing = result.docs[0];
+      const permissions = createDefaultPermissions(resources, name);
+      const description = name === "Admin"
+        ? "Full access to the TerraLearn CMS."
+        : "Editorial access to create and publish content, without system administration permissions.";
+
       if (existing) {
         if (existing.isSystem !== true) {
           console.error(`A non-system role already uses the reserved name ${name}.`);
           continue;
         }
-        const permissions = seededPermissions(name, resources, existing.permissions);
-        const description = name === "Admin" ? "Full access to the TerraLearn CMS." : "Editorial access without publish or audience permissions.";
         if (existing.description === description && permissionsMatch(existing.permissions, permissions)) continue;
         await payload.update({
           collection: "roles",
@@ -66,9 +61,9 @@ export async function seedSystemRoles(payload: Payload, resources: readonly Perm
         collection: "roles",
         data: {
           name,
-          description: name === "Admin" ? "Full access to the TerraLearn CMS." : "Editorial access without publish or audience permissions.",
+          description,
           isSystem: true,
-          permissions: createDefaultPermissions(resources, name),
+          permissions,
         },
         context: SYSTEM_ROLE_CONTEXT,
         overrideAccess: true,

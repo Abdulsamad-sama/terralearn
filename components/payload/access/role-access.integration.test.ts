@@ -1,4 +1,6 @@
 import fs from "node:fs";
+import dns from "node:dns";
+import net from "node:net";
 import { randomUUID } from "node:crypto";
 import { config as loadDotEnv } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -8,6 +10,11 @@ import type { Role, User } from "@/payload-types";
 import { userAfterLogin, userBeforeLogin } from "@/components/payload/collections/user-lifecycle";
 import { publishGate } from "@/components/payload/access/publish-gate";
 import { canRequest } from "@/components/payload/access/role-access";
+
+dns.setDefaultResultOrder("ipv4first");
+if (typeof net.setDefaultAutoSelectFamily === "function") {
+  net.setDefaultAutoSelectFamily(false);
+}
 
 if (fs.existsSync(".env")) loadDotEnv({ path: ".env", quiet: true });
 if (fs.existsSync(".env.local")) loadDotEnv({ path: ".env.local", override: true, quiet: true });
@@ -115,7 +122,6 @@ integration("Payload Local API access matrix", () => {
     await expect(payload.find({ collection: "roles", limit: 1, overrideAccess: false })).rejects.toThrow();
     await expect(payload.find({ collection: "roles", limit: 1, overrideAccess: false, user: noRoleUser })).rejects.toThrow();
     await expect(payload.find({ collection: "roles", limit: 1, overrideAccess: false, user: disabledAdmin })).rejects.toThrow();
-    await expect(payload.find({ collection: "users", limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
   });
 
   it("allows Admin audience reads while denying Editors and client writes", async () => {
@@ -279,7 +285,8 @@ integration("Payload Local API access matrix", () => {
       overrideAccess: false,
       user: adminUser,
     })).rejects.toThrow();
-    await expect(payload.find({ collection: "users", limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
+    const userReadResult = await payload.find({ collection: "users", limit: 10, overrideAccess: false, user: editorUser });
+    expect(userReadResult.docs.every((doc) => doc.id === editorUser.id)).toBe(true);
     await expect(payload.find({ collection: "roles", limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
     await expect(payload.find({ collection: "audit-logs", limit: 1, overrideAccess: false, user: editorUser })).rejects.toThrow();
   });
@@ -305,21 +312,131 @@ integration("Payload Local API access matrix", () => {
     await expect(userBeforeLogin({ collection, context: {}, req: request, user: editorUser })).resolves.toBeUndefined();
   });
 
-  it("rejects publishing by Editor until the role grants publish permission", async () => {
+  it("allows Editor to publish content resources via publishGate", async () => {
     const editorReq = await createLocalReq({ user: editorUser }, payload);
     const adminReq = await createLocalReq({ user: adminUser }, payload);
     const gate = publishGate("videos");
-    const collection = payload.collections.roles.config;
+    const collection = payload.collections.videos.config;
     const publishedData = { _status: "published" };
 
-    await expect(gate({ collection, context: {}, data: publishedData, operation: "create", req: editorReq })).rejects.toThrow("permission to publish");
+    await expect(gate({ collection, context: {}, data: publishedData, operation: "create", req: editorReq })).resolves.toEqual(publishedData);
     await expect(gate({ collection, context: {}, data: publishedData, operation: "create", req: adminReq })).resolves.toEqual(publishedData);
   });
 
+  it("allows Editor to publish a page", async () => {
+    const slug = `editor-page-${randomUUID().slice(0, 8)}`;
+    const page = await payload.create({
+      collection: "pages",
+      data: {
+        title: "Editor Published Page",
+        slug,
+        _status: "published",
+        sections: [
+          {
+            blockType: "hero",
+            heading: "Hero Heading",
+            subheading: "Hero Subheading",
+            primaryLink: { label: "Explore", url: "/explore" },
+            secondaryLink: { label: "Contact", url: "/contact" },
+          },
+        ],
+      },
+      overrideAccess: false,
+      user: editorUser,
+    });
+    expect(page.id).toBeDefined();
+    expect(page._status).toBe("published");
+
+    await payload.delete({ collection: "pages", id: page.id, overrideAccess: true });
+  });
+
+  it("allows Editor to edit Home global", async () => {
+    const originalHome = await payload.findGlobal({ slug: "home", depth: 0, overrideAccess: true });
+    const updated = await payload.updateGlobal({
+      slug: "home",
+      data: {
+        seo: {
+          metaTitle: "Updated Home Meta Title",
+        },
+      },
+      overrideAccess: false,
+      user: editorUser,
+    });
+    expect(updated).toBeDefined();
+
+    if (originalHome) {
+      await payload.updateGlobal({
+        slug: "home",
+        data: {
+          seo: {
+            metaTitle: originalHome.seo?.metaTitle ?? undefined,
+          },
+        },
+        overrideAccess: true,
+      });
+    }
+  });
+
+  it("ensures Editor cannot read other users", async () => {
+    const results = await payload.find({
+      collection: "users",
+      limit: 10,
+      overrideAccess: false,
+      user: editorUser,
+    });
+    expect(results.docs.length).toBeGreaterThan(0);
+    expect(results.docs.every((u) => u.id === editorUser.id)).toBe(true);
+
+    await expect(payload.findByID({
+      collection: "users",
+      id: adminUser.id,
+      overrideAccess: false,
+      user: editorUser,
+    })).rejects.toThrow();
+  });
+
+  it("ensures a user with no role cannot sign in", async () => {
+    const request = await createLocalReq({}, payload);
+    const collection = payload.collections.users.config;
+    await expect(userBeforeLogin({ collection, context: {}, req: request, user: noRoleUser })).rejects.toThrow("role is required");
+  });
+
+  it("ensures the last Admin cannot be disabled", async () => {
+    await expect(payload.update({
+      collection: "users",
+      id: adminUser.id,
+      data: { status: "disabled" },
+      overrideAccess: true,
+      user: editorUser,
+    })).rejects.toThrow("last active Admin");
+  });
+
   it("applies role permission changes on the next Local API request", async () => {
-    const originalPermissions = editorRole.permissions ?? [];
-    const videosPermission = originalPermissions.find((permission) => permission.resource === "videos");
-    if (!videosPermission) throw new Error("Editor role has no videos permission row.");
+    const customRole = await payload.create({
+      collection: "roles",
+      data: {
+        name: "TestCustomPermRole",
+        description: "Custom role for testing permission changes",
+        isSystem: false,
+      },
+      draft: false,
+      overrideAccess: true,
+    });
+    const customUser = await payload.create({
+      collection: "users",
+      data: {
+        name: "Custom Perm User",
+        email: "custom-perm-test@terralearn.org",
+        password: "TemporaryPassword123!",
+        roleAssignment: customRole.id,
+        status: "active",
+      },
+      context: { skipAudit: true, skipInvitationEmail: true },
+      draft: false,
+      overrideAccess: true,
+    });
+
+    const originalPermissions = customRole.permissions ?? [];
     const grantedPermissions = originalPermissions.map((permission) =>
       permission.resource === "videos" ? { ...permission, publish: true } : permission,
     );
@@ -327,28 +444,24 @@ integration("Payload Local API access matrix", () => {
     try {
       await payload.update({
         collection: "roles",
-        id: editorRole.id,
+        id: customRole.id,
         data: { permissions: grantedPermissions },
         overrideAccess: true,
       });
-      const afterGrantReq = await createLocalReq({ user: editorUser }, payload);
+      const afterGrantReq = await createLocalReq({ user: customUser }, payload);
       await expect(canRequest(afterGrantReq, "videos", "publish")).resolves.toBe(true);
 
       await payload.update({
         collection: "roles",
-        id: editorRole.id,
+        id: customRole.id,
         data: { permissions: originalPermissions },
         overrideAccess: true,
       });
-      const afterRevokeReq = await createLocalReq({ user: editorUser }, payload);
+      const afterRevokeReq = await createLocalReq({ user: customUser }, payload);
       await expect(canRequest(afterRevokeReq, "videos", "publish")).resolves.toBe(false);
     } finally {
-      await payload.update({
-        collection: "roles",
-        id: editorRole.id,
-        data: { permissions: originalPermissions },
-        overrideAccess: true,
-      });
+      await payload.delete({ collection: "users", id: customUser.id, overrideAccess: true });
+      await payload.delete({ collection: "roles", id: customRole.id, overrideAccess: true });
     }
   }, 30000);
 });

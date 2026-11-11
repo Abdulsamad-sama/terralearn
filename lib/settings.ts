@@ -13,7 +13,6 @@ export type SiteSettings = {
   supportEmail: string | null;
   systemEmail: string | null;
   adminNotificationEmail: string | null;
-  requireApprovalForPublish: boolean;
   enableMuxUploads: boolean;
   footerText: string | null;
   socialLinks: { label: string; url: string }[];
@@ -28,7 +27,6 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   supportEmail: null,
   systemEmail: null,
   adminNotificationEmail: null,
-  requireApprovalForPublish: true,
   enableMuxUploads: false,
   footerText: null,
   socialLinks: [],

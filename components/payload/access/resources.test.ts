@@ -54,15 +54,15 @@ describe("generated role permission matrix", () => {
     }
   });
 
-  it("grants Editor content CRUD except delete and publish, and excludes audience resources", () => {
+  it("grants Editor content CRUD and publish (for draft resources), excluding delete and audience resources", () => {
     const permissions = createDefaultPermissions(resources, "Editor");
     for (const resource of resources) {
       const canEditContent = editorContentSlugs.has(resource.slug);
       expect(hasPermission(permissions, resource.slug, "read")).toBe(canEditContent);
-      expect(hasPermission(permissions, resource.slug, "create")).toBe(canEditContent);
+      expect(hasPermission(permissions, resource.slug, "create")).toBe(canEditContent && resource.kind === "collection");
       expect(hasPermission(permissions, resource.slug, "update")).toBe(canEditContent);
       expect(hasPermission(permissions, resource.slug, "delete")).toBe(false);
-      expect(hasPermission(permissions, resource.slug, "publish")).toBe(false);
+      expect(hasPermission(permissions, resource.slug, "publish")).toBe(canEditContent && resource.drafts);
       if (audienceSlugs.has(resource.slug)) expect(canEditContent).toBe(false);
     }
   });
@@ -71,7 +71,8 @@ describe("generated role permission matrix", () => {
     const editor = createDefaultPermissions(resources, "Editor");
     expect(hasPermission(null, "videos", "read")).toBe(false);
     expect(hasPermission(editor, "not-configured", "read")).toBe(false);
-    expect(hasPermission(editor, "videos", "publish")).toBe(false);
+    expect(hasPermission(editor, "siteSettings", "publish")).toBe(false);
+    expect(hasPermission(editor, "videos", "publish")).toBe(true);
     expect(isKnownPermissionResource("unknown", [], [])).toBe(false);
     expect(isKnownPermissionResource("users", [], [])).toBe(false);
     expect(isKnownPermissionResource("custom-content", [{ slug: "custom-content", fields: [] }], [])).toBe(true);

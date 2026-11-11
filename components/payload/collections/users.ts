@@ -14,6 +14,16 @@ import {
 const panelAccess = async ({ req }: { req: PayloadRequest }): Promise<boolean> => userHasAssignedRole(req, req.user);
 const adminOnly: Access = ({ req }) => isSystemAdminRequest(req);
 
+const userReadAccess: Access = async ({ req }) => {
+  if (!req.user) return false;
+  if (await isSystemAdminRequest(req)) return true;
+  return {
+    id: {
+      equals: req.user.id,
+    },
+  };
+};
+
 export const Users: CollectionConfig = {
   slug: "users",
   auth: {
@@ -46,7 +56,7 @@ export const Users: CollectionConfig = {
     admin: panelAccess,
     create: () => false,
     delete: adminOnly,
-    read: adminOnly,
+    read: userReadAccess,
     update: adminOnly,
   },
   hooks: {

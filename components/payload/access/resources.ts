@@ -144,25 +144,31 @@ export function permissionFields(resources: readonly PermissionResource[], updat
   }];
 }
 
+export const EDITOR_CAN_PUBLISH = true;
+
+export const EDITOR_CONTENT_RESOURCES = new Set([
+  "videos", "categories", "pages", "faq", "testimonials", "logos",
+  "announcements", "events", "campaigns", "courses", "media",
+  "home",
+]);
+
 export function createDefaultPermissions(
   resources: readonly PermissionResource[],
   role: "Admin" | "Editor" | "Custom",
 ): NonNullable<Role["permissions"]> {
-  const editorContent = new Set([
-    "videos", "categories", "pages", "faq", "testimonials", "logos",
-    "announcements", "events", "campaigns", "courses", "media",
-    "home",
-  ]);
-
   return resources.flatMap((resource) => {
     if (!isConfiguredRoleResource(resource.slug, resources)) return [];
+    const isEditorContent = EDITOR_CONTENT_RESOURCES.has(resource.slug);
+
     return [{
       resource: resource.slug,
-      read: role === "Admin" || (role === "Editor" && editorContent.has(resource.slug)),
-      create: role === "Admin" || (role === "Editor" && editorContent.has(resource.slug)),
-      update: role === "Admin" || (role === "Editor" && editorContent.has(resource.slug)),
+      read: role === "Admin" || (role === "Editor" && isEditorContent),
+      create: role === "Admin" || (role === "Editor" && isEditorContent && resource.kind === "collection"),
+      update: role === "Admin" || (role === "Editor" && isEditorContent),
       delete: role === "Admin",
-      publish: role === "Admin" && resource.drafts,
+      publish: role === "Admin"
+        ? resource.drafts
+        : (role === "Editor" && EDITOR_CAN_PUBLISH && isEditorContent && resource.drafts),
     }];
   });
 }

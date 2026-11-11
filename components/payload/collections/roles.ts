@@ -10,8 +10,8 @@ function roleBeforeChange(resources: readonly PermissionResource[]): CollectionB
     if (operation === "create" && data.isSystem === true && !seedIsAllowed) {
       throw new APIError("System roles can only be created by the role seeder.", 403);
     }
-    if (operation === "update" && originalDoc?.isSystem && originalDoc.name === "Admin" && !seedIsAllowed) {
-      throw new APIError("The system Admin role is immutable.", 403);
+    if (operation === "update" && originalDoc?.isSystem && !seedIsAllowed) {
+      throw new APIError(`The system ${originalDoc.name} role is immutable.`, 403);
     }
     if (
       operation === "update" &&
@@ -42,6 +42,9 @@ const roleBeforeDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
     depth: 0,
     overrideAccess: true,
   });
+  if (role.isSystem === true && role.name === "Admin") {
+    throw new APIError("The system Admin role cannot be deleted.", 400);
+  }
   const assigned = await req.payload.find({
     collection: "users",
     where: { roleAssignment: { equals: id } },
@@ -49,11 +52,12 @@ const roleBeforeDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
     limit: 1,
     overrideAccess: true,
   });
-  const result = assertRoleMayBeDeleted({
-    assignedUsers: assigned.totalDocs,
-    isLockedAdmin: role.isSystem === true && role.name === "Admin",
-  });
-  if (result !== true) throw new APIError(result, 400);
+  if (assigned.totalDocs > 0) {
+    throw new APIError("A role assigned to a user cannot be deleted.", 400);
+  }
+  if (role.isSystem === true) {
+    throw new APIError(`The system ${role.name} role cannot be deleted.`, 400);
+  }
 };
 
 function adminOnlyRoleAccess(req: PayloadRequest): Promise<boolean> {
@@ -61,7 +65,7 @@ function adminOnlyRoleAccess(req: PayloadRequest): Promise<boolean> {
 }
 
 const editableRoleFields: FieldAccess<Role> = async ({ doc, req }) =>
-  (await isSystemAdminRequest(req)) && !(doc?.isSystem === true && doc.name === "Admin");
+  (await isSystemAdminRequest(req)) && doc?.isSystem !== true;
 
 export function createRolesCollection(resources: readonly PermissionResource[]): CollectionConfig<"roles"> {
   return {
@@ -75,7 +79,7 @@ export function createRolesCollection(resources: readonly PermissionResource[]):
           beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
         },
       },
-      description: "Admin permissions are fixed. The Editor role is editable.",
+      description: "System roles (Admin, Editor) are fixed in code. Custom roles are editable.",
     },
     access: {
       admin: ({ req }) => adminOnlyRoleAccess(req),
