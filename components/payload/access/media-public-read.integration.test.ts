@@ -65,3 +65,4 @@ integration("Media collection public read access", () => {
     }
   }, 30000);
 });
+
