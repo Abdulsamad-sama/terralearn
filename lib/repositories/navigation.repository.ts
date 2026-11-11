@@ -2,6 +2,7 @@ import "server-only";
 
 import { getPayload } from "payload";
 import config from "@/payload.config";
+import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 
 export type NavigationItem = {
   label: string;
@@ -59,14 +60,22 @@ async function fetchNavGlobal() {
 }
 
 export async function getNavigation(): Promise<NavigationData> {
-  try {
-    const nav = await fetchNavGlobal();
-    return mapNavGlobal(nav);
-  } catch (error) {
-    console.warn(
-      '[navigation] Could not fetch navigation global from CMS; falling back to static defaults.',
-      error,
-    );
-    return DEFAULT_NAV;
-  }
+  return withCache(
+    async () => {
+      try {
+        const nav = await fetchNavGlobal();
+        return mapNavGlobal(nav);
+      } catch (error) {
+        console.warn(
+          '[navigation] Could not fetch navigation global from CMS; falling back to static defaults.',
+          error,
+        );
+        return DEFAULT_NAV;
+      }
+    },
+    ["payload-navigation"],
+    {
+      tags: [CACHE_TAGS.global("navigation")],
+    },
+  );
 }

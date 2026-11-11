@@ -1,5 +1,9 @@
 import dns from "node:dns";
+import net from "node:net";
 dns.setDefaultResultOrder("ipv4first");
+if (typeof net.setDefaultAutoSelectFamily === "function") {
+  net.setDefaultAutoSelectFamily(false);
+}
 
 import { getPayload } from "payload";
 import { config as loadDotEnv } from "dotenv";

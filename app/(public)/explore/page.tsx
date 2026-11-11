@@ -10,7 +10,7 @@ export const metadata = constructMetadata({
   description: "Explore environmental and developmental stories on TerraLearn.",
 });
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function ExplorePage() {
   const [videos, categories, featuredVideos] = await Promise.all([

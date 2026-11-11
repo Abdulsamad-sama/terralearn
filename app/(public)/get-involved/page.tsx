@@ -5,7 +5,7 @@ import { constructMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
 import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPageBySlug("get-involved");

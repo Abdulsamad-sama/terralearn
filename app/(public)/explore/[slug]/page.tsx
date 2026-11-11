@@ -7,7 +7,7 @@ import { VideoPlayer } from '@/components/admin/video-player';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   const videos = await getPublishedContent();

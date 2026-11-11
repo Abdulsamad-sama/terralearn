@@ -6,7 +6,7 @@ import { getPublishedPageBySlug, getPublishedPages } from "@/lib/repositories/pa
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

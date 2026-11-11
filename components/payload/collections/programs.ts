@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
 import { createProgramFields, validateProgramFields } from "@/components/payload/collections/program-fields";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 function programCollection(slug: "announcements" | "events" | "campaigns" | "courses", label: string): CollectionConfig {
   return {
@@ -21,8 +20,6 @@ function programCollection(slug: "announcements" | "events" | "campaigns" | "cou
     versions: { drafts: true },
     hooks: {
       beforeChange: [validateProgramFields],
-      afterChange: [collectionRevalidationHook(slug)],
-      afterDelete: [collectionDeleteRevalidationHook(slug)],
     },
     fields: createProgramFields(),
   };

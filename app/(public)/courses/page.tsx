@@ -9,7 +9,7 @@ export const metadata = constructMetadata({
   description: "Explore upcoming events, campaigns, and structured environmental education courses from TerraLearn.",
 });
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function CoursesPage() {
   const currentTime = new Date().getTime();

@@ -1,5 +1,4 @@
 import type { CollectionConfig } from "payload";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
@@ -17,10 +16,6 @@ export const Categories: CollectionConfig = {
     },
   },
   versions: { drafts: true },
-  hooks: {
-    afterChange: [collectionRevalidationHook("categories")],
-    afterDelete: [collectionDeleteRevalidationHook("categories")],
-  },
   fields: [
     { name: "name", type: "text", required: true, maxLength: 100, admin: { placeholder: "e.g. Forest Guardians" } },
     { name: "slug", type: "text", required: true, unique: true, index: true, admin: { placeholder: "forest-guardians" } },

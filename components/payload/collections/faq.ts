@@ -1,6 +1,5 @@
 import type { CollectionConfig } from "payload";
 import { pageRichTextEditor } from "@/components/payload/blocks/page-sections";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 export const FAQ: CollectionConfig = {
   slug: "faq",
@@ -18,10 +17,6 @@ export const FAQ: CollectionConfig = {
     },
   },
   versions: { drafts: { autosave: false } },
-  hooks: {
-    afterChange: [collectionRevalidationHook("faq")],
-    afterDelete: [collectionDeleteRevalidationHook("faq")],
-  },
   fields: [
     { name: "question", type: "text", required: true, maxLength: 180, admin: { placeholder: "e.g. How can my school work with TerraLearn?" } },
     { name: "answer", type: "richText", required: true, editor: pageRichTextEditor, admin: { description: "Write a clear answer using the available text formatting and safe links." } },

@@ -5,7 +5,6 @@ import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 import { isReservedSlug } from "@/lib/validations/slug";
 import { canRequest } from "@/components/payload/access/role-access";
 import { fetchYouTubeOEmbed, fetchYouTubeThumbnail } from "@/components/payload/video/youtube";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 function relationshipId(value: unknown): number | null {
   if (typeof value === "number" && Number.isSafeInteger(value)) return value;
@@ -184,8 +183,7 @@ export const Videos: CollectionConfig = {
   endpoints: [retryThumbnailEndpoint],
   versions: { drafts: true },
   hooks: {
-    afterChange: [videoAfterChange, collectionRevalidationHook("videos")],
-    afterDelete: [collectionDeleteRevalidationHook("videos")],
+    afterChange: [videoAfterChange],
     beforeChange: [videoBeforeChange],
     beforeValidate: [videoBeforeValidate],
   },

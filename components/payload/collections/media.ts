@@ -1,6 +1,5 @@
 import type { CollectionConfig, Validate } from "payload";
 import type { Media as MediaDocument } from "@/payload-types";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 const imageAltTextRequired: Validate<string, MediaDocument, MediaDocument> = (value, { siblingData }) => {
   const mimeType = siblingData.mimeType;
@@ -16,10 +15,6 @@ const imageAltTextRequired: Validate<string, MediaDocument, MediaDocument> = (va
 
 export const Media: CollectionConfig = {
   slug: "media",
-  hooks: {
-    afterChange: [collectionRevalidationHook("media")],
-    afterDelete: [collectionDeleteRevalidationHook("media")],
-  },
   admin: {
     group: "Content Manager",
     useAsTitle: "filename",

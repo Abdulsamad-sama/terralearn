@@ -1,5 +1,9 @@
 import dns from "node:dns";
+import net from "node:net";
 dns.setDefaultResultOrder("ipv4first");
+if (typeof net.setDefaultAutoSelectFamily === "function") {
+  net.setDefaultAutoSelectFamily(false);
+}
 
 import { config as loadDotEnv } from "dotenv";
 loadDotEnv({ path: ".env", quiet: true });

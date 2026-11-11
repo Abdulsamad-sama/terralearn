@@ -3,7 +3,6 @@ import { env } from "@/lib/env";
 import { slugify as slugifyText } from "@/lib/validations/slug";
 import { uniqueCopySlug, validatePageSlugValue, hasRenderablePageHeading } from "@/components/payload/collections/page-validation";
 import { withPageSectionLabels } from "@/components/payload/blocks/labels";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 import { createPagePreviewToken } from "@/lib/page-preview";
 import { PageSectionsField } from "@/components/payload/blocks/page-sections";
 import type { Page } from "@/payload-types";
@@ -95,8 +94,6 @@ export const Pages: CollectionConfig = {
   },
   versions: { drafts: { autosave: false, validate: true } },
   hooks: {
-    afterChange: [collectionRevalidationHook("pages")],
-    afterDelete: [collectionDeleteRevalidationHook("pages")],
     beforeChange: [requirePageHeading],
     beforeValidate: [validatePageSlug],
   },

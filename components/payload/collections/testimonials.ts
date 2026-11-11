@@ -1,6 +1,5 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from "payload";
 import type { Testimonial } from "@/payload-types";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 export function assertTestimonialConsent(status: unknown, consentConfirmed: unknown): void {
   if (status === "published" && consentConfirmed !== true) {
@@ -34,8 +33,6 @@ export const Testimonials: CollectionConfig = {
   versions: { drafts: { autosave: false } },
   hooks: {
     beforeChange: [requireConsentToPublish],
-    afterChange: [collectionRevalidationHook("testimonials")],
-    afterDelete: [collectionDeleteRevalidationHook("testimonials")],
   },
   fields: [
     { name: "quote", type: "textarea", required: true, maxLength: 1200, admin: { placeholder: "Share the adult's words exactly as approved.", rows: 5 } },

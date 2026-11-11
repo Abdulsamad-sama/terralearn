@@ -2,7 +2,7 @@ import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
 import { getPublishedHome } from "@/lib/repositories/payload-page.repository";
 import { getSiteSettings } from "@/lib/settings";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function Home() {
   const home = await getPublishedHome();

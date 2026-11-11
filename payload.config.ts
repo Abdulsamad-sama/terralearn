@@ -1,8 +1,12 @@
 import dns from "node:dns";
+import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 dns.setDefaultResultOrder("ipv4first");
+if (typeof net.setDefaultAutoSelectFamily === "function") {
+  net.setDefaultAutoSelectFamily(false);
+}
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { s3Storage } from "@payloadcms/storage-s3";

@@ -3,6 +3,7 @@ import { getPayload, type Where } from "payload";
 import config from "@/payload.config";
 import type { Category, Media, Video } from "@/payload-types";
 import { ContentUnavailableError } from "@/lib/errors";
+import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 
 export type PublicVideo = Omit<Video, "categories" | "cover"> & {
   categories: Category[];
@@ -28,27 +29,37 @@ export async function getPublishedContent(filters?: {
   topicSlug?: string;
   featured?: boolean;
 }): Promise<PublicVideo[]> {
-  try {
-    const payload = await getPayload({ config });
-    const conditions: Where[] = [{ _status: { equals: "published" } }];
-    const categorySlug = filters?.categorySlug ?? filters?.topicSlug;
-    if (categorySlug) conditions.push({ "categories.slug": { equals: categorySlug } });
-    if (filters?.featured !== undefined) conditions.push({ featured: { equals: filters.featured } });
+  const categorySlug = filters?.categorySlug ?? filters?.topicSlug ?? "";
+  const featured = filters?.featured !== undefined ? String(filters.featured) : "";
 
-    const result = await payload.find({
-      collection: "videos",
-      where: { and: conditions },
-      depth: 2,
-      limit: 250,
-      pagination: false,
-      overrideAccess: false,
-      sort: "-updatedAt",
-    });
-    return result.docs.map(toPublicVideo);
-  } catch (error) {
-    console.error('Could not fetch published Payload videos from collection "videos".', error);
-    throw new ContentUnavailableError("Could not fetch published videos", { cause: error });
-  }
+  return withCache(
+    async () => {
+      try {
+        const payload = await getPayload({ config });
+        const conditions: Where[] = [{ _status: { equals: "published" } }];
+        if (categorySlug) conditions.push({ "categories.slug": { equals: categorySlug } });
+        if (filters?.featured !== undefined) conditions.push({ featured: { equals: filters.featured } });
+
+        const result = await payload.find({
+          collection: "videos",
+          where: { and: conditions },
+          depth: 2,
+          limit: 250,
+          pagination: false,
+          overrideAccess: false,
+          sort: "-updatedAt",
+        });
+        return result.docs.map(toPublicVideo);
+      } catch (error) {
+        console.error('Could not fetch published Payload videos from collection "videos".', error);
+        throw new ContentUnavailableError("Could not fetch published videos", { cause: error });
+      }
+    },
+    ["payload-videos", categorySlug, featured],
+    {
+      tags: [CACHE_TAGS.collection("videos"), CACHE_TAGS.collection("categories")],
+    },
+  );
 }
 
 export async function getFeaturedContent(): Promise<PublicVideo[]> {
@@ -56,24 +67,32 @@ export async function getFeaturedContent(): Promise<PublicVideo[]> {
 }
 
 export async function getContentBySlug(slug: string): Promise<PublicVideo | null> {
-  try {
-    const payload = await getPayload({ config });
-    const result = await payload.find({
-      collection: "videos",
-      where: {
-        and: [
-          { slug: { equals: slug } },
-          { _status: { equals: "published" } },
-        ],
-      },
-      depth: 2,
-      limit: 1,
-      overrideAccess: false,
-    });
-    const video = result.docs[0];
-    return video ? toPublicVideo(video) : null;
-  } catch (error) {
-    console.error(`Could not fetch published Payload video "${slug}" from collection "videos".`, error);
-    throw new ContentUnavailableError(`Could not fetch video "${slug}"`, { cause: error });
-  }
+  return withCache(
+    async () => {
+      try {
+        const payload = await getPayload({ config });
+        const result = await payload.find({
+          collection: "videos",
+          where: {
+            and: [
+              { slug: { equals: slug } },
+              { _status: { equals: "published" } },
+            ],
+          },
+          depth: 2,
+          limit: 1,
+          overrideAccess: false,
+        });
+        const video = result.docs[0];
+        return video ? toPublicVideo(video) : null;
+      } catch (error) {
+        console.error(`Could not fetch published Payload video "${slug}" from collection "videos".`, error);
+        throw new ContentUnavailableError(`Could not fetch video "${slug}"`, { cause: error });
+      }
+    },
+    ["payload-video", slug],
+    {
+      tags: [CACHE_TAGS.collection("videos"), CACHE_TAGS.doc("videos", slug), CACHE_TAGS.collection("categories")],
+    },
+  );
 }

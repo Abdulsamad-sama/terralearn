@@ -1,5 +1,4 @@
 import type { CollectionConfig, Validate } from "payload";
-import { collectionDeleteRevalidationHook, collectionRevalidationHook } from "@/components/payload/access/collection-policies";
 
 const httpsUrl: Validate = (value) => {
   if (value === null || value === undefined || value === "") return true;
@@ -30,10 +29,6 @@ export const Logos: CollectionConfig = {
     },
   },
   versions: { drafts: { autosave: false } },
-  hooks: {
-    afterChange: [collectionRevalidationHook("logos")],
-    afterDelete: [collectionDeleteRevalidationHook("logos")],
-  },
   fields: [
     { name: "name", type: "text", required: true, maxLength: 120, admin: { placeholder: "e.g. Green Futures Foundation" } },
     { name: "logo", type: "upload", relationTo: "media", required: true, admin: { description: "The related Media record must have descriptive alt text." } },

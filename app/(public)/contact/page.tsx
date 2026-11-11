@@ -5,7 +5,7 @@ import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
 import { env } from "@/lib/env";
 import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getPublishedPageBySlug("contact");

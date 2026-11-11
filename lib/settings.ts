@@ -3,6 +3,7 @@ import "server-only";
 import { getPayload } from "payload";
 import config from "@/payload.config";
 import type { Media } from "@/payload-types";
+import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 
 export type SiteSettings = {
   siteName: string;
@@ -59,30 +60,38 @@ async function retryWithBackoff<T>(operation: () => Promise<T>, retries = 3): Pr
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  const payload = await retryWithBackoff(() => getPayload({ config }));
-  const settings = await retryWithBackoff(() =>
-    payload.findGlobal({
-      slug: "siteSettings",
-      depth: 1,
-      overrideAccess: false,
-    })
-  );
+  return withCache(
+    async () => {
+      const payload = await retryWithBackoff(() => getPayload({ config }));
+      const settings = await retryWithBackoff(() =>
+        payload.findGlobal({
+          slug: "siteSettings",
+          depth: 1,
+          overrideAccess: false,
+        })
+      );
 
-  const logo = populatedMedia(settings.logo);
-  const defaultShareImage = populatedMedia(settings.defaultShareImage);
-  return {
-    ...DEFAULT_SETTINGS,
-    siteName: settings.siteName || DEFAULT_SETTINGS.siteName,
-    defaultSeoTitle: settings.siteName || DEFAULT_SETTINGS.defaultSeoTitle,
-    defaultSeoDesc: settings.tagline || DEFAULT_SETTINGS.defaultSeoDesc,
-    logoUrl: logo?.url ?? null,
-    supportEmail: settings.contactEmail ?? null,
-    footerText: settings.footerText ?? null,
-    socialLinks: (settings.socialLinks ?? []).flatMap((item) =>
-      typeof item.label === "string" && typeof item.url === "string"
-        ? [{ label: item.label, url: item.url }]
-        : [],
-    ),
-    defaultShareImageUrl: defaultShareImage?.url ?? null,
-  };
+      const logo = populatedMedia(settings.logo);
+      const defaultShareImage = populatedMedia(settings.defaultShareImage);
+      return {
+        ...DEFAULT_SETTINGS,
+        siteName: settings.siteName || DEFAULT_SETTINGS.siteName,
+        defaultSeoTitle: settings.siteName || DEFAULT_SETTINGS.defaultSeoTitle,
+        defaultSeoDesc: settings.tagline || DEFAULT_SETTINGS.defaultSeoDesc,
+        logoUrl: logo?.url ?? null,
+        supportEmail: settings.contactEmail ?? null,
+        footerText: settings.footerText ?? null,
+        socialLinks: (settings.socialLinks ?? []).flatMap((item) =>
+          typeof item.label === "string" && typeof item.url === "string"
+            ? [{ label: item.label, url: item.url }]
+            : [],
+        ),
+        defaultShareImageUrl: defaultShareImage?.url ?? null,
+      };
+    },
+    ["payload-site-settings"],
+    {
+      tags: [CACHE_TAGS.global("siteSettings")],
+    },
+  );
 }
