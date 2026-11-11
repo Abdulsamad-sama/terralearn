@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { waitlistSchema, WaitlistInput } from "@/lib/validations/conversion";
-import { joinWaitlist } from "@/actions/conversion";
+import { waitlistSchema, type WaitlistInput } from "@/features/conversion/schemas";
+import { joinWaitlist } from "@/features/conversion/actions";
 import posthog from "posthog-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

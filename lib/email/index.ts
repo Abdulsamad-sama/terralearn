@@ -1,11 +1,18 @@
 /**
  * lib/email/index.ts
  *
- * Public API for all TerraLearn transactional emails.
- * Import from "@/lib/email" — never import send.ts or templates.ts directly.
+ * Public API for all TerraLearn transactional emails and Payload email adapter.
+ * Import from "@/lib/email" — never import send.ts, templates.ts, or adapter.ts directly.
  */
 
 export { sendEmail } from "./send";
+export {
+  createPayloadEmailAdapter,
+  buildPasswordResetEmail,
+  buildUserInvitationEmail,
+  sendUserInvitation,
+  type MailContent,
+} from "./adapter";
 
 import { sendEmail } from "./send";
 import { getRequiredEnv } from "./send";
@@ -13,7 +20,6 @@ import {
   waitlistEmail,
   newsletterEmail,
   verificationEmail,
-  verificationOtpEmail,
   welcomeEmail,
   loginEmail,
   passwordResetEmail,
@@ -24,7 +30,6 @@ export type {
   WaitlistEmailParams,
   NewsletterEmailParams,
   VerificationEmailParams,
-  VerificationOtpEmailParams,
   WelcomeEmailParams,
   LoginEmailParams,
   PasswordResetEmailParams,
@@ -56,14 +61,6 @@ export async function sendVerificationEmail(email: string, name: string, verific
     to: email,
     subject: "Verify your TerraLearn email address",
     html: verificationEmail({ name, verificationUrl }),
-  });
-}
-
-export async function sendVerificationOtpEmail(email: string, otp: string) {
-  return sendEmail({
-    to: email,
-    subject: "Your TerraLearn verification code",
-    html: verificationOtpEmail({ otp }),
   });
 }
 
@@ -100,7 +97,7 @@ export async function sendInquiryNotification(
   name: string,
   email: string,
   organization: string,
-  message: string
+  message: string,
 ) {
   return sendEmail({
     to: getRequiredEnv("INQUIRY_EMAIL"),

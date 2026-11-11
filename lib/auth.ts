@@ -20,10 +20,13 @@ export const auth = betterAuth({
   plugins: [
     emailOTP({
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      async sendVerificationOTP({ email, otp, type }) {
-        // Send OTP email regardless of type (it might be "sign-up" internally or "email-verification")
-        const { sendVerificationOtpEmail } = await import("@/lib/email");
-        await sendVerificationOtpEmail(email, otp);
+      async sendVerificationOTP({ email, otp }) {
+        const { sendEmail } = await import("@/lib/email");
+        await sendEmail({
+          to: email,
+          subject: "Your TerraLearn verification code",
+          html: `<p>Your verification code is: <strong>${otp}</strong></p>`,
+        });
       },
       sendVerificationOnSignUp: false,
       overrideDefaultEmailVerification: true,

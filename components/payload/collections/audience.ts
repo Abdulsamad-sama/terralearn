@@ -1,4 +1,46 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionAfterChangeHook, CollectionConfig } from "payload";
+import {
+  sendNewsletterConfirmation,
+  sendWaitlistConfirmation,
+  sendInquiryNotification,
+} from "@/lib/email";
+
+// ── Email hooks — each wraps send in its own try/catch so email failure never fails the signup ──
+
+const sendNewsletterConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation }) => {
+  if (operation !== "create") return doc;
+  try {
+    await sendNewsletterConfirmation(doc.email as string);
+  } catch (err) {
+    console.error("[subscribers] Failed to send newsletter confirmation email:", err);
+  }
+  return doc;
+};
+
+const sendWaitlistConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation }) => {
+  if (operation !== "create") return doc;
+  try {
+    await sendWaitlistConfirmation(doc.email as string, (doc.name as string | undefined) ?? "there");
+  } catch (err) {
+    console.error("[waitlist] Failed to send waitlist confirmation email:", err);
+  }
+  return doc;
+};
+
+const sendInquiryNotificationHook: CollectionAfterChangeHook = async ({ doc, operation }) => {
+  if (operation !== "create") return doc;
+  try {
+    await sendInquiryNotification(
+      doc.name as string,
+      doc.email as string,
+      doc.organization as string,
+      doc.message as string,
+    );
+  } catch (err) {
+    console.error("[inquiries] Failed to send inquiry notification email:", err);
+  }
+  return doc;
+};
 
 export const Subscribers: CollectionConfig = {
   slug: "subscribers",
@@ -24,6 +66,7 @@ export const Subscribers: CollectionConfig = {
     { name: "subscribedAt", type: "date" },
     { name: "unsubscribedAt", type: "date" },
   ],
+  hooks: { afterChange: [sendNewsletterConfirmationHook] },
 };
 
 export const Inquiries: CollectionConfig = {
@@ -52,6 +95,7 @@ export const Inquiries: CollectionConfig = {
       ],
     },
   ],
+  hooks: { afterChange: [sendInquiryNotificationHook] },
 };
 
 export const Waitlist: CollectionConfig = {
@@ -81,6 +125,7 @@ export const Waitlist: CollectionConfig = {
       ],
     },
   ],
+  hooks: { afterChange: [sendWaitlistConfirmationHook] },
 };
 
 export const AudienceCollections = [Subscribers, Inquiries, Waitlist] as const;

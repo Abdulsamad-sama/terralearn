@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import type { VariantProps } from "class-variance-authority"
 import { LoaderCircle } from "lucide-react"
-import { cn } from "cn"
+import { cn } from "@/lib/cn"
 import { buttonVariants } from "@/components/ui/button-variants"
 
 // The buttonVariants definition has been moved to a server-safe module.

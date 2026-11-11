@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildPasswordResetEmail, buildUserInvitationEmail } from "@/lib/mail";
+import { buildPasswordResetEmail, buildUserInvitationEmail } from "@/lib/email";
 
 afterEach(() => {
   vi.unstubAllEnvs();

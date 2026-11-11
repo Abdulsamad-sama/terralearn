@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { newsletterSchema, NewsletterInput } from "@/lib/validations/conversion";
-import { subscribeToNewsletter } from "@/actions/conversion";
+import { newsletterSchema, type NewsletterInput } from "@/features/conversion/schemas";
+import { subscribeToNewsletter } from "@/features/conversion/actions";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";

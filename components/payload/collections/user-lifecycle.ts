@@ -53,40 +53,51 @@ async function assertLastAdminRemains(
   if (result !== true) throw new APIError(result, 400);
 }
 
-export const userBeforeChange: CollectionBeforeChangeHook<User> = async ({ data, operation, originalDoc, req, context }) => {
-  if (operation === "create") {
-    const existingUsers = await req.payload.find({
-      collection: "users",
+async function bootstrapFirstAdmin(
+  req: Parameters<CollectionBeforeChangeHook<User>>[0]["req"],
+  data: Partial<User>,
+  context: Parameters<CollectionBeforeChangeHook<User>>[0]["context"],
+): Promise<boolean> {
+  const existingUsers = await req.payload.find({
+    collection: "users",
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    req,
+  });
+
+  if (existingUsers.totalDocs === 0) {
+    const roles = await req.payload.find({
+      collection: "roles",
+      where: { name: { equals: "Admin" } },
       depth: 0,
       limit: 1,
       overrideAccess: true,
       req,
     });
-
-    if (existingUsers.totalDocs === 0) {
-      const roles = await req.payload.find({
-        collection: "roles",
-        where: { name: { equals: "Admin" } },
-        depth: 0,
-        limit: 1,
-        overrideAccess: true,
-        req,
-      });
-      const adminRole = roles.docs[0];
-      if (!adminRole) throw new APIError("The system Admin role has not been initialized.", 503);
-      data.roleAssignment = adminRole.id;
-      data.status = "active";
-      context.firstAdminBootstrap = true;
-      return data;
-    }
-
-    if (data.roleAssignment === undefined || data.roleAssignment === null) throw new APIError("Assign a role to the new user.", 400);
-    data.status = "invited";
-    data.password = randomBytes(32).toString("base64url");
-    return data;
+    const adminRole = roles.docs[0];
+    if (!adminRole) throw new APIError("The system Admin role has not been initialized.", 503);
+    data.roleAssignment = adminRole.id;
+    data.status = "active";
+    context.firstAdminBootstrap = true;
+    return true;
   }
+  return false;
+}
 
-  if (!originalDoc) return data;
+function prepareInvitedUser(data: Partial<User>): void {
+  if (data.roleAssignment === undefined || data.roleAssignment === null) {
+    throw new APIError("Assign a role to the new user.", 400);
+  }
+  data.status = "invited";
+  data.password = randomBytes(32).toString("base64url");
+}
+
+async function guardAdminRemoval(
+  req: Parameters<CollectionBeforeChangeHook<User>>[0]["req"],
+  originalDoc: User,
+  data: Partial<User>,
+): Promise<void> {
   const actorIsTarget = req.user?.id === originalDoc.id;
   const currentRole = await roleInfoFor(req, originalDoc.roleAssignment);
   const nextRole = data.roleAssignment === undefined ? currentRole : await roleInfoFor(req, data.roleAssignment);
@@ -99,6 +110,20 @@ export const userBeforeChange: CollectionBeforeChangeHook<User> = async ({ data,
     await assertLastAdminRemains(req, originalDoc, nextStatus === "disabled" ? "disable" : "demote");
   } else if (actorIsTarget && data.status === "disabled") {
     throw new APIError("You cannot disable your own account.", 400);
+  }
+}
+
+export const userBeforeChange: CollectionBeforeChangeHook<User> = async ({ data, operation, originalDoc, req, context }) => {
+  if (operation === "create") {
+    const isBootstrapped = await bootstrapFirstAdmin(req, data, context);
+    if (!isBootstrapped) {
+      prepareInvitedUser(data);
+    }
+    return data;
+  }
+
+  if (originalDoc) {
+    await guardAdminRemoval(req, originalDoc, data);
   }
   return data;
 };

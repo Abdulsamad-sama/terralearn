@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { inquirySchema, InquiryInput } from "@/lib/validations/conversion";
-import { submitInquiry } from "@/actions/conversion";
+import { inquirySchema, type InquiryInput } from "@/features/conversion/schemas";
+import { submitInquiry } from "@/features/conversion/actions";
 import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

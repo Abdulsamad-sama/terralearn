@@ -35,10 +35,14 @@ pnpm-debug.log*
 .env*
 
 # agent files
-.agents
-.claude
-.cursor
-.devin
+/.agents
+/.claude
+/.cursor
+/.devin
+/.codex
+/.gemini
+/.github
+/.impeccable
 .env.local
 
 
