@@ -44,7 +44,7 @@ export function LoginForm() {
   };
 
   const handleGoogleSignIn = () => {
-    router.push("/api/auth/google");
+    window.location.assign("/api/auth/google");
   };
 
   return (

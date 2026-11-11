@@ -3,6 +3,7 @@
  * Each function does exactly one thing.
  */
 
+import { NextResponse } from "next/server";
 import type { Payload } from "payload";
 import { jwtSign, getFieldsToSign } from "payload";
 import type { User } from "@/payload-types";
@@ -205,7 +206,7 @@ export async function startPayloadSession(
     await payload.db.updateOne({
       id: user.id,
       collection: "users",
-      data: { ...user, sessions: live, updatedAt: null } as Record<string, unknown>,
+      data: { sessions: live } as Record<string, unknown>,
       returning: false,
     });
   }
@@ -228,3 +229,58 @@ export async function startPayloadSession(
 
   return { cookieString };
 }
+
+// ── 6. Same-origin HTML hand-off response ─────────────────────────────────────
+
+/**
+ * Builds a 200 OK HTML hand-off response that navigates to the destination on the client.
+ *
+ * Why this is NOT a 3xx redirect:
+ * When Google redirects back to /api/auth/google/callback, the browser's redirect chain
+ * originates from accounts.google.com. An immediate HTTP 3xx redirect to /admin preserves
+ * this cross-origin browsing context, causing the browser to send `Sec-Fetch-Site: cross-site`.
+ * Payload 3.90+ rejects cookie-based authentication when CSRF protection is active and
+ * Sec-Fetch-Site is `cross-site`, ignoring the session cookie and bouncing the user back to /login.
+ *
+ * Delivering a minimal 200 HTML response terminates the cross-site redirect chain.
+ * The browser executes `location.replace(destination)` (or meta refresh), generating a fresh
+ * `Sec-Fetch-Site: same-origin` request to /admin so Payload accepts the session cookie.
+ */
+export function buildSignedInResponse(
+  cookieString: string,
+  destination = "/admin",
+): NextResponse {
+  const safeDest = JSON.stringify(destination);
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0;url=${destination}">
+  <title>Signing in…</title>
+  <script>location.replace(${safeDest});</script>
+</head>
+<body>
+  <noscript>
+    <p>Signing in… <a href="${destination}">Click here to continue to the admin dashboard</a>.</p>
+  </noscript>
+</body>
+</html>`;
+
+  const response = new NextResponse(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
+
+  // Cookie order matters: first call response.cookies.delete("_oauth_state"),
+  // then response.headers.append("Set-Cookie", cookieString).
+  // Doing it the other way round silently drops the session cookie, because
+  // ResponseCookies rewrites every Set-Cookie header.
+  response.cookies.delete("_oauth_state");
+  response.headers.append("Set-Cookie", cookieString);
+
+  return response;
+}
+

@@ -1,11 +1,13 @@
 /**
- * Google OAuth callback — exchange code for identity, start Payload session, redirect.
+ * Google OAuth callback — exchange code for identity, start Payload session, hand off.
  *
  * Split into small named functions so each does one job:
- *   verifyOAuthState     → CSRF check
+ *   verifyOAuthState       → CSRF check
  *   exchangeCodeForProfile → token exchange + userinfo
- *   findProvisionedUser  → DB lookup, disabled/role guards
- *   startPayloadSession  → addSessionToUser + jwtSign + cookie
+ *   findProvisionedUser    → DB lookup, disabled/role guards
+ *   completeLogin          → transition invited→active, audit log
+ *   startPayloadSession    → addSessionToUser + jwtSign + cookie
+ *   buildSignedInResponse  → 200 HTML same-origin hand-off
  */
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,7 @@ import {
   findProvisionedUser,
   completeLogin,
   startPayloadSession,
+  buildSignedInResponse,
   type OAuthError,
 } from "@/components/payload/collections/google-auth";
 
@@ -64,9 +67,5 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const sessionResult = await startPayloadSession(payload, userResult.user);
   if ("error" in sessionResult) return redirectError(sessionResult.error);
 
-  const response = NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/admin`);
-  response.cookies.delete("_oauth_state");
-  // Set the Payload session cookie using the string produced by generatePayloadCookie
-  response.headers.append("Set-Cookie", sessionResult.cookieString);
-  return response;
+  return buildSignedInResponse(sessionResult.cookieString, "/admin");
 }

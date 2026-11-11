@@ -3,7 +3,7 @@
  * Uses vi.mock to avoid real network or Payload calls.
  */
 import { describe, it, expect, vi, type MockedFunction } from "vitest";
-import { verifyOAuthState, exchangeCodeForProfile } from "./google-auth";
+import { verifyOAuthState, exchangeCodeForProfile, buildSignedInResponse } from "./google-auth";
 
 // ── verifyOAuthState ──────────────────────────────────────────────────────────
 
@@ -93,4 +93,39 @@ describe("exchangeCodeForProfile", () => {
     });
   });
 });
+
+// ── buildSignedInResponse ─────────────────────────────────────────────────────
+
+describe("buildSignedInResponse", () => {
+  it("returns 200 OK without Location header, containing meta refresh and location.replace", async () => {
+    const res = buildSignedInResponse("payload-token=test-jwt; Path=/", "/admin");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Location")).toBeNull();
+    expect(res.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+
+    const text = await res.text();
+    expect(text).toContain('http-equiv="refresh"');
+    expect(text).toContain('content="0;url=/admin"');
+    expect(text).toContain('location.replace("/admin")');
+    expect(text).toContain("<title>Signing in…</title>");
+  });
+
+  it("includes the payload-token cookie and clears _oauth_state in Set-Cookie headers", () => {
+    const res = buildSignedInResponse("payload-token=mock_token_value; Path=/; HttpOnly", "/admin");
+    const cookies = res.headers.getSetCookie();
+
+    expect(cookies).toBeDefined();
+    expect(cookies.length).toBeGreaterThanOrEqual(2);
+
+    const clearedOAuthState = cookies.find((c) => c.startsWith("_oauth_state="));
+    expect(clearedOAuthState).toBeDefined();
+    expect(clearedOAuthState).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
+
+    const payloadToken = cookies.find((c) => c.startsWith("payload-token="));
+    expect(payloadToken).toBeDefined();
+    expect(payloadToken).toContain("mock_token_value");
+  });
+});
+
 

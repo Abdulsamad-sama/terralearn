@@ -15,6 +15,17 @@ import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  state_mismatch: "Google sign-in expired or was interrupted. Please try again.",
+  no_code: "Google did not return a sign-in code. Please try again.",
+  oauth_failed: "Google sign-in failed. Please try again.",
+  unverified_email: "Your Google email address is not verified.",
+  not_provisioned: "Your Google account isn't linked to a CMS account. Ask an Admin to invite you.",
+  account_disabled: "This account has been disabled. Contact an Admin.",
+  no_role: "Your account has no role assigned yet. Ask an Admin to assign one.",
+  auth_failed: "Sign-in could not be completed. Please try again.",
+};
+
 // ─── Inner form — needs Suspense because of useSearchParams ───────────────────
 
 function LoginForm() {
@@ -27,6 +38,8 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTo = searchParams?.get("redirect") ?? "/admin";
+  const errorCode = searchParams?.get("error");
+  const oauthMessage = errorCode ? OAUTH_ERROR_MESSAGES[errorCode] : undefined;
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +70,7 @@ function LoginForm() {
   };
 
   const handleGoogleSignIn = () => {
-    router.push("/api/auth/google");
+    window.location.assign("/api/auth/google");
   };
 
   return (
@@ -108,13 +121,8 @@ function LoginForm() {
           <span>{error}</span>
         </div>
       )}
-      {searchParams?.get("error") === "not_provisioned" && (
-        <p style={styles.oauthError}>
-          Your Google account isn&apos;t linked to a CMS account. Ask an Admin to invite you.
-        </p>
-      )}
-      {searchParams?.get("error") === "oauth_failed" && (
-        <p style={styles.oauthError}>Google sign-in failed. Please try again.</p>
+      {oauthMessage && (
+        <p style={styles.oauthError}>{oauthMessage}</p>
       )}
 
       {/* Form */}
