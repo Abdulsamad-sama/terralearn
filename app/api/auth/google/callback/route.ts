@@ -1,21 +1,29 @@
 /**
- * Google OAuth callback — exchange code for identity, upsert Payload user, redirect.
+ * Google OAuth callback — exchange code for identity, start Payload session, redirect.
+ *
+ * Split into small named functions so each does one job:
+ *   verifyOAuthState     → CSRF check
+ *   exchangeCodeForProfile → token exchange + userinfo
+ *   findProvisionedUser  → DB lookup, disabled/role guards
+ *   startPayloadSession  → addSessionToUser + jwtSign + cookie
  */
 export const dynamic = "force-dynamic";
 
 import { type NextRequest, NextResponse } from "next/server";
-import { getPayload, jwtSign } from "payload";
+import { getPayload } from "payload";
 import config from "@/payload.config";
 import { env } from "@/lib/env";
+import {
+  verifyOAuthState,
+  exchangeCodeForProfile,
+  findProvisionedUser,
+  completeLogin,
+  startPayloadSession,
+  type OAuthError,
+} from "@/components/payload/collections/google-auth";
 
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
-const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
-
-interface GoogleUser {
-  sub: string;
-  email: string;
-  name: string;
-  picture?: string;
+function redirectError(error: OAuthError): NextResponse {
+  return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=${error}`);
 }
 
 function buildRedirectUri(): string {
@@ -28,102 +36,37 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const returnedState = searchParams.get("state");
   const storedState = req.cookies.get("_oauth_state")?.value;
 
-  // CSRF check
-  if (!returnedState || !storedState || returnedState !== storedState) {
-    return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=state_mismatch`);
-  }
+  const stateError = verifyOAuthState(returnedState, storedState);
+  if (stateError) return redirectError(stateError);
 
-  if (!code) {
-    return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=no_code`);
-  }
+  if (!code) return redirectError("no_code");
 
-  // Exchange code for tokens
-  let googleUser: GoogleUser;
-  try {
-    const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        code,
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: buildRedirectUri(),
-        grant_type: "authorization_code",
-      }),
-    });
+  const profileResult = await exchangeCodeForProfile(
+    code,
+    buildRedirectUri(),
+    env.GOOGLE_CLIENT_ID,
+    env.GOOGLE_CLIENT_SECRET,
+  );
+  if ("error" in profileResult) return redirectError(profileResult.error);
 
-    if (!tokenRes.ok) {
-      throw new Error(`Token exchange failed: ${tokenRes.status}`);
-    }
-
-    const tokens = await tokenRes.json() as { access_token?: string };
-    if (!tokens.access_token) throw new Error("No access_token in response");
-
-    const userRes = await fetch(GOOGLE_USERINFO_URL, {
-      headers: { Authorization: `Bearer ${tokens.access_token}` },
-    });
-
-    if (!userRes.ok) throw new Error(`Userinfo fetch failed: ${userRes.status}`);
-    googleUser = await userRes.json() as GoogleUser;
-  } catch (err) {
-    console.error("[Google OAuth] Token/userinfo error:", err);
-    return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=oauth_failed`);
-  }
-
-  // Find or create Payload user
   const payload = await getPayload({ config });
-  let payloadToken: string | null = null;
+
+  const userResult = await findProvisionedUser(payload, profileResult.profile.email);
+  if ("error" in userResult) return redirectError(userResult.error);
 
   try {
-    // Check if user already exists
-    const existing = await payload.find({
-      collection: "users",
-      where: { email: { equals: googleUser.email } },
-      limit: 1,
-      overrideAccess: true,
-    });
-
-    if (existing.docs.length === 0) {
-      // No existing user — only an Admin can pre-provision users.
-      // Google OAuth cannot auto-create CMS accounts for security.
-      return NextResponse.redirect(
-        `${env.NEXT_PUBLIC_SERVER_URL}/login?error=not_provisioned`,
-      );
-    }
-
-    // Generate a Payload-compatible JWT directly — payload.login() validates
-    // the password field even with overrideAccess:true, which fails for OAuth
-    // users who have no password. jwtSign is Payload's own internal utility.
-    const user = existing.docs[0]!;
-    const TOKEN_EXPIRATION_SECONDS = 60 * 60 * 2; // 2 h, matches Payload default
-    const { token } = await jwtSign({
-      fieldsToSign: {
-        id: user.id,
-        email: user.email,
-        collection: "users",
-      },
-      secret: payload.secret,
-      tokenExpiration: TOKEN_EXPIRATION_SECONDS,
-    });
-    payloadToken = token;
+    await completeLogin(payload, userResult.user);
   } catch (err) {
-    console.error("[Google OAuth] Payload user error:", err);
-    return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=auth_failed`);
+    console.error("[Google OAuth] completeLogin error:", err);
+    // Non-fatal: audit failure must not block sign-in
   }
 
-  if (!payloadToken) {
-    return NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/login?error=no_token`);
-  }
+  const sessionResult = await startPayloadSession(payload, userResult.user);
+  if ("error" in sessionResult) return redirectError(sessionResult.error);
 
-  // Set Payload token cookie and redirect to admin
   const response = NextResponse.redirect(`${env.NEXT_PUBLIC_SERVER_URL}/admin`);
   response.cookies.delete("_oauth_state");
-  response.cookies.set("payload-token", payloadToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 2, // 2 hours (matches Payload default)
-  });
+  // Set the Payload session cookie using the string produced by generatePayloadCookie
+  response.headers.append("Set-Cookie", sessionResult.cookieString);
   return response;
 }
