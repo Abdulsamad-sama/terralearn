@@ -6,6 +6,14 @@ import { publishGate } from "@/components/payload/access/publish-gate";
 import { revalidateResource } from "@/lib/cms/revalidate";
 
 const PRIVATE_SYSTEM_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);
+
+/**
+ * Collections that must be readable by anonymous visitors without authentication.
+ * Media assets (images, video covers, logos) must be publicly readable so public
+ * pages can populate relationship fields and serve images to visitors.
+ */
+const PUBLIC_READ_COLLECTIONS = new Set(["media"]);
+
 const CONTENT_MANAGER_BACK_LINK = "@/components/admin/back-to-collection-list#BackToCollectionList";
 
 function slugFromDocument(value: unknown): string | null {
@@ -53,6 +61,9 @@ function combineAccess(first: Access | undefined, second: Access): Access {
 }
 
 function resourceReadAccess(collection: CollectionConfig): Access {
+  if (PUBLIC_READ_COLLECTIONS.has(collection.slug)) {
+    return async (args) => (args.req.user ? canRequest(args.req, collection.slug, "read") : true);
+  }
   if (!collection.versions) return can(collection.slug, "read");
   return async (args) => args.req.user
     ? canRequest(args.req, collection.slug, "read")
