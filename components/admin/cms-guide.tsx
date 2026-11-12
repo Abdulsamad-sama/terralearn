@@ -1,4 +1,3 @@
-"use client"
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Gutter } from "@payloadcms/ui";
@@ -282,9 +281,9 @@ const TOC = [
 
 export async function CMSGuide(props: AdminViewServerProps) {
   const { initPageResult } = props;
-  const req = initPageResult.req;
-  if (!req.user) redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath("/guide"))}`);
-  if (!(await isSystemAdminRequest(req))) redirect(adminPath("/unauthorized"));
+  const req = initPageResult?.req;
+  if (!req?.user) redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath("/guide"))}`);
+  if (!(await isSystemAdminRequest(req!))) redirect(adminPath("/unauthorized"));
 
   return (
     <Gutter>

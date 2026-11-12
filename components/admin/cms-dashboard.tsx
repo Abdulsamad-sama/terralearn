@@ -123,9 +123,9 @@ async function RecentActivity({ req }: { req: PayloadRequest }) {
 
 export async function CMSDashboard(props: AdminViewServerProps) {
   const { initPageResult, user } = props;
-  const req = initPageResult.req;
-  const authorization = await getRoleAuthorization(req);
-  if (!req.user || !authorization) {
+  const req = initPageResult?.req;
+  const authorization = req ? await getRoleAuthorization(req) : null;
+  if (!req?.user || !authorization) {
     redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath())}`);
   }
 
