@@ -33,6 +33,7 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
   const [email, setEmail] = useState("");
   const [roleAssignment, setRoleAssignment] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const [showSpinner, setShowSpinner] = useState(false);
   const spinnerShownAt = useRef<number | null>(null);
@@ -81,6 +82,7 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
     event.preventDefault();
     if (isPending) return;
     setError(null);
+    setSuccess(null);
     setIsPending(true);
 
     try {
@@ -89,19 +91,23 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, roleAssignment: Number(roleAssignment) }),
       });
-      const result: unknown = await response.json();
+      const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
         const message =
           typeof result === "object" &&
           result !== null &&
           "error" in result &&
-          typeof (result as { error: unknown }).error === "string"
+          typeof (result as { error: unknown }).error === "string" &&
+          (result as { error: string }).error.trim().length > 0
             ? (result as { error: string }).error
             : "The invitation could not be sent. Check the details and try again.";
         setError(message);
         return;
       }
-      router.push(adminPath("/collections/users"));
+      setSuccess(`Invitation sent to ${email}. The link works once and expires in 72 hours.`);
+      setName("");
+      setEmail("");
+      setRoleAssignment("");
       router.refresh();
     } catch {
       setError("The invitation could not be sent. Check your connection and try again.");
@@ -175,6 +181,15 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
       {error ? (
         <p className="terralearn-invite-form__error" role="status">
           {error}
+        </p>
+      ) : null}
+      {success ? (
+        <p
+          className="terralearn-invite-form__success"
+          role="status"
+          style={{ color: "var(--theme-success-700, #15803d)", fontWeight: 500 }}
+        >
+          {success}
         </p>
       ) : null}
       <div className="terralearn-invite-form__actions">

@@ -10,7 +10,7 @@ export {
   createPayloadEmailAdapter,
   buildPasswordResetEmail,
   buildUserInvitationEmail,
-  sendUserInvitation,
+  type UserInvitationEmailParams,
   type MailContent,
 } from "./adapter";
 

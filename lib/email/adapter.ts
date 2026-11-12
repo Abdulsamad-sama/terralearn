@@ -1,11 +1,19 @@
 import "server-only";
 
 import { resendAdapter } from "@payloadcms/email-resend";
-import type { Payload } from "payload";
 import { env } from "@/lib/env";
 import { adminPath } from "@/lib/cms/routes";
 
-export type MailContent = { subject: string; html: string };
+export type MailContent = { subject: string; html: string; text?: string };
+
+export type UserInvitationEmailParams = {
+  name: string;
+  roleName: string;
+  invitedBy: string;
+  email: string;
+  token: string;
+  expiresInHours: number;
+};
 
 function escapeHtml(value: string): string {
   return value
@@ -36,24 +44,56 @@ export function buildPasswordResetEmail(token: string | undefined): MailContent 
   };
 }
 
-export function buildUserInvitationEmail(token: string): MailContent {
-  const link = escapeHtml(passwordResetUrl(token));
-  return {
-    subject: "Set your TerraLearn CMS password",
-    html: `<p>A TerraLearn administrator invited you to the CMS.</p><p><a href="${link}">Set your password</a></p><p>If you did not expect this invitation, you can ignore this email.</p>`,
-  };
-}
+export function buildUserInvitationEmail({
+  name,
+  roleName,
+  invitedBy,
+  email,
+  token,
+  expiresInHours,
+}: UserInvitationEmailParams): { subject: string; html: string; text: string } {
+  const baseUrl = env.NEXT_PUBLIC_SERVER_URL;
+  const setPasswordUrl = `${baseUrl}${adminPath(`/reset/${encodeURIComponent(token)}`)}`;
+  const loginUrl = `${baseUrl}${adminPath("/login")}`;
 
-export async function sendUserInvitation(payload: Payload, email: string): Promise<void> {
-  const token = await payload.forgotPassword({
-    collection: "users",
-    data: { email },
-    disableEmail: true,
-    overrideAccess: true,
-  });
-  if (!token) throw new Error("Payload did not create a password-reset token.");
+  const safeName = escapeHtml(name);
+  const safeRoleName = escapeHtml(roleName);
+  const safeInvitedBy = escapeHtml(invitedBy);
+  const safeEmail = escapeHtml(email);
+  const safeSetPasswordUrl = escapeHtml(setPasswordUrl);
+  const safeLoginUrl = escapeHtml(loginUrl);
 
-  await payload.sendEmail({ to: email, ...buildUserInvitationEmail(token) });
+  const subject = "You're invited to the TerraLearn CMS";
+
+  const html = [
+    `<p>Hello ${safeName},</p>`,
+    `<p>${safeInvitedBy} invited you to join the TerraLearn CMS as ${safeRoleName}.</p>`,
+    `<p><a href="${safeSetPasswordUrl}">Set your password</a></p>`,
+    `<p>${safeSetPasswordUrl}</p>`,
+    `<p>This link works once and expires in ${expiresInHours} hours.</p>`,
+    `<p>After setting your password, sign in at <a href="${safeLoginUrl}">${safeLoginUrl}</a> with your email address (${safeEmail}).</p>`,
+    `<p>If the link has expired, open the sign-in page and choose Forgot password.</p>`,
+    `<p>If you did not expect this invitation, ignore this email.</p>`,
+  ].join("");
+
+  const text = [
+    `Hello ${name},`,
+    "",
+    `${invitedBy} invited you to join the TerraLearn CMS as ${roleName}.`,
+    "",
+    `Set your password: ${setPasswordUrl}`,
+    `${setPasswordUrl}`,
+    "",
+    `This link works once and expires in ${expiresInHours} hours.`,
+    "",
+    `After setting your password, sign in at ${loginUrl} with your email address (${email}).`,
+    "",
+    "If the link has expired, open the sign-in page and choose Forgot password.",
+    "",
+    "If you did not expect this invitation, ignore this email.",
+  ].join("\n");
+
+  return { subject, html, text };
 }
 
 function senderFromEnvironment(): { address: string; name: string } {
@@ -75,4 +115,3 @@ export function createPayloadEmailAdapter() {
     defaultFromName: sender.name,
   });
 }
-

@@ -1,17 +1,192 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
-import type { Endpoint, PayloadRequest } from "payload";
-import { sendUserInvitation } from "@/lib/mail";
+import type { Endpoint, Payload, PayloadRequest } from "payload";
+import type { Role, User } from "@/payload-types";
 import { isSystemAdminRequest } from "@/components/payload/access/role-access";
+import { buildUserInvitationEmail } from "@/lib/email";
+import { INVITATION_LINK_TTL_HOURS } from "@/lib/cms/invitation";
 
-const inviteSchema = z.object({
+export const inviteSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  email: z.email(),
+  email: z.string().trim().email(),
   roleAssignment: z.number().int().positive(),
 }).strict();
 
-function jsonResponse(body: Record<string, string | number>, status: number): Response {
+export type InviteUserInput = z.infer<typeof inviteSchema>;
+
+export type SendMailFn = (args: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}) => Promise<unknown>;
+
+export type InviteUserResult =
+  | { success: true; status: 201; data: { id: number; status: "invited" } }
+  | { success: false; status: 400 | 403 | 409 | 502; error: string };
+
+function jsonResponse(body: Record<string, unknown>, status: number): Response {
   return Response.json(body, { status });
+}
+
+async function findRole(payload: Payload, roleId: number): Promise<Role | null> {
+  return payload.findByID({
+    collection: "roles",
+    id: roleId,
+    depth: 0,
+    overrideAccess: true,
+  }).catch(() => null);
+}
+
+async function assertEmailAvailable(payload: Payload, email: string): Promise<void> {
+  const existingUser = await payload.find({
+    collection: "users",
+    where: { email: { equals: email.trim().toLowerCase() } },
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+  });
+  if (existingUser.totalDocs > 0) {
+    const error = new Error("An account with this email already exists");
+    error.name = "EmailConflictError";
+    throw error;
+  }
+}
+
+async function createInvitedUser(
+  payload: Payload,
+  data: { name: string; email: string; roleId: number },
+  actor?: User | { id?: number } | null,
+): Promise<User> {
+  return payload.create({
+    collection: "users",
+    data: {
+      name: data.name,
+      email: data.email.trim().toLowerCase(),
+      password: randomBytes(32).toString("base64url"),
+      roleAssignment: data.roleId,
+      status: "invited",
+    },
+    context: { skipInvitationEmail: true },
+    draft: false,
+    overrideAccess: true,
+    user: (actor as User | undefined) ?? undefined,
+  });
+}
+
+async function createInvitationToken(payload: Payload, email: string): Promise<string> {
+  const token = await payload.forgotPassword({
+    collection: "users",
+    data: { email: email.trim().toLowerCase() },
+    disableEmail: true,
+    expiration: INVITATION_LINK_TTL_HOURS * 60 * 60 * 1000,
+    overrideAccess: true,
+  });
+  if (!token) {
+    throw new Error("Payload did not create a password-reset token.");
+  }
+  return token;
+}
+
+async function sendInvitation({
+  sendMail,
+  email,
+  name,
+  roleName,
+  invitedBy,
+  token,
+}: {
+  sendMail: SendMailFn;
+  email: string;
+  name: string;
+  roleName: string;
+  invitedBy: string;
+  token: string;
+}): Promise<void> {
+  const mailContent = buildUserInvitationEmail({
+    name,
+    roleName,
+    invitedBy,
+    email,
+    token,
+    expiresInHours: INVITATION_LINK_TTL_HOURS,
+  });
+  await sendMail({
+    to: email,
+    subject: mailContent.subject,
+    html: mailContent.html,
+    text: mailContent.text,
+  });
+}
+
+export async function inviteUser({
+  payload,
+  actor,
+  input,
+  sendMail = (args) => payload.sendEmail(args),
+}: {
+  payload: Payload;
+  actor?: User | { id?: number; name?: string | null } | null;
+  input: InviteUserInput;
+  sendMail?: SendMailFn;
+}): Promise<InviteUserResult> {
+  const role = await findRole(payload, input.roleAssignment);
+  if (!role) {
+    return { success: false, status: 400, error: "The selected role does not exist" };
+  }
+
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  try {
+    await assertEmailAvailable(payload, normalizedEmail);
+  } catch {
+    return { success: false, status: 409, error: "An account with this email already exists" };
+  }
+
+  let createdUserId: number | null = null;
+  try {
+    const user = await createInvitedUser(
+      payload,
+      { name: input.name, email: normalizedEmail, roleId: role.id },
+      actor,
+    );
+    createdUserId = user.id;
+
+    const token = await createInvitationToken(payload, normalizedEmail);
+
+    const inviterName = actor?.name?.trim() || "A TerraLearn administrator";
+    await sendInvitation({
+      sendMail,
+      email: normalizedEmail,
+      name: user.name,
+      roleName: role.name,
+      invitedBy: inviterName,
+      token,
+    });
+
+    return { success: true, status: 201, data: { id: user.id, status: "invited" } };
+  } catch (error) {
+    if (createdUserId !== null) {
+      await payload.delete({
+        collection: "users",
+        id: createdUserId,
+        context: { skipAudit: true },
+        overrideAccess: true,
+      }).catch(() => undefined);
+    }
+
+    payload.logger.error({ err: error, msg: "Failed to send CMS user invitation" });
+
+    const rawMessage = error instanceof Error ? error.message : String(error);
+    const trimmedReason = rawMessage.trim().slice(0, 200).trimEnd();
+    const reason = trimmedReason || "Unknown error";
+
+    return {
+      success: false,
+      status: 502,
+      error: `Invitation email could not be sent: ${reason}`,
+    };
+  }
 }
 
 export const inviteUserEndpoint: Endpoint = {
@@ -33,59 +208,16 @@ export const inviteUserEndpoint: Endpoint = {
     const parsed = inviteSchema.safeParse(incoming);
     if (!parsed.success) return jsonResponse({ error: "Invalid invitation details" }, 400);
 
-    const role = await req.payload.findByID({
-      collection: "roles",
-      id: parsed.data.roleAssignment,
-      depth: 0,
-      overrideAccess: true,
-    }).catch(() => null);
-    if (!role) return jsonResponse({ error: "The selected role does not exist" }, 400);
-
-    const email = parsed.data.email.trim().toLowerCase();
-    const existingUser = await req.payload.find({
-      collection: "users",
-      where: { email: { equals: email } },
-      depth: 0,
-      limit: 1,
-      overrideAccess: true,
-      req,
+    const result = await inviteUser({
+      payload: req.payload,
+      actor: req.user,
+      input: parsed.data,
     });
-    if (existingUser.totalDocs > 0) return jsonResponse({ error: "An account with this email already exists" }, 409);
 
-    let userId: number | null = null;
-
-    try {
-      const user = await req.payload.create({
-        collection: "users",
-        data: {
-          name: parsed.data.name,
-          email,
-          password: randomBytes(32).toString("base64url"),
-          roleAssignment: role.id,
-          status: "invited",
-        },
-        context: { skipInvitationEmail: true },
-        draft: false,
-        overrideAccess: true,
-        user: req.user ?? undefined,
-      });
-      userId = user.id;
-
-      await sendUserInvitation(req.payload, user.email);
-    } catch (error) {
-      if (userId !== null) {
-        await req.payload.delete({
-          collection: "users",
-          id: userId,
-          context: { skipAudit: true },
-          overrideAccess: true,
-          user: req.user ?? undefined,
-        }).catch(() => undefined);
-      }
-      req.payload.logger.error({ err: error, msg: "Failed to send CMS user invitation" });
-      return jsonResponse({ error: "Invitation email could not be sent" }, 502);
+    if (!result.success) {
+      return jsonResponse({ error: result.error }, result.status);
     }
 
-    return jsonResponse({ id: userId ?? 0, status: "invited" }, 201);
+    return jsonResponse(result.data, 201);
   },
 };
