@@ -4,6 +4,7 @@ import { Gutter } from "@payloadcms/ui";
 import type { AdminViewServerProps, PayloadRequest, Where } from "payload";
 import type { AuditLog } from "@/payload-types";
 import { canRequest, getRoleAuthorization, isSystemAdminRequest } from "@/components/payload/access/role-access";
+import { adminPath } from "@/lib/cms/routes";
 
 type Metric = { label: string; value: number | null; href: string; detail: string };
 
@@ -45,13 +46,13 @@ async function loadMetrics(req: PayloadRequest): Promise<Metric[]> {
   const metrics: Metric[] = [];
   if (canReadVideos) {
     metrics.push(
-      { label: "Video drafts", value: videoDrafts, href: "/cms/collections/videos?where[_status][equals]=draft", detail: "Awaiting editorial work" },
-      { label: "Published videos", value: videoPublished, href: "/cms/collections/videos?where[_status][equals]=published", detail: "Live on the website" },
+      { label: "Video drafts", value: videoDrafts, href: adminPath("/collections/videos?where[_status][equals]=draft"), detail: "Awaiting editorial work" },
+      { label: "Published videos", value: videoPublished, href: adminPath("/collections/videos?where[_status][equals]=published"), detail: "Live on the website" },
     );
   }
-  if (canReadEvents) metrics.push({ label: "Upcoming events", value: upcomingEvents, href: "/cms/collections/events", detail: "Published and scheduled" });
-  if (canReadInquiries) metrics.push({ label: "Pending inquiries", value: pendingInquiries, href: "/cms/collections/inquiries", detail: "Need a response" });
-  if (canReadSubscribers) metrics.push({ label: "Active subscribers", value: subscribers, href: "/cms/collections/subscribers", detail: "Newsletter audience" });
+  if (canReadEvents) metrics.push({ label: "Upcoming events", value: upcomingEvents, href: adminPath("/collections/events"), detail: "Published and scheduled" });
+  if (canReadInquiries) metrics.push({ label: "Pending inquiries", value: pendingInquiries, href: adminPath("/collections/inquiries"), detail: "Need a response" });
+  if (canReadSubscribers) metrics.push({ label: "Active subscribers", value: subscribers, href: adminPath("/collections/subscribers"), detail: "Newsletter audience" });
   return metrics;
 }
 
@@ -81,7 +82,7 @@ async function RecentActivity({ req }: { req: PayloadRequest }) {
       <section className="terralearn-dashboard-panel terralearn-dashboard-panel--error">
         <h2>Recent activity is unavailable</h2>
         <p>Other dashboard information is still available.</p>
-        <Link href="/cms">Try again</Link>
+        <Link href={adminPath()}>Try again</Link>
       </section>
     );
   }
@@ -93,7 +94,7 @@ async function RecentActivity({ req }: { req: PayloadRequest }) {
             <p className="terralearn-dashboard-eyebrow">Administration panel</p>
             <h2>Recent activity</h2>
           </div>
-          <Link href="/cms/collections/audit-logs">View audit logs</Link>
+          <Link href={adminPath("/collections/audit-logs")}>View audit logs</Link>
         </div>
         {entries.length === 0 ? (
           <p className="terralearn-dashboard-empty">No activity has been recorded yet.</p>
@@ -124,7 +125,9 @@ export async function CMSDashboard(props: AdminViewServerProps) {
   const { initPageResult, user } = props;
   const req = initPageResult.req;
   const authorization = await getRoleAuthorization(req);
-  if (!req.user || !authorization) redirect("/cms/login?redirect=%2Fcms");
+  if (!req.user || !authorization) {
+    redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath())}`);
+  }
 
   const metrics = await loadMetrics(req);
   const userName = isRecord(user) && typeof user.name === "string" ? user.name : "there";

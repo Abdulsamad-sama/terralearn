@@ -305,6 +305,12 @@
   line-height: 1.65;
 }
 
+.terralearn-invite-action-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
 .terralearn-invite-action,
 .terralearn-invite-form button {
   display: inline-flex;

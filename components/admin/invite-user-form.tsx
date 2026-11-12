@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { adminPath } from "@/lib/cms/routes";
 
 type InviteRole = { id: number; name: string };
 
@@ -100,7 +101,7 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
         setError(message);
         return;
       }
-      router.push("/cms/collections/users");
+      router.push(adminPath("/collections/users"));
       router.refresh();
     } catch {
       setError("The invitation could not be sent. Check your connection and try again.");
@@ -177,7 +178,7 @@ export function InviteUserForm({ roles: initialRoles }: { roles: InviteRole[] })
         </p>
       ) : null}
       <div className="terralearn-invite-form__actions">
-        <Link href="/cms/collections/users">Cancel</Link>
+        <Link href={adminPath("/collections/users")}>Cancel</Link>
         <button
           aria-busy={isPending}
           disabled={isPending || rolesLoading || roles.length === 0}

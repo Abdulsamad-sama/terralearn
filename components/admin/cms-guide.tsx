@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Gutter } from "@payloadcms/ui";
 import type { AdminViewServerProps } from "payload";
 import { isSystemAdminRequest } from "@/components/payload/access/role-access";
+import { adminPath } from "@/lib/cms/routes";
 import {
   BookOpen,
   Video,
@@ -282,8 +283,8 @@ const TOC = [
 export async function CMSGuide(props: AdminViewServerProps) {
   const { initPageResult } = props;
   const req = initPageResult.req;
-  if (!req.user) redirect("/cms/login?redirect=%2Fcms%2Fguide");
-  if (!(await isSystemAdminRequest(req))) redirect("/cms/unauthorized");
+  if (!req.user) redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath("/guide"))}`);
+  if (!(await isSystemAdminRequest(req))) redirect(adminPath("/unauthorized"));
 
   return (
     <Gutter>

@@ -1,5 +1,5 @@
-import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6 } from '@/components/admin/cms-guide-help-button'
 import { InviteUserAction as InviteUserAction_50a0381f7e9005ee568b4470110ed320 } from '@/components/admin/invite-user-action'
+import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6 } from '@/components/admin/cms-guide-help-button'
 import { BackToCollectionList as BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df } from '@/components/admin/back-to-collection-list'
 import { FetchVideoThumbnailButton as FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb } from '@/components/admin/fetch-video-thumbnail-button'
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
@@ -32,8 +32,8 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
-  "@/components/admin/cms-guide-help-button#CMSGuideHelpButton": CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6,
   "@/components/admin/invite-user-action#InviteUserAction": InviteUserAction_50a0381f7e9005ee568b4470110ed320,
+  "@/components/admin/cms-guide-help-button#CMSGuideHelpButton": CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6,
   "@/components/admin/back-to-collection-list#BackToCollectionList": BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df,
   "@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton": FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb,
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { adminPath } from "@/lib/cms/routes";
 
 const GUIDE_ANCHORS = [
   { prefix: "/collections/videos", anchor: "youtube-video" },
@@ -24,7 +25,7 @@ const GUIDE_ANCHORS = [
 export function CMSGuideHelpButton() {
   const pathname = usePathname();
   const match = GUIDE_ANCHORS.find(({ prefix }) => pathname.includes(prefix));
-  const href = `/cms/guide${match ? `#${match.anchor}` : ""}`;
+  const href = `${adminPath("/guide")}${match ? `#${match.anchor}` : ""}`;
 
   return (
     <Link className="terralearn-cms-help" href={href} aria-label="Learn more from documentation" title="Learn more from documentation">

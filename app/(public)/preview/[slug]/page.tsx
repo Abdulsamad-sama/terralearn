@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import config from "@/payload.config";
 import { getPayload } from "payload";
 import { env } from "@/lib/env";
+import { adminPath } from "@/lib/cms/routes";
 
 export const dynamic = "force-dynamic";
 
@@ -20,14 +21,14 @@ type Props = { params: Promise<{ slug: string }> };
 
 export default async function PagePreview({ params }: Props) {
   const mode = await draftMode();
-  if (!mode.isEnabled) redirect("/cms");
+  if (!mode.isEnabled) redirect(adminPath());
 
   const requestHeaders = await headers();
   const payload = await getPayload({ config });
   const auth = await payload.auth({ headers: requestHeaders });
-  if (!auth.user) redirect("/cms/login");
+  if (!auth.user) redirect(adminPath("/login"));
   const user = await payload.findByID({ collection: "users", id: auth.user.id, depth: 0, overrideAccess: true }).catch(() => null);
-  if (!user || user.status !== "active" || !user.roleAssignment) redirect("/cms/login");
+  if (!user || user.status !== "active" || !user.roleAssignment) redirect(adminPath("/login"));
 
   const { slug } = await params;
   const page = slug === "home"

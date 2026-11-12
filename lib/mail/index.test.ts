@@ -12,7 +12,7 @@ describe("Payload account emails", () => {
     const message = buildPasswordResetEmail('token<&"');
 
     expect(message.subject).toBe("Reset your TerraLearn CMS password");
-    expect(message.html).toContain("https://cms.example.test/cms/reset/token%3C%26%22");
+    expect(message.html).toContain("https://cms.example.test/admin/reset/token%3C%26%22");
     expect(message.html).not.toContain('token<&"');
   });
 
@@ -23,7 +23,7 @@ describe("Payload account emails", () => {
 
     expect(message.subject).toBe("Set your TerraLearn CMS password");
     expect(message.html).toContain("Set your password");
-    expect(message.html).toContain("/cms/reset/one-time-reset-token");
+    expect(message.html).toContain("/admin/reset/one-time-reset-token");
     expect(message.html).not.toContain("password=");
   });
 });

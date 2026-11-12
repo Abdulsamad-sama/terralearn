@@ -42,13 +42,9 @@ export const Users: CollectionConfig = {
     defaultColumns: ["name", "email", "roleAssignment", "status", "updatedAt"],
     listSearchableFields: ["name", "email"],
     components: {
+      beforeListTable: ["@/components/admin/invite-user-action#InviteUserAction"],
       edit: {
         beforeDocumentControls: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
-      },
-      views: {
-        list: {
-          actions: ["@/components/admin/invite-user-action#InviteUserAction"],
-        },
       },
     },
   },

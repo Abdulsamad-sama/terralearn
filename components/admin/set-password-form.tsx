@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Image from "next/image";
+import { adminPath } from "@/lib/cms/routes";
 
 interface Props {
   token: string;
@@ -52,7 +53,7 @@ export function SetPasswordForm({ token }: Props) {
         return;
       }
       setDone(true);
-      setTimeout(() => router.push("/cms/login"), 2000);
+      setTimeout(() => router.push(adminPath("/login")), 2000);
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {

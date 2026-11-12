@@ -3,6 +3,7 @@ import "server-only";
 import { resendAdapter } from "@payloadcms/email-resend";
 import type { Payload } from "payload";
 import { env } from "@/lib/env";
+import { adminPath } from "@/lib/cms/routes";
 
 export type MailContent = { subject: string; html: string };
 
@@ -17,7 +18,7 @@ function escapeHtml(value: string): string {
 
 function passwordResetUrl(token: string): string {
   const baseUrl = env.NEXT_PUBLIC_SERVER_URL;
-  return `${baseUrl}/cms/reset/${encodeURIComponent(token)}`;
+  return `${baseUrl}${adminPath(`/reset/${encodeURIComponent(token)}`)}`;
 }
 
 export function buildPasswordResetEmail(token: string | undefined): MailContent {

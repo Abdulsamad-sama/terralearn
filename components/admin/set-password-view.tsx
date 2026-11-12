@@ -4,7 +4,7 @@ import { SetPasswordForm } from "@/components/admin/set-password-form";
 export async function SetPasswordView(props: AdminViewServerProps) {
   const { searchParams } = props;
 
-  // The token comes from the URL segment /cms/reset/[token]
+  // The token comes from the URL segment /admin/reset/[token]
   // Payload passes the full URL in the request; we extract the token from the path
   const req = (props as { initPageResult?: { req?: { url?: string } } }).initPageResult?.req;
   const url = req?.url ?? "";

@@ -3,12 +3,15 @@ import { Gutter } from "@payloadcms/ui";
 import type { AdminViewServerProps } from "payload";
 import { isSystemAdminRequest } from "@/components/payload/access/role-access";
 import { InviteUserForm } from "@/components/admin/invite-user-form";
+import { adminPath } from "@/lib/cms/routes";
 
 export async function InviteUserView(props: AdminViewServerProps) {
   const { initPageResult } = props;
   const req = initPageResult.req;
-  if (!req.user) redirect("/cms/login?redirect=%2Fcms%2Finvite-user");
-  if (!(await isSystemAdminRequest(req))) redirect("/cms/unauthorized");
+  if (!req.user) {
+    redirect(`${adminPath("/login")}?redirect=${encodeURIComponent(adminPath("/invite-user"))}`);
+  }
+  if (!(await isSystemAdminRequest(req))) redirect(adminPath("/unauthorized"));
 
   const rolesResult = await req.payload.find({
     collection: "roles",
