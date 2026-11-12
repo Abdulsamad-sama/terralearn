@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { safePageLink } from "@/components/payload/blocks/validation";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Media, Page, Testimonial, Video } from "@/payload-types";
+import { mediaSrc } from "@/lib/cms/media-url";
 
 type PageBlock = NonNullable<Page["sections"] | Home["sections"]>[number];
 type PageBlockType = PageBlock["blockType"];
@@ -93,8 +94,9 @@ function LinkButton({ link }: { link: { label: string; url: string } }) {
 
 function MediaImage({ value, sizes, className }: { value: number | Media | null | undefined; sizes: string; className: string }) {
   const image = populated(value);
-  if (!image?.url) return null;
-  return <Image src={image.url} alt={image.altText ?? ""} fill sizes={sizes} className={className} />;
+  const src = mediaSrc(image?.url);
+  if (!src) return null;
+  return <Image src={src} alt={image?.altText ?? ""} fill sizes={sizes} className={className} />;
 }
 
 function VideoCard({ video }: { video: Video }) {
@@ -145,7 +147,7 @@ function renderFeaturedVideo(block: BlockOf<"featuredVideo">) {
   const video = populated(block.video);
   if (!video || video._status !== "published") return null;
   const cover = populated(video.cover);
-  return <section className="py-12 md:py-16"><Container className="space-y-5"><h2 className="text-3xl font-bold text-ink">{video.title}</h2><VideoPlayer youtubeVideoId={video.providerVideoId} isShort={video.isShort ?? false} posterUrl={cover?.url} title={video.title} /></Container></section>;
+  return <section className="py-12 md:py-16"><Container className="space-y-5"><h2 className="text-3xl font-bold text-ink">{video.title}</h2><VideoPlayer youtubeVideoId={video.providerVideoId} isShort={video.isShort ?? false} posterUrl={mediaSrc(cover?.url)} title={video.title} /></Container></section>;
 }
 
 async function renderVideoRow(block: BlockOf<"videoRow">) {
@@ -278,8 +280,9 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
     if (!items.length) return null;
     return <section className="py-10"><Container className="space-y-5">{block.title ? <h2 className="text-center text-2xl font-bold text-ink">{block.title}</h2> : null}<ul className="flex flex-wrap items-center justify-center gap-8">{items.map((item) => {
       const logo = populated(item.logo);
-      if (!logo?.url) return null;
-      const image = <Image src={logo.url} alt={logo.altText ?? item.name} width={200} height={100} className="max-h-16 w-auto object-contain" />;
+      const logoSrc = mediaSrc(logo?.url);
+      if (!logoSrc) return null;
+      const image = <Image src={logoSrc} alt={logo?.altText ?? item.name} width={200} height={100} className="max-h-16 w-auto object-contain" />;
       return <li key={item.id}>{item.link ? <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>{image}</a> : image}</li>;
     })}</ul></Container></section>;
   } catch (error) {

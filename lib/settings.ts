@@ -4,6 +4,7 @@ import { getPayload } from "payload";
 import config from "@/payload.config";
 import type { Media } from "@/payload-types";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
+import { mediaSrc } from "@/lib/cms/media-url";
 
 export type SiteSettings = {
   siteName: string;
@@ -76,7 +77,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
         siteName: settings.siteName || DEFAULT_SETTINGS.siteName,
         defaultSeoTitle: settings.siteName || DEFAULT_SETTINGS.defaultSeoTitle,
         defaultSeoDesc: settings.tagline || DEFAULT_SETTINGS.defaultSeoDesc,
-        logoUrl: logo?.url ?? null,
+        logoUrl: mediaSrc(logo?.url) ?? null,
         supportEmail: settings.contactEmail ?? null,
         footerText: settings.footerText ?? null,
         socialLinks: (settings.socialLinks ?? []).flatMap((item) =>
@@ -84,7 +85,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
             ? [{ label: item.label, url: item.url }]
             : [],
         ),
-        defaultShareImageUrl: defaultShareImage?.url ?? null,
+        defaultShareImageUrl: mediaSrc(defaultShareImage?.url) ?? null,
       };
     },
     ["payload-site-settings"],

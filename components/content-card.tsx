@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import type { PublicVideo } from "@/lib/repositories/content.repository";
+import { mediaSrc } from "@/lib/cms/media-url";
 
 interface ContentCardProps {
   content: PublicVideo;
@@ -9,7 +10,7 @@ interface ContentCardProps {
 export function ContentCard({ content }: ContentCardProps) {
   const primaryCategory = content.categories?.[0]?.name;
   const primaryLabel = primaryCategory ?? "STORY";
-  const thumbnail = content.cover?.url ?? null;
+  const thumbnail = mediaSrc(content.cover?.url) ?? null;
 
   const ageRange =
     content.ageMin && content.ageMax

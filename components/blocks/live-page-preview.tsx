@@ -12,6 +12,7 @@ import { Container } from "@/components/ui/Container";
 import { Card, CardContent } from "@/components/ui/card";
 import type { Home, Page, Video } from "@/payload-types";
 import { safePageLink } from "@/components/payload/blocks/validation";
+import { mediaSrc } from "@/lib/cms/media-url";
 
 type Sections = Page["sections"] | Home["sections"];
 type Section = NonNullable<Sections>[number];
@@ -63,7 +64,7 @@ function PreviewVideo({ value }: { value: number | Video | null }) {
   return (
     <Card>
       <CardContent className="space-y-3 p-4">
-        <VideoPlayer youtubeVideoId={video.providerVideoId} isShort={video.isShort ?? false} posterUrl={cover?.url} title={video.title} />
+        <VideoPlayer youtubeVideoId={video.providerVideoId} isShort={video.isShort ?? false} posterUrl={mediaSrc(cover?.url)} title={video.title} />
         <h3 className="font-semibold text-ink">{video.title}</h3>
         {video.description ? <p className="text-sm text-muted">{video.description}</p> : null}
       </CardContent>
@@ -79,7 +80,8 @@ function PreviewBlock({ section }: { section: Section }) {
       return <section className="py-10"><Container className="max-w-3xl">{textFromRichText(section.content)}</Container></section>;
     case "textMedia": {
       const image = populated(section.image);
-      return <section className="py-10"><Container className="grid items-center gap-6 md:grid-cols-2"><div><h2 className="mb-4 text-3xl font-bold">{section.heading}</h2>{textFromRichText(section.content)}</div>{image?.url ? <Image src={image.url} alt={image.altText ?? ""} width={960} height={540} className="rounded-xl object-cover" /> : null}</Container></section>;
+      const imageSrc = mediaSrc(image?.url);
+      return <section className="py-10"><Container className="grid items-center gap-6 md:grid-cols-2"><div><h2 className="mb-4 text-3xl font-bold">{section.heading}</h2>{textFromRichText(section.content)}</div>{imageSrc ? <Image src={imageSrc} alt={image?.altText ?? ""} width={960} height={540} className="rounded-xl object-cover" /> : null}</Container></section>;
     }
     case "featuredVideo":
       return <section className="py-10"><Container><PreviewVideo value={section.video} /></Container></section>;

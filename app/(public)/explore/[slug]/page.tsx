@@ -4,6 +4,7 @@ import { getContentBySlug, getPublishedContent } from '@/lib/repositories/conten
 import { constructMetadata } from '@/lib/seo';
 import { ContentCard } from '@/components/content-card';
 import { VideoPlayer } from '@/components/admin/video-player';
+import { mediaSrc } from '@/lib/cms/media-url';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -51,7 +52,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
       ? `${content.ageMin}+`
       : null;
 
-  const thumbnailUrl = content.cover?.url ?? null;
+  const thumbnailUrl = mediaSrc(content.cover?.url) ?? null;
   const youtubeVideoId = content.providerVideoId;
   const isShort = content.isShort ?? false;
 

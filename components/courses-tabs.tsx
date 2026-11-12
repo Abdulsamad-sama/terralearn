@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 import { WaitlistForm } from "@/components/waitlist-form";
+import { mediaSrc } from "@/lib/cms/media-url";
 
 const TABS = [
   { id: "events", label: "Events", type: "events", description: "Live events, workshops, and community sessions." },
@@ -28,9 +29,10 @@ function isUpcoming(item: PublicProgram, isEvent: boolean, now: number): boolean
 function ProgramCard({ item, isEvent, now }: { item: PublicProgram; isEvent: boolean; now: number }) {
   const upcoming = isUpcoming(item, isEvent, now);
   const flyer = typeof item.flyer === "object" && item.flyer !== null ? item.flyer : null;
+  const flyerSrc = mediaSrc(flyer?.url);
   return (
     <Card className="h-full">
-      {flyer?.url ? <div className="relative aspect-video bg-paper"><Image src={flyer.url} alt={flyer.altText ?? item.title} fill sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : null}
+      {flyerSrc ? <div className="relative aspect-video bg-paper"><Image src={flyerSrc} alt={flyer?.altText ?? item.title} fill sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw" className="object-cover" /></div> : null}
       <CardContent className="flex flex-1 flex-col">
         {item.launchText ? <Badge variant="secondary" className="mb-2 self-start">{item.launchText}</Badge> : null}
         <h3 className="mb-2 text-xl font-bold leading-snug">{item.title}</h3>

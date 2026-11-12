@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { X, ExternalLink } from "lucide-react";
 import { VideoPlayer } from "@/components/admin/video-player";
+import { mediaSrc } from "@/lib/cms/media-url";
 import type { getContentBySlug } from "@/lib/repositories/content.repository";
 
 type ContentDetail = NonNullable<Awaited<ReturnType<typeof getContentBySlug>>>;
@@ -39,7 +40,7 @@ export function VideoModal({ content }: VideoModalProps) {
 
   const youtubeVideoId = content.providerVideoId;
   const isShort = content.isShort ?? false;
-  const posterUrl = content.cover?.url ?? null;
+  const posterUrl = mediaSrc(content.cover?.url) ?? null;
 
   return (
     <>
