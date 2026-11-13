@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { PageHero } from "@/components/site";
 import { env } from "@/lib/env";
 import { getPublishedPageBySlug, getPublishedPages } from "@/lib/repositories/payload-page.repository";
 
@@ -35,5 +36,17 @@ export default async function CmsPage({ params }: Props) {
   const { slug } = await params;
   const page = await getPublishedPageBySlug(slug);
   if (!page) notFound();
-  return <PageSectionRenderer sections={page.sections} fallbackTitle={page.title} />;
+
+  const hasHero = page.sections?.some((section) => section.blockType === "hero");
+  return (
+    <>
+      {!hasHero && (
+        <PageHero
+          title={page.title}
+          intro={page.seo?.metaDescription ?? undefined}
+        />
+      )}
+      <PageSectionRenderer sections={page.sections} />
+    </>
+  );
 }

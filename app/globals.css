@@ -25,6 +25,7 @@
   --color-light-on-dark-muted: #bec9ba;
   --color-placeholder-hero: #cbd6af;
   --color-placeholder-card: #d0d9be;
+  --color-heading-accent: #73805c;
   --color-tint-newsletter: #e4e8d7;
   --color-tint-programs: #e9eadb;
   --color-tint-feature: #ebecdf;
@@ -226,6 +227,20 @@
   font-family: var(--font-serif);
   font-weight: 400;
   font-size: 23px;
+  line-height: 1.25;
+}
+
+@utility text-prose-h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.15;
+}
+
+@utility text-prose-h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 22px;
   line-height: 1.25;
 }
 

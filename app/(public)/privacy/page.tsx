@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { constructMetadata } from "@/lib/seo";
 import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { PageHero } from "@/components/site";
 import { env } from "@/lib/env";
 import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
@@ -20,5 +21,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPolicyPage() {
   const page = await getPublishedPageBySlug("privacy");
   if (!page) notFound();
-  return <PageSectionRenderer sections={page.sections} fallbackTitle={page.title} />;
+  const hasHero = page.sections?.some((section) => section.blockType === "hero");
+  return (
+    <>
+      {!hasHero && (
+        <PageHero
+          eyebrow="THE IMPORTANT DETAILS"
+          title={page.title}
+          intro={page.seo?.metaDescription ?? undefined}
+        />
+      )}
+      <PageSectionRenderer sections={page.sections} />
+    </>
+  );
 }
