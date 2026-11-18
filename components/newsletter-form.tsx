@@ -7,18 +7,26 @@ import { newsletterSchema, type NewsletterInput } from "@/features/conversion/sc
 import { subscribeToNewsletter } from "@/features/conversion/actions";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/cn";
 
-interface NewsletterFormProps {
+export interface NewsletterFormProps {
   source?: string;
   buttonLabel?: string;
+  className?: string;
 }
 
-export function NewsletterForm({ source = "footer", buttonLabel = "Subscribe" }: NewsletterFormProps) {
+export function NewsletterForm({
+  source = "footer",
+  buttonLabel,
+  className,
+}: NewsletterFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const posthog = usePostHog();
+
+  const isFooter = source === "footer";
+  const defaultLabel = isFooter ? "Join" : "Keep me posted";
+  const finalButtonLabel = buttonLabel || defaultLabel;
 
   const {
     register,
@@ -61,9 +69,17 @@ export function NewsletterForm({ source = "footer", buttonLabel = "Subscribe" }:
 
   if (success) {
     return (
-      <div className="bg-green-50 text-green-800 p-4 rounded-lg border border-green-200">
-        <p className="font-semibold">Thanks for subscribing!</p>
-        <p className="text-sm mt-1">We&apos;ve sent a welcome email to your inbox.</p>
+      <div className={cn("py-2", className)}>
+        <p
+          className={cn(
+            "font-serif text-subtitle",
+            isFooter ? "text-paper" : "text-green"
+          )}
+        >
+          {isFooter
+            ? "You’re on the list. Talk soon."
+            : "Thanks for being here. We’ll be in touch."}
+        </p>
       </div>
     );
   }
@@ -71,33 +87,73 @@ export function NewsletterForm({ source = "footer", buttonLabel = "Subscribe" }:
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="w-full max-w-md"
+      className={cn("w-full max-w-[390px]", className)}
+      noValidate
     >
-      <div className="flex flex-col sm:flex-row gap-2 items-start">
-        <div className="flex-1 w-full">
-          <Input
-            id="newsletter-email"
-            type="email"
-            placeholder="Enter your email"
-            {...register("email")}
-            disabled={isSubmitting}
-            error={errors.email?.message}
-          />
-        </div>
-        <Button
+      <label htmlFor={`newsletter-email-${source}`} className="sr-only">
+        Your email address
+      </label>
+      <div
+        className={cn(
+          "flex items-center border-b transition-colors",
+          isFooter
+            ? "border-[#829080] focus-within:border-lime"
+            : "border-[#829080] focus-within:border-green"
+        )}
+      >
+        <input
+          id={`newsletter-email-${source}`}
+          type="email"
+          placeholder={isFooter ? "Your email address" : "you@example.com"}
+          {...register("email")}
+          disabled={isSubmitting}
+          aria-invalid={!!errors.email}
+          className={cn(
+            "min-w-0 flex-1 bg-transparent py-[13px] px-1 text-xs outline-none transition-colors",
+            isFooter
+              ? "text-paper placeholder:text-[#aab9aa] focus:ring-0"
+              : "text-ink placeholder:text-muted-text focus:ring-0 text-[13px]"
+          )}
+        />
+        <button
           type="submit"
-          loading={isSubmitting}
-          loadingLabel="Submitting your subscription"
-          className="min-w-30 shrink-0"
+          disabled={isSubmitting}
+          className={cn(
+            "flex items-center gap-1.5 whitespace-nowrap bg-transparent py-2 px-1 text-nav font-bold transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1",
+            isFooter
+              ? "text-paper hover:text-lime focus-visible:ring-lime"
+              : "text-green hover:text-rust focus-visible:ring-green"
+          )}
         >
-          {buttonLabel}
-        </Button>
+          <span>{finalButtonLabel}</span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "font-bold",
+              isFooter ? "text-lime" : "text-rust"
+            )}
+          >
+            →
+          </span>
+        </button>
       </div>
 
+      {errors.email?.message && (
+        <p className="mt-1 text-xs text-rust font-medium">
+          {errors.email.message}
+        </p>
+      )}
+
       {error && (
-        <p className="text-red-500 text-sm mt-2 bg-red-50 p-2 rounded-lg border border-red-100">
+        <p className="mt-1 text-xs text-rust font-medium">
           {error}
         </p>
+      )}
+
+      {!isFooter && (
+        <small className="mt-3 block text-[9px] text-[#829080]">
+          No noise, just the occasional note from TerraLearn.
+        </small>
       )}
     </form>
   );

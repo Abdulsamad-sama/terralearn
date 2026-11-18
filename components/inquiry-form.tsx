@@ -45,7 +45,7 @@ export function InquiryForm({
     if (result.ok) {
       setSuccess(true);
       reset();
-      
+
       // Analytics tracking
       posthog.capture("inquiry_submitted", { organization: data.organization });
     } else {
@@ -63,13 +63,13 @@ export function InquiryForm({
   }
 
   return (
-    <form 
-      onSubmit={handleSubmit(onSubmit)} 
+    <form
+      onSubmit={handleSubmit(onSubmit)}
       className="w-full bg-surface p-6 md:p-8 rounded-[30px] border border-line shadow-sm"
     >
       <h3 className="text-2xl font-bold text-ink mb-6">{heading}</h3>
       {description && <p className="mb-6 text-muted">{description}</p>}
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
         <div>
           <Label htmlFor="inquiry-name" className="mb-1 block">
