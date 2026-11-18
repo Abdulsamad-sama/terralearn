@@ -52,7 +52,7 @@ These are recorded for a later product decision and are not implemented in Phase
 - Payload's native versions/drafts UI supplies status, Save Draft, Publish/Unpublish and Versions. No custom document-control replacement is used.
 - Pages use Payload's `slugField()` helper for generated/locked slug editing. A custom UI field warns before saving a changed slug on a published page. There are no redirects; old URL cache is invalidated.
 - Page and Home SEO groups use native sidebar fields, plus a search result preview and a P5 SEO-health sidebar UI field.
-- Preview URL creation uses a signed, short-lived token and Next.js draft mode. The preview page verifies the Payload session and active CMS role, is `noindex`, and uses Payload live preview.
+- Preview URL creation uses a signed, short-lived token (2-hour editing window, `PREVIEW_TOKEN_LIFETIME_SECONDS = 7200`) and Next.js draft mode. The preview page verifies the Payload session and active CMS role, is `noindex`, prevents nested admin/login redirects when framed by rendering friendly in-frame messages, provides shared presentation parity with `page-section-renderer`, and uses Payload live preview with exact `NEXT_PUBLIC_SERVER_URL` origin matching.
 - The root admin `components.actions` slot adds the keyboard-focusable/hoverable Guide link. The action routes to the existing Guide section based on the current Payload route.
 
 ## Payload version limitations / alternatives

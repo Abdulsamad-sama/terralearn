@@ -14,20 +14,29 @@ function hasRoleAssignment(value: unknown): boolean {
   return typeof id === "number" && Number.isSafeInteger(id);
 }
 
+function previewError(message: string, status: number, request: NextRequest) {
+  const isHtml = request.headers.get("accept")?.includes("text/html") || request.headers.get("sec-fetch-dest") === "iframe";
+  if (isHtml) {
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Preview Unavailable</title><style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#f7f6ef;color:#18392d;text-align:center}.card{background:#fff;padding:28px 24px;border-radius:12px;border:1px solid #dce1d6;max-width:380px;box-shadow:0 1px 3px rgba(0,0,0,.05)}h2{margin:0 0 10px;font-size:18px}p{margin:0;font-size:14px;color:#586a5c;line-height:1.5}</style></head><body><div class="card"><h2>Preview Unavailable</h2><p>${message}</p></div></body></html>`;
+    return new NextResponse(html, { status, headers: { "Content-Type": "text/html; charset=utf-8" } });
+  }
+  return NextResponse.json({ error: message }, { status });
+}
+
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token");
-  if (!token) return NextResponse.json({ error: "Preview authorization is required." }, { status: 401 });
+  if (!token) return previewError("Preview authorization is required.", 401, request);
   const claims = verifyPagePreviewToken(token, env.PREVIEW_SECRET);
-  if (!claims) return NextResponse.json({ error: "Preview authorization has expired or is invalid." }, { status: 401 });
+  if (!claims) return previewError("Preview authorization has expired or is invalid.", 401, request);
 
   const payload = await getPayload({ config });
   const auth = await payload.auth({ headers: request.headers });
   if (!auth.user || auth.user.id !== claims.userId) {
-    return NextResponse.json({ error: "Sign in to the CMS to preview this page." }, { status: 401 });
+    return previewError("Sign in to the CMS to preview this page.", 401, request);
   }
   const user = await payload.findByID({ collection: "users", id: claims.userId, depth: 0, overrideAccess: true }).catch(() => null);
   if (!user || user.status !== "active" || !hasRoleAssignment(user.roleAssignment)) {
-    return NextResponse.json({ error: "A permitted CMS user is required to preview this page." }, { status: 403 });
+    return previewError("A permitted CMS user is required to preview this page.", 403, request);
   }
   if (claims.slug === "home") {
     await payload.findGlobal({ slug: "home", depth: 0, overrideAccess: true });
@@ -40,7 +49,7 @@ export async function GET(request: NextRequest) {
       draft: true,
       overrideAccess: true,
     });
-    if (!pages.docs[0]) return NextResponse.json({ error: "Page not found." }, { status: 404 });
+    if (!pages.docs[0]) return previewError("Page not found.", 404, request);
   }
 
   const mode = await draftMode();

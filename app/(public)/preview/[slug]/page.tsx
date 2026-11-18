@@ -19,16 +19,44 @@ export const metadata: Metadata = {
 
 type Props = { params: Promise<{ slug: string }> };
 
-export default async function PagePreview({ params }: Props) {
-  const mode = await draftMode();
-  if (!mode.isEnabled) redirect(adminPath());
+function FramedMessage({ title, message }: { title: string; message: string }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-paper p-6 text-center">
+      <div className="max-w-md rounded-xl border border-line bg-card p-6 shadow-sm">
+        <h2 className="text-xl font-bold text-ink mb-2">{title}</h2>
+        <p className="text-sm text-muted">{message}</p>
+      </div>
+    </div>
+  );
+}
 
+export default async function PagePreview({ params }: Props) {
   const requestHeaders = await headers();
+  const isFramed = requestHeaders.get("sec-fetch-dest") === "iframe" || requestHeaders.get("sec-fetch-dest") === "frame";
+
+  const mode = await draftMode();
+  if (!mode.isEnabled) {
+    if (isFramed) {
+      return <FramedMessage title="Draft mode is inactive" message="Preview mode is not active. Please re-open preview from the CMS admin." />;
+    }
+    redirect(adminPath());
+  }
+
   const payload = await getPayload({ config });
   const auth = await payload.auth({ headers: requestHeaders });
-  if (!auth.user) redirect(adminPath("/login"));
+  if (!auth.user) {
+    if (isFramed) {
+      return <FramedMessage title="Authentication required" message="Please sign in to the CMS to preview this page." />;
+    }
+    redirect(adminPath("/login"));
+  }
   const user = await payload.findByID({ collection: "users", id: auth.user.id, depth: 0, overrideAccess: true }).catch(() => null);
-  if (!user || user.status !== "active" || !user.roleAssignment) redirect(adminPath("/login"));
+  if (!user || user.status !== "active" || !user.roleAssignment) {
+    if (isFramed) {
+      return <FramedMessage title="Permission required" message="A permitted CMS user is required to preview this page." />;
+    }
+    redirect(adminPath("/login"));
+  }
 
   const { slug } = await params;
   const page = slug === "home"
@@ -45,13 +73,20 @@ export default async function PagePreview({ params }: Props) {
 
   return (
     <>
-      <div className="sticky top-0 z-20 border-b border-line bg-soft px-4 py-3">
+      <div className={cn("sticky top-0 z-20 border-b border-line bg-soft px-4 py-3", isFramed && "hidden")}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <p className="text-sm font-semibold text-ink">Previewing unpublished changes</p>
           <Link href="/api/preview/exit" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>Close preview</Link>
         </div>
       </div>
-      <LivePagePreview initialData={{ ...( "title" in page && typeof page.title === "string" ? { title: page.title } : {}), sections: page.sections }} serverURL={env.NEXT_PUBLIC_SERVER_URL} />
+      <LivePagePreview
+        initialData={{
+          id: "id" in page ? page.id : undefined,
+          ...("title" in page && typeof page.title === "string" ? { title: page.title } : { title: slug === "home" ? "Home" : "" }),
+          sections: page.sections,
+        }}
+        serverURL={env.NEXT_PUBLIC_SERVER_URL}
+      />
     </>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const PREVIEW_TOKEN_LIFETIME_SECONDS = 120;
+export const PREVIEW_TOKEN_LIFETIME_SECONDS = 7200;
 
 type PreviewClaims = { slug: string; userId: number; expiresAt: number };
 
@@ -14,11 +14,16 @@ function signature(payload: string, secret: string): string {
   return createHmac("sha256", secret).update(payload).digest("base64url");
 }
 
-export function createPagePreviewToken(slug: string, userId: number, secret: string): string {
+export function createPagePreviewToken(
+  slug: string,
+  userId: number,
+  secret: string,
+  lifetimeSeconds: number = PREVIEW_TOKEN_LIFETIME_SECONDS
+): string {
   const claims: PreviewClaims = {
     slug,
     userId,
-    expiresAt: Math.floor(Date.now() / 1000) + PREVIEW_TOKEN_LIFETIME_SECONDS,
+    expiresAt: Math.floor(Date.now() / 1000) + lifetimeSeconds,
   };
   const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
   return `${payload}.${signature(payload, secret)}`;
