@@ -190,7 +190,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Admin permissions are fixed. The Editor role is editable.
+ * System roles (Admin, Editor) are fixed in code. Custom roles are editable.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "roles".

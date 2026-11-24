@@ -42,3 +42,4 @@ PAYLOAD_DATABASE_URL="<url>" pnpm backfill:versions
 - **Never Modifies Documents**: Main document tables are never altered.
 - **Bypasses Hooks**: Uses database-level adapter calls (`payload.db.createVersion` and `payload.db.createGlobalVersion`) directly, preventing document lifecycle hooks or audit logs from firing.
 - **Manual Execution Only**: The script is never invoked automatically at application startup or during build.
+
