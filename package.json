@@ -12,9 +12,9 @@
     "test": "vitest run",
     "seed:pages": "NODE_OPTIONS=\"--conditions=react-server --dns-result-order=ipv4first\" tsx scripts/seed-pages.ts",
     "verify:content": "NODE_OPTIONS=\"--conditions=react-server --dns-result-order=ipv4first\" tsx scripts/verify-content.ts",
+    "backfill:versions": "NODE_OPTIONS=\"--conditions=react-server --dns-result-order=ipv4first\" tsx scripts/backfill-versions.ts",
     "payload": "NODE_OPTIONS=\"--conditions=react-server --dns-result-order=ipv4first\" payload",
-    "postinstall": "prisma generate",
-    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then pnpm prisma migrate deploy; fi && pnpm build"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",
