@@ -287,33 +287,33 @@ export interface AuditLog {
 export interface Video {
   id: number;
   title: string;
-  slug: string;
   /**
    * Paste a YouTube watch, youtu.be, Shorts, embed, or live link. The title can be filled from YouTube when you save.
    */
   youtubeUrl: string;
-  providerVideoId: string;
-  isShort?: boolean | null;
-  sourceUrl: string;
+  categories?: (number | Category)[] | null;
+  description?: string | null;
   /**
-   * No cover yet? Retry the thumbnail fetch from the authenticated video endpoint.
+   * Leave empty to use the YouTube thumbnail, or upload your own.
    */
   cover?: (number | null) | Media;
-  thumbnailStatus: 'pending' | 'available' | 'missing';
-  description?: string | null;
-  categories?: (number | Category)[] | null;
+  isShort?: boolean | null;
   /**
    * Feature this story in the public Explore and homepage fallback sections.
    */
   featured?: boolean | null;
-  sortOrder: number;
   ageMin?: number | null;
   ageMax?: number | null;
+  transcript?: string | null;
   seo?: {
     title?: string | null;
     description?: string | null;
   };
-  transcript?: string | null;
+  providerVideoId: string;
+  sourceUrl: string;
+  thumbnailStatus: 'pending' | 'available' | 'missing';
+  slug: string;
+  sortOrder: number;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -374,6 +374,9 @@ export interface Page {
               direction?: ('side-by-side' | 'stacked') | null;
               mediaSide?: ('left' | 'right') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -399,7 +402,7 @@ export interface Page {
             };
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -432,6 +435,9 @@ export interface Page {
             layout?: {
               direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -443,7 +449,9 @@ export interface Page {
             video: number | Video;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -453,12 +461,24 @@ export interface Page {
           }
         | {
             title: string;
+            description?: string | null;
+            cta?: {
+              label?: string | null;
+              url?: string | null;
+            };
             source: 'category' | 'selected';
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -470,7 +490,10 @@ export interface Page {
             maxItems: number;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -504,7 +527,14 @@ export interface Page {
               | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -519,7 +549,7 @@ export interface Page {
             maxItems: number;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -533,7 +563,14 @@ export interface Page {
             items?: (number | Testimonial)[] | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -546,7 +583,13 @@ export interface Page {
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -567,7 +610,11 @@ export interface Page {
               url: string;
             };
             layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -582,6 +629,9 @@ export interface Page {
             layout?: {
               direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -596,7 +646,7 @@ export interface Page {
             successMessage: string;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -610,6 +660,7 @@ export interface Page {
             showWaitlist?: boolean | null;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -626,6 +677,7 @@ export interface Page {
             };
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1100,26 +1152,26 @@ export interface AuditLogsSelect<T extends boolean = true> {
  */
 export interface VideosSelect<T extends boolean = true> {
   title?: T;
-  slug?: T;
   youtubeUrl?: T;
-  providerVideoId?: T;
-  isShort?: T;
-  sourceUrl?: T;
-  cover?: T;
-  thumbnailStatus?: T;
-  description?: T;
   categories?: T;
+  description?: T;
+  cover?: T;
+  isShort?: T;
   featured?: T;
-  sortOrder?: T;
   ageMin?: T;
   ageMax?: T;
+  transcript?: T;
   seo?:
     | T
     | {
         title?: T;
         description?: T;
       };
-  transcript?: T;
+  providerVideoId?: T;
+  sourceUrl?: T;
+  thumbnailStatus?: T;
+  slug?: T;
+  sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1175,6 +1227,9 @@ export interface PagesSelect<T extends boolean = true> {
                     direction?: T;
                     mediaSide?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1208,6 +1263,9 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1223,6 +1281,8 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     textAlign?: T;
                     width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1233,6 +1293,13 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               title?: T;
+              description?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
               source?: T;
               category?: T;
               videos?: T;
@@ -1240,7 +1307,14 @@ export interface PagesSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1255,7 +1329,10 @@ export interface PagesSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    columns?: T;
                     width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1273,7 +1350,14 @@ export interface PagesSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1308,7 +1392,14 @@ export interface PagesSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1324,7 +1415,13 @@ export interface PagesSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1352,7 +1449,11 @@ export interface PagesSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1370,6 +1471,9 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1404,6 +1508,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1425,6 +1530,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -1696,6 +1802,9 @@ export interface Home {
               direction?: ('side-by-side' | 'stacked') | null;
               mediaSide?: ('left' | 'right') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1721,7 +1830,7 @@ export interface Home {
             };
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1754,6 +1863,9 @@ export interface Home {
             layout?: {
               direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1765,7 +1877,9 @@ export interface Home {
             video: number | Video;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1775,12 +1889,24 @@ export interface Home {
           }
         | {
             title: string;
+            description?: string | null;
+            cta?: {
+              label?: string | null;
+              url?: string | null;
+            };
             source: 'category' | 'selected';
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1792,7 +1918,10 @@ export interface Home {
             maxItems: number;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1826,7 +1955,14 @@ export interface Home {
               | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1841,7 +1977,7 @@ export interface Home {
             maxItems: number;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1855,7 +1991,14 @@ export interface Home {
             items?: (number | Testimonial)[] | null;
             maxItems: number;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1868,7 +2011,13 @@ export interface Home {
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
             layout?: {
+              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1889,7 +2038,11 @@ export interface Home {
               url: string;
             };
             layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1904,6 +2057,9 @@ export interface Home {
             layout?: {
               direction?: ('side-by-side' | 'stacked') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1918,7 +2074,7 @@ export interface Home {
             successMessage: string;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
-              width?: ('narrow' | 'default' | 'wide') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1932,6 +2088,7 @@ export interface Home {
             showWaitlist?: boolean | null;
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -1948,6 +2105,7 @@ export interface Home {
             };
             layout?: {
               textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
@@ -2047,6 +2205,9 @@ export interface HomeSelect<T extends boolean = true> {
                     direction?: T;
                     mediaSide?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2080,6 +2241,9 @@ export interface HomeSelect<T extends boolean = true> {
                 | {
                     direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2095,6 +2259,8 @@ export interface HomeSelect<T extends boolean = true> {
                 | {
                     textAlign?: T;
                     width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2105,6 +2271,13 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               title?: T;
+              description?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
               source?: T;
               category?: T;
               videos?: T;
@@ -2112,7 +2285,14 @@ export interface HomeSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2127,7 +2307,10 @@ export interface HomeSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    columns?: T;
                     width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2145,7 +2328,14 @@ export interface HomeSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2180,7 +2370,14 @@ export interface HomeSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2196,7 +2393,13 @@ export interface HomeSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2224,7 +2427,11 @@ export interface HomeSelect<T extends boolean = true> {
               layout?:
                 | T
                 | {
+                    direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2242,6 +2449,9 @@ export interface HomeSelect<T extends boolean = true> {
                 | {
                     direction?: T;
                     textAlign?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2276,6 +2486,7 @@ export interface HomeSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
@@ -2297,6 +2508,7 @@ export interface HomeSelect<T extends boolean = true> {
                 | T
                 | {
                     textAlign?: T;
+                    width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
                   };

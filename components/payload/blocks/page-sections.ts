@@ -71,6 +71,11 @@ export const linkFields: Field[] = [
   { name: "url", type: "text", required: true, maxLength: 2048, validate: safePageLink, admin: { placeholder: "e.g. /explore or https://example.org" } },
 ];
 
+export const optionalLinkFields: Field[] = [
+  { name: "label", type: "text", maxLength: 60, admin: { placeholder: "e.g. Explore all stories" } },
+  { name: "url", type: "text", maxLength: 2048, validate: safePageLink, admin: { placeholder: "e.g. /explore or https://example.org" } },
+];
+
 export const mediaImage: Field = {
   name: "image",
   type: "upload",
@@ -86,7 +91,7 @@ export const PageSectionBlocks: Block[] = [
     { name: "primaryLink", type: "group", fields: linkFields },
     { name: "secondaryLink", type: "group", fields: linkFields },
     mediaImage,
-    layoutField({ direction: true, mediaSide: true, textAlign: true, padding: true }),
+    layoutField({ direction: true, mediaSide: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("richText", "Rich text", "Add formatted editorial copy with safe headings and links.", [
     { name: "content", type: "richText", required: true, editor: pageRichTextEditor },
@@ -99,25 +104,27 @@ export const PageSectionBlocks: Block[] = [
     { name: "imageSide", type: "select", required: true, defaultValue: "right", options: [
       { label: "Left", value: "left" }, { label: "Right", value: "right" },
     ] },
-    layoutField({ direction: true, textAlign: true, padding: true }),
+    layoutField({ direction: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("featuredVideo", "Featured video", "Feature one published YouTube video.", [
     { name: "video", type: "relationship", relationTo: "videos", required: true, filterOptions: { _status: { equals: "published" } } },
-    layoutField({ textAlign: true, width: true, padding: true }),
+    layoutField({ textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("videoRow", "Video row", "Show videos from a category or a hand-picked selection.", [
     { name: "title", type: "text", required: true, maxLength: 120, admin: { placeholder: "e.g. Stories from our community" } },
+    { name: "description", type: "textarea", maxLength: 400, admin: { placeholder: "Optional supporting text for this section.", rows: 2 } },
+    { name: "cta", label: "Optional call to action", type: "group", admin: { hideGutter: true }, fields: optionalLinkFields },
     { name: "source", type: "select", required: true, defaultValue: "category", options: [
       { label: "Category", value: "category" }, { label: "Hand-picked videos", value: "selected" },
     ] },
     { name: "category", type: "relationship", relationTo: "categories", admin: { condition: (_, siblingData) => siblingData?.source === "category" } },
     { name: "videos", type: "relationship", relationTo: "videos", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.source === "selected" } },
     { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 4 },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, columns: true, padding: true }),
   ]),
   sectionBlock("announcements", "Announcements", "Automatically show active published announcements.", [
     { name: "maxItems", type: "number", required: true, min: 1, max: 6, defaultValue: 3 },
-    layoutField({ textAlign: true, width: true, padding: true }),
+    layoutField({ textAlign: true, width: true, spacing: true, columns: true, padding: true }),
   ]),
   sectionBlock("programs", "Events and campaigns", "Place upcoming events, campaigns, or announcements on any page.", [
     { name: "title", type: "text", maxLength: 120, admin: { placeholder: "Optional section heading" } },
@@ -130,7 +137,7 @@ export const PageSectionBlocks: Block[] = [
     ] },
     { name: "items", type: "relationship", relationTo: ["events", "campaigns", "announcements", "courses"], hasMany: true, admin: { condition: (_, siblingData) => siblingData?.selection === "selected" } },
     { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 3 },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, columns: true, padding: true }),
   ]),
   sectionBlock("faq", "FAQ", "Show selected questions or FAQs for a placement.", [
     { name: "selection", type: "select", required: true, defaultValue: "placement", options: [
@@ -151,13 +158,13 @@ export const PageSectionBlocks: Block[] = [
     ] },
     { name: "items", type: "relationship", relationTo: "testimonials", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.selection === "selected" } },
     { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 3 },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, columns: true, padding: true }),
   ]),
   sectionBlock("logoStrip", "Partner logos", "Show published partner logos.", [
     { name: "title", type: "text", maxLength: 120 },
     { name: "logos", type: "relationship", relationTo: "logos", hasMany: true },
     { name: "showAll", type: "checkbox", defaultValue: true, label: "Show all published logos when no selection is set" },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("schoolsPartners", "Schools and partners", "Explain the partnership offer and list its benefits.", [
     { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Working together for young people" } },
@@ -167,13 +174,13 @@ export const PageSectionBlocks: Block[] = [
       { name: "text", type: "textarea", required: true, maxLength: 240 },
     ] },
     { name: "link", type: "group", fields: linkFields },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ direction: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("newsletterCta", "Newsletter call to action", "Use TerraLearn's fixed newsletter form.", [
     { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Stay connected" } },
     { name: "description", type: "textarea", required: true, maxLength: 300, admin: { placeholder: "Tell readers what they will receive.", rows: 3 } },
     { name: "buttonLabel", type: "text", required: true, maxLength: 40, admin: { placeholder: "Subscribe" } },
-    layoutField({ direction: true, textAlign: true, padding: true }),
+    layoutField({ direction: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("contactForm", "Contact form", "Use the fixed inquiry form; only presentation copy is editable.", [
     { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "Contact our team" } },
@@ -186,13 +193,13 @@ export const PageSectionBlocks: Block[] = [
     { name: "heading", type: "text", required: true, maxLength: 120 },
     { name: "description", type: "textarea", required: true, maxLength: 400 },
     { name: "showWaitlist", type: "checkbox", defaultValue: false },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ textAlign: true, width: true, padding: true }),
   ]),
   sectionBlock("ctaBanner", "Call to action banner", "Close a page with one clear next step.", [
     { name: "heading", type: "text", required: true, maxLength: 120 },
     { name: "text", type: "textarea", required: true, maxLength: 300 },
     { name: "link", type: "group", fields: linkFields },
-    layoutField({ textAlign: true, padding: true }),
+    layoutField({ textAlign: true, width: true, padding: true }),
   ]),
 ];
 

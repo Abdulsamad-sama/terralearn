@@ -3,6 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
 import {
   resolveContainerWidth,
+  resolveHeaderSpacing,
   resolveSectionPadding,
   resolveTextAlign,
   type DefaultPaddingToken,
@@ -37,13 +38,13 @@ export function SectionShell({
   );
   const widthClass = resolveContainerWidth(layout?.width);
   const alignClass = resolveTextAlign(layout?.textAlign);
+  const headerSpacingClass = resolveHeaderSpacing(layout?.headerSpacing);
 
   return (
     <section className={cn(TONE_CLASSES[tone], paddingClass)}>
-      <Container className={cn(containerClassName, widthClass, alignClass)}>
+      <Container className={cn(containerClassName, widthClass, alignClass, headerSpacingClass)}>
         {children}
       </Container>
     </section>
   );
 }
-

@@ -5,8 +5,14 @@ import type { Where } from "payload";
 import { Container } from "@/components/ui/Container";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { SectionHeader } from "@/components/blocks/section-header";
 import { cn } from "@/lib/cn";
-import { resolveFlexJustify } from "@/lib/design/section-layout";
+import {
+  resolveColumnsGrid,
+  resolveFlexJustify,
+  resolveGap,
+  resolveJustifyContent,
+} from "@/lib/design/section-layout";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Page, Testimonial, Video } from "@/payload-types";
 import { mediaSrc } from "@/lib/cms/media-url";
@@ -90,8 +96,19 @@ async function renderVideoRow(block: BlockOf<"videoRow">) {
   if (!videos.length) return null;
   return (
     <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
-      <h2 className="text-3xl font-bold text-ink">{block.title}</h2>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <SectionHeader
+        title={block.title}
+        description={(block as { description?: string | null }).description}
+        cta={(block as { cta?: { label?: string | null; url?: string | null } | null }).cta}
+        layout={block.layout}
+      />
+      <div
+        className={cn(
+          "grid",
+          resolveGap(block.layout?.gap) || "gap-5",
+          resolveColumnsGrid(block.layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
+        )}
+      >
         {videos.map((video) => (
           <VideoCardPresentation key={video.id} video={video} />
         ))}
@@ -301,7 +318,15 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
             {block.title}
           </h2>
         ) : null}
-        <ul className={cn("flex flex-wrap items-center gap-8", resolveFlexJustify(block.layout?.textAlign) || "justify-center")}>
+        <ul
+          className={cn(
+            "flex flex-wrap items-center",
+            resolveGap(block.layout?.gap) || "gap-8",
+            resolveJustifyContent(block.layout?.justifyContent) ||
+              resolveFlexJustify(block.layout?.textAlign) ||
+              "justify-center",
+          )}
+        >
           {items.map((item) => {
             const logo = populated(item.logo);
             const logoSrc = mediaSrc(logo?.url);

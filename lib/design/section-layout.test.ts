@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  resolveAlignItems,
+  resolveColumnsGrid,
   resolveContainerWidth,
   resolveFlexJustify,
+  resolveGap,
   resolveGridDirection,
+  resolveHeaderLayout,
+  resolveHeaderSpacing,
+  resolveJustifyContent,
   resolveMaxWidthAlign,
   resolveSectionPadding,
   resolveTextAlign,
@@ -52,10 +58,11 @@ describe("resolveSectionPadding", () => {
 });
 
 describe("resolveContainerWidth", () => {
-  it("maps narrow, default, wide, null, undefined, and unknown", () => {
+  it("maps narrow, default, wide, full, null, undefined, and unknown", () => {
     expect(resolveContainerWidth("narrow")).toBe("max-w-3xl");
     expect(resolveContainerWidth("default")).toBe("");
     expect(resolveContainerWidth("wide")).toBe("max-w-6xl");
+    expect(resolveContainerWidth("full")).toBe("w-full max-w-none px-4 sm:px-6");
     expect(resolveContainerWidth(null)).toBe("");
     expect(resolveContainerWidth(undefined)).toBe("");
     expect(resolveContainerWidth("unknown")).toBe("");
@@ -102,6 +109,66 @@ describe("resolveGridDirection", () => {
     expect(resolveGridDirection(null)).toBe("lg:grid-cols-2");
     expect(resolveGridDirection(undefined)).toBe("lg:grid-cols-2");
     expect(resolveGridDirection("unknown")).toBe("lg:grid-cols-2");
+  });
+});
+
+describe("resolveJustifyContent and resolveAlignItems", () => {
+  it("maps justify-content options independently of text alignment", () => {
+    expect(resolveJustifyContent("start")).toBe("justify-start");
+    expect(resolveJustifyContent("center")).toBe("justify-center");
+    expect(resolveJustifyContent("end")).toBe("justify-end");
+    expect(resolveJustifyContent("between")).toBe("justify-between");
+    expect(resolveJustifyContent("around")).toBe("justify-around");
+    expect(resolveJustifyContent("evenly")).toBe("justify-evenly");
+    expect(resolveJustifyContent(null)).toBe("");
+    expect(resolveJustifyContent("invalid")).toBe("");
+  });
+
+  it("maps align-items options", () => {
+    expect(resolveAlignItems("start")).toBe("items-start");
+    expect(resolveAlignItems("center")).toBe("items-center");
+    expect(resolveAlignItems("end")).toBe("items-end");
+    expect(resolveAlignItems("stretch")).toBe("items-stretch");
+    expect(resolveAlignItems(undefined)).toBe("");
+    expect(resolveAlignItems("invalid")).toBe("");
+  });
+});
+
+describe("resolveHeaderLayout", () => {
+  it("returns empty string when all options are unset or invalid", () => {
+    expect(resolveHeaderLayout(undefined, undefined, undefined)).toBe("");
+    expect(resolveHeaderLayout(null, null, null)).toBe("");
+    expect(resolveHeaderLayout("invalid", "bogus", "nope")).toBe("");
+  });
+
+  it("supports horizontal, vertical, and responsive arrangements with space-between", () => {
+    expect(resolveHeaderLayout("row", "between", "center")).toBe("flex flex-row flex-wrap justify-between items-center");
+    expect(resolveHeaderLayout("column", "start", "stretch")).toBe("flex flex-col justify-start items-stretch");
+    expect(resolveHeaderLayout("responsive", "between", "end")).toBe("flex flex-col md:flex-row justify-between items-end");
+  });
+});
+
+describe("resolveGap, resolveHeaderSpacing, and resolveColumnsGrid", () => {
+  it("maps gap and header spacing tokens", () => {
+    expect(resolveGap("none")).toBe("gap-0");
+    expect(resolveGap("small")).toBe("gap-3");
+    expect(resolveGap("default")).toBe("");
+    expect(resolveGap("large")).toBe("gap-10");
+    expect(resolveGap("unknown")).toBe("");
+
+    expect(resolveHeaderSpacing("none")).toBe("space-y-0");
+    expect(resolveHeaderSpacing("small")).toBe("space-y-3");
+    expect(resolveHeaderSpacing("default")).toBe("");
+    expect(resolveHeaderSpacing("large")).toBe("space-y-10");
+  });
+
+  it("maps responsive column counts and falls back when unset", () => {
+    expect(resolveColumnsGrid("1", "sm:grid-cols-2")).toBe("grid-cols-1");
+    expect(resolveColumnsGrid("2", "sm:grid-cols-2")).toBe("grid-cols-1 sm:grid-cols-2");
+    expect(resolveColumnsGrid("3", "sm:grid-cols-2")).toBe("grid-cols-1 sm:grid-cols-2 lg:grid-cols-3");
+    expect(resolveColumnsGrid("4", "sm:grid-cols-2")).toBe("grid-cols-1 sm:grid-cols-2 lg:grid-cols-4");
+    expect(resolveColumnsGrid(null, "sm:grid-cols-2 lg:grid-cols-3")).toBe("sm:grid-cols-2 lg:grid-cols-3");
+    expect(resolveColumnsGrid("99", "sm:grid-cols-2 lg:grid-cols-3")).toBe("sm:grid-cols-2 lg:grid-cols-3");
   });
 });
 
