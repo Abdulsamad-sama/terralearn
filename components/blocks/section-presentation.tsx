@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Container } from "@/components/ui/Container";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -12,7 +11,15 @@ import { NewsletterForm } from "@/components/newsletter-form";
 import { InquiryForm } from "@/components/inquiry-form";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { safePageLink } from "@/components/payload/blocks/validation";
+import { SectionShell } from "@/components/blocks/section-shell";
+import { cn } from "@/lib/cn";
 import { mediaSrc } from "@/lib/cms/media-url";
+import {
+  resolveFlexJustify,
+  resolveGridDirection,
+  resolveMaxWidthAlign,
+  type SectionLayoutConfig,
+} from "@/lib/design/section-layout";
 import type { Announcement, Campaign, Course, Event, Media, Video } from "@/payload-types";
 
 export type RecordValue = Record<string, unknown>;
@@ -131,6 +138,7 @@ export function HeroBlockView({
   primaryLink,
   secondaryLink,
   image,
+  layout,
 }: {
   eyebrow?: string | null;
   heading: string;
@@ -138,43 +146,59 @@ export function HeroBlockView({
   primaryLink?: { label: string; url: string } | null;
   secondaryLink?: { label: string; url: string } | null;
   image?: number | Media | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   const hasImage = Boolean(populated(image)?.url || typeof image === "number");
+  const isStacked = layout?.direction === "stacked";
+  const imageOnLeft = !isStacked && layout?.mediaSide === "left";
   return (
-    <section className="bg-soft py-16 md:py-24">
-      <Container className="grid items-center gap-10 lg:grid-cols-2">
-        <div className="space-y-6">
-          {eyebrow ? <p className="text-sm font-bold uppercase tracking-wide text-green">{eyebrow}</p> : null}
-          <h1 className="max-w-3xl text-4xl font-black leading-tight text-ink md:text-6xl">{heading}</h1>
-          {subheading ? <p className="max-w-2xl text-lg leading-relaxed text-muted md:text-xl">{subheading}</p> : null}
-          <div className="flex flex-wrap gap-3">
-            {primaryLink?.url ? <LinkButton link={primaryLink} /> : null}
-            {secondaryLink?.url ? (
-              <SafeLink
-                href={secondaryLink.url}
-                label={secondaryLink.label}
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              />
-            ) : null}
-          </div>
-        </div>
-        {hasImage ? (
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-card">
-            <MediaImage value={image} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-          </div>
+    <SectionShell
+      layout={layout}
+      defaultPadding="hero"
+      tone="soft"
+      containerClassName={cn("grid items-center gap-10", resolveGridDirection(layout?.direction))}
+    >
+      <div className={cn("space-y-6", imageOnLeft ? "lg:order-2" : "")}>
+        {eyebrow ? <p className="text-sm font-bold uppercase tracking-wide text-green">{eyebrow}</p> : null}
+        <h1 className={cn("max-w-3xl text-4xl font-black leading-tight text-ink md:text-6xl", resolveMaxWidthAlign(layout?.textAlign))}>
+          {heading}
+        </h1>
+        {subheading ? (
+          <p className={cn("max-w-2xl text-lg leading-relaxed text-muted md:text-xl", resolveMaxWidthAlign(layout?.textAlign))}>
+            {subheading}
+          </p>
         ) : null}
-      </Container>
-    </section>
+        <div className={cn("flex flex-wrap gap-3", resolveFlexJustify(layout?.textAlign))}>
+          {primaryLink?.url ? <LinkButton link={primaryLink} /> : null}
+          {secondaryLink?.url ? (
+            <SafeLink
+              href={secondaryLink.url}
+              label={secondaryLink.label}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            />
+          ) : null}
+        </div>
+      </div>
+      {hasImage ? (
+        <div className={cn("relative aspect-video overflow-hidden rounded-2xl bg-card", imageOnLeft ? "lg:order-1" : "")}>
+          <MediaImage value={image} sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+        </div>
+      ) : null}
+    </SectionShell>
   );
 }
 
-export function RichTextBlockView({ content }: { content: RichTextData }) {
+export function RichTextBlockView({
+  content,
+  layout,
+}: {
+  content: RichTextData;
+  layout?: SectionLayoutConfig | null;
+}) {
   return (
-    <section className="py-12 md:py-16">
-      <Container className="max-w-3xl">
-        <RichText value={content} />
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard" containerClassName="max-w-3xl">
+      <RichText value={content} />
+    </SectionShell>
   );
 }
 
@@ -183,11 +207,13 @@ export function TextMediaBlockView({
   content,
   image,
   imageSide,
+  layout,
 }: {
   heading: string;
   content: RichTextData;
   image?: number | Media | null;
   imageSide?: "left" | "right" | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   const hasImage = Boolean(populated(image)?.url || typeof image === "number");
   const imageNode = hasImage ? (
@@ -202,25 +228,33 @@ export function TextMediaBlockView({
     </div>
   );
   return (
-    <section className="py-12 md:py-16">
-      <Container className="grid items-center gap-8 lg:grid-cols-2">
-        {imageSide === "left" ? (
-          <>
-            {imageNode}
-            {copy}
-          </>
-        ) : (
-          <>
-            {copy}
-            {imageNode}
-          </>
-        )}
-      </Container>
-    </section>
+    <SectionShell
+      layout={layout}
+      defaultPadding="standard"
+      containerClassName={cn("grid items-center gap-8", resolveGridDirection(layout?.direction))}
+    >
+      {imageSide === "left" ? (
+        <>
+          {imageNode}
+          {copy}
+        </>
+      ) : (
+        <>
+          {copy}
+          {imageNode}
+        </>
+      )}
+    </SectionShell>
   );
 }
 
-export function FeaturedVideoBlockView({ video }: { video: number | Video | null | undefined }) {
+export function FeaturedVideoBlockView({
+  video,
+  layout,
+}: {
+  video: number | Video | null | undefined;
+  layout?: SectionLayoutConfig | null;
+}) {
   const [asyncVideo, setAsyncVideo] = useState<Video | null>(null);
 
   useEffect(() => {
@@ -247,17 +281,15 @@ export function FeaturedVideoBlockView({ video }: { video: number | Video | null
   const cover = populated(target.cover);
 
   return (
-    <section className="py-12 md:py-16">
-      <Container className="space-y-5">
-        <h2 className="text-3xl font-bold text-ink">{target.title}</h2>
-        <VideoPlayer
-          youtubeVideoId={target.providerVideoId}
-          isShort={target.isShort ?? false}
-          posterUrl={mediaSrc(cover?.url)}
-          title={target.title}
-        />
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard" containerClassName="space-y-5">
+      <h2 className="text-3xl font-bold text-ink">{target.title}</h2>
+      <VideoPlayer
+        youtubeVideoId={target.providerVideoId}
+        isShort={target.isShort ?? false}
+        posterUrl={mediaSrc(cover?.url)}
+        title={target.title}
+      />
+    </SectionShell>
   );
 }
 
@@ -266,34 +298,34 @@ export function SchoolsPartnersBlockView({
   description,
   benefits,
   link,
+  layout,
 }: {
   heading: string;
   description?: string | null;
   benefits: { id?: string | null; title: string; text: string }[];
   link?: { label: string; url: string } | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   return (
-    <section className="py-12 md:py-16">
-      <Container>
-        <Card className="bg-soft">
-          <CardContent className="grid gap-8 p-6 md:grid-cols-2 md:p-10">
-            <div className="space-y-4">
-              <h2 className="text-3xl font-bold text-ink">{heading}</h2>
-              {description ? <p className="text-muted">{description}</p> : null}
-              {link?.url ? <LinkButton link={link} /> : null}
-            </div>
-            <ul className="space-y-4">
-              {benefits.map((benefit, index) => (
-                <li key={benefit.id ?? `${benefit.title}-${index}`}>
-                  <h3 className="font-semibold text-ink">{benefit.title}</h3>
-                  <p className="text-muted">{benefit.text}</p>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard">
+      <Card className="bg-soft">
+        <CardContent className="grid gap-8 p-6 md:grid-cols-2 md:p-10">
+          <div className="space-y-4">
+            <h2 className="text-3xl font-bold text-ink">{heading}</h2>
+            {description ? <p className="text-muted">{description}</p> : null}
+            {link?.url ? <LinkButton link={link} /> : null}
+          </div>
+          <ul className="space-y-4">
+            {benefits.map((benefit, index) => (
+              <li key={benefit.id ?? `${benefit.title}-${index}`}>
+                <h3 className="font-semibold text-ink">{benefit.title}</h3>
+                <p className="text-muted">{benefit.text}</p>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
+    </SectionShell>
   );
 }
 
@@ -302,24 +334,48 @@ export function NewsletterBlockView({
   description,
   buttonLabel,
   source = "page_section",
+  layout,
 }: {
   heading: string;
   description?: string | null;
   buttonLabel?: string | null;
   source?: string;
+  layout?: SectionLayoutConfig | null;
 }) {
+  const isSideBySide = layout?.direction === "side-by-side";
   return (
-    <section className="py-12 md:py-16">
-      <Container>
-        <Card>
-          <CardContent className="space-y-4 p-6 md:p-10">
-            <h2 className="text-3xl font-bold text-ink">{heading}</h2>
-            {description ? <p className="max-w-2xl text-muted">{description}</p> : null}
-            <NewsletterForm source={source} buttonLabel={buttonLabel ?? undefined} />
-          </CardContent>
-        </Card>
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard">
+      <Card>
+        <CardContent
+          className={
+            isSideBySide
+              ? "grid items-center gap-6 p-6 md:p-10 lg:grid-cols-2"
+              : "space-y-4 p-6 md:p-10"
+          }
+        >
+          {isSideBySide ? (
+            <div className="space-y-4">
+              <h2 className="text-3xl font-bold text-ink">{heading}</h2>
+              {description ? (
+                <p className={cn("max-w-2xl text-muted", resolveMaxWidthAlign(layout?.textAlign))}>
+                  {description}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              <h2 className="text-3xl font-bold text-ink">{heading}</h2>
+              {description ? (
+                <p className={cn("max-w-2xl text-muted", resolveMaxWidthAlign(layout?.textAlign))}>
+                  {description}
+                </p>
+              ) : null}
+            </>
+          )}
+          <NewsletterForm source={source} buttonLabel={buttonLabel ?? undefined} />
+        </CardContent>
+      </Card>
+    </SectionShell>
   );
 }
 
@@ -328,23 +384,23 @@ export function ContactBlockView({
   description,
   buttonLabel,
   successMessage,
+  layout,
 }: {
   heading: string;
   description?: string | null;
   buttonLabel?: string | null;
   successMessage?: string | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   return (
-    <section className="py-12 md:py-16">
-      <Container className="max-w-3xl">
-        <InquiryForm
-          heading={heading}
-          description={description ?? undefined}
-          buttonLabel={buttonLabel ?? undefined}
-          successMessage={successMessage ?? undefined}
-        />
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard" containerClassName="max-w-3xl">
+      <InquiryForm
+        heading={heading}
+        description={description ?? undefined}
+        buttonLabel={buttonLabel ?? undefined}
+        successMessage={successMessage ?? undefined}
+      />
+    </SectionShell>
   );
 }
 
@@ -352,20 +408,24 @@ export function ComingSoonBlockView({
   heading,
   description,
   showWaitlist,
+  layout,
 }: {
   heading: string;
   description?: string | null;
   showWaitlist?: boolean | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   return (
-    <section className="bg-ink py-12 text-paper md:py-16">
-      <Container className="space-y-5">
-        <Badge variant="secondary">Coming soon</Badge>
-        <h2 className="text-3xl font-bold">{heading}</h2>
-        {description ? <p className="max-w-2xl text-paper/80">{description}</p> : null}
-        {showWaitlist ? <WaitlistForm heading={heading} /> : null}
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard" tone="ink" containerClassName="space-y-5">
+      <Badge variant="secondary">Coming soon</Badge>
+      <h2 className="text-3xl font-bold">{heading}</h2>
+      {description ? (
+        <p className={cn("max-w-2xl text-paper/80", resolveMaxWidthAlign(layout?.textAlign))}>
+          {description}
+        </p>
+      ) : null}
+      {showWaitlist ? <WaitlistForm heading={heading} /> : null}
+    </SectionShell>
   );
 }
 
@@ -373,23 +433,27 @@ export function CtaBannerBlockView({
   heading,
   text: bannerText,
   link,
+  layout,
 }: {
   heading: string;
   text?: string | null;
   link?: { label: string; url: string } | null;
+  layout?: SectionLayoutConfig | null;
 }) {
   return (
-    <section className="py-12 md:py-16">
-      <Container>
-        <Card className="bg-ink text-paper">
-          <CardContent className="space-y-4 p-6 md:p-10">
-            <h2 className="text-3xl font-bold">{heading}</h2>
-            {bannerText ? <p className="max-w-2xl text-paper/80">{bannerText}</p> : null}
-            {link?.url ? <LinkButton link={link} /> : null}
-          </CardContent>
-        </Card>
-      </Container>
-    </section>
+    <SectionShell layout={layout} defaultPadding="standard">
+      <Card className="bg-ink text-paper">
+        <CardContent className="space-y-4 p-6 md:p-10">
+          <h2 className="text-3xl font-bold">{heading}</h2>
+          {bannerText ? (
+            <p className={cn("max-w-2xl text-paper/80", resolveMaxWidthAlign(layout?.textAlign))}>
+              {bannerText}
+            </p>
+          ) : null}
+          {link?.url ? <LinkButton link={link} /> : null}
+        </CardContent>
+      </Card>
+    </SectionShell>
   );
 }
 

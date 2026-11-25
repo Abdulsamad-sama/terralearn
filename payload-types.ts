@@ -370,6 +370,13 @@ export interface Page {
              * Choose an image whose Media record includes descriptive alt text.
              */
             image?: (number | null) | Media;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              mediaSide?: ('left' | 'right') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -389,6 +396,12 @@ export interface Page {
                 version: number;
               };
               [k: string]: unknown;
+            };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -416,12 +429,24 @@ export interface Page {
              */
             image?: (number | null) | Media;
             imageSide: 'left' | 'right';
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'textMedia';
           }
         | {
             video: number | Video;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'featuredVideo';
@@ -432,12 +457,23 @@ export interface Page {
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'videoRow';
           }
         | {
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'announcements';
@@ -467,6 +503,11 @@ export interface Page {
                 )[]
               | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'programs';
@@ -476,6 +517,12 @@ export interface Page {
             placement?: ('general' | 'courses' | 'schools-partners' | 'get-involved')[] | null;
             items?: (number | Faq)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
@@ -485,6 +532,11 @@ export interface Page {
             selection: 'all' | 'selected';
             items?: (number | Testimonial)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'testimonials';
@@ -493,6 +545,11 @@ export interface Page {
             title?: string | null;
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'logoStrip';
@@ -509,6 +566,11 @@ export interface Page {
               label: string;
               url: string;
             };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'schoolsPartners';
@@ -517,6 +579,12 @@ export interface Page {
             heading: string;
             description: string;
             buttonLabel: string;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'newsletterCta';
@@ -526,6 +594,12 @@ export interface Page {
             description: string;
             buttonLabel: string;
             successMessage: string;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
@@ -534,6 +608,11 @@ export interface Page {
             heading: string;
             description: string;
             showWaitlist?: boolean | null;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'comingSoon';
@@ -544,6 +623,11 @@ export interface Page {
             link: {
               label: string;
               url: string;
+            };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1085,6 +1169,15 @@ export interface PagesSelect<T extends boolean = true> {
                     url?: T;
                   };
               image?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    mediaSide?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1092,6 +1185,14 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               content?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1102,6 +1203,14 @@ export interface PagesSelect<T extends boolean = true> {
               content?: T;
               image?: T;
               imageSide?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1109,6 +1218,14 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               video?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1120,6 +1237,13 @@ export interface PagesSelect<T extends boolean = true> {
               category?: T;
               videos?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1127,6 +1251,14 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1138,6 +1270,13 @@ export interface PagesSelect<T extends boolean = true> {
               selection?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1148,6 +1287,14 @@ export interface PagesSelect<T extends boolean = true> {
               placement?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1158,6 +1305,13 @@ export interface PagesSelect<T extends boolean = true> {
               selection?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1167,6 +1321,13 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               logos?: T;
               showAll?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1188,6 +1349,13 @@ export interface PagesSelect<T extends boolean = true> {
                     label?: T;
                     url?: T;
                   };
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1197,6 +1365,14 @@ export interface PagesSelect<T extends boolean = true> {
               heading?: T;
               description?: T;
               buttonLabel?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1207,6 +1383,14 @@ export interface PagesSelect<T extends boolean = true> {
               description?: T;
               buttonLabel?: T;
               successMessage?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1216,6 +1400,13 @@ export interface PagesSelect<T extends boolean = true> {
               heading?: T;
               description?: T;
               showWaitlist?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1229,6 +1420,13 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     url?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1494,6 +1692,13 @@ export interface Home {
              * Choose an image whose Media record includes descriptive alt text.
              */
             image?: (number | null) | Media;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              mediaSide?: ('left' | 'right') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -1513,6 +1718,12 @@ export interface Home {
                 version: number;
               };
               [k: string]: unknown;
+            };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1540,12 +1751,24 @@ export interface Home {
              */
             image?: (number | null) | Media;
             imageSide: 'left' | 'right';
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'textMedia';
           }
         | {
             video: number | Video;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'featuredVideo';
@@ -1556,12 +1779,23 @@ export interface Home {
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'videoRow';
           }
         | {
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'announcements';
@@ -1591,6 +1825,11 @@ export interface Home {
                 )[]
               | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'programs';
@@ -1600,6 +1839,12 @@ export interface Home {
             placement?: ('general' | 'courses' | 'schools-partners' | 'get-involved')[] | null;
             items?: (number | Faq)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
@@ -1609,6 +1854,11 @@ export interface Home {
             selection: 'all' | 'selected';
             items?: (number | Testimonial)[] | null;
             maxItems: number;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'testimonials';
@@ -1617,6 +1867,11 @@ export interface Home {
             title?: string | null;
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'logoStrip';
@@ -1633,6 +1888,11 @@ export interface Home {
               label: string;
               url: string;
             };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'schoolsPartners';
@@ -1641,6 +1901,12 @@ export interface Home {
             heading: string;
             description: string;
             buttonLabel: string;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'newsletterCta';
@@ -1650,6 +1916,12 @@ export interface Home {
             description: string;
             buttonLabel: string;
             successMessage: string;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              width?: ('narrow' | 'default' | 'wide') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
@@ -1658,6 +1930,11 @@ export interface Home {
             heading: string;
             description: string;
             showWaitlist?: boolean | null;
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'comingSoon';
@@ -1668,6 +1945,11 @@ export interface Home {
             link: {
               label: string;
               url: string;
+            };
+            layout?: {
+              textAlign?: ('left' | 'center' | 'right') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1759,6 +2041,15 @@ export interface HomeSelect<T extends boolean = true> {
                     url?: T;
                   };
               image?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    mediaSide?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1766,6 +2057,14 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               content?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1776,6 +2075,14 @@ export interface HomeSelect<T extends boolean = true> {
               content?: T;
               image?: T;
               imageSide?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1783,6 +2090,14 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               video?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1794,6 +2109,13 @@ export interface HomeSelect<T extends boolean = true> {
               category?: T;
               videos?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1801,6 +2123,14 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1812,6 +2142,13 @@ export interface HomeSelect<T extends boolean = true> {
               selection?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1822,6 +2159,14 @@ export interface HomeSelect<T extends boolean = true> {
               placement?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1832,6 +2177,13 @@ export interface HomeSelect<T extends boolean = true> {
               selection?: T;
               items?: T;
               maxItems?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1841,6 +2193,13 @@ export interface HomeSelect<T extends boolean = true> {
               title?: T;
               logos?: T;
               showAll?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1862,6 +2221,13 @@ export interface HomeSelect<T extends boolean = true> {
                     label?: T;
                     url?: T;
                   };
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1871,6 +2237,14 @@ export interface HomeSelect<T extends boolean = true> {
               heading?: T;
               description?: T;
               buttonLabel?: T;
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1881,6 +2255,14 @@ export interface HomeSelect<T extends boolean = true> {
               description?: T;
               buttonLabel?: T;
               successMessage?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1890,6 +2272,13 @@ export interface HomeSelect<T extends boolean = true> {
               heading?: T;
               description?: T;
               showWaitlist?: T;
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1903,6 +2292,13 @@ export interface HomeSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     url?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    textAlign?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
                   };
               id?: T;
               blockName?: T;

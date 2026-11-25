@@ -4,7 +4,9 @@ import { getPayload } from "payload";
 import type { Where } from "payload";
 import { Container } from "@/components/ui/Container";
 import { Card, CardContent } from "@/components/ui/card";
+import { SectionShell } from "@/components/blocks/section-shell";
 import { cn } from "@/lib/cn";
+import { resolveFlexJustify } from "@/lib/design/section-layout";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Page, Testimonial, Video } from "@/payload-types";
 import { mediaSrc } from "@/lib/cms/media-url";
@@ -38,12 +40,13 @@ function renderHero(block: BlockOf<"hero">) {
       primaryLink={block.primaryLink}
       secondaryLink={block.secondaryLink}
       image={block.image}
+      layout={block.layout}
     />
   );
 }
 
 function renderRichTextBlock(block: BlockOf<"richText">) {
-  return <RichTextBlockView content={block.content} />;
+  return <RichTextBlockView content={block.content} layout={block.layout} />;
 }
 
 function renderTextMedia(block: BlockOf<"textMedia">) {
@@ -53,12 +56,13 @@ function renderTextMedia(block: BlockOf<"textMedia">) {
       content={block.content}
       image={block.image}
       imageSide={block.imageSide}
+      layout={block.layout}
     />
   );
 }
 
 function renderFeaturedVideo(block: BlockOf<"featuredVideo">) {
-  return <FeaturedVideoBlockView video={block.video} />;
+  return <FeaturedVideoBlockView video={block.video} layout={block.layout} />;
 }
 
 async function renderVideoRow(block: BlockOf<"videoRow">) {
@@ -85,16 +89,14 @@ async function renderVideoRow(block: BlockOf<"videoRow">) {
   videos = videos.slice(0, block.maxItems);
   if (!videos.length) return null;
   return (
-    <section className="py-12 md:py-16">
-      <Container className="space-y-6">
-        <h2 className="text-3xl font-bold text-ink">{block.title}</h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {videos.map((video) => (
-            <VideoCardPresentation key={video.id} video={video} />
-          ))}
-        </div>
-      </Container>
-    </section>
+    <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+      <h2 className="text-3xl font-bold text-ink">{block.title}</h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {videos.map((video) => (
+          <VideoCardPresentation key={video.id} video={video} />
+        ))}
+      </div>
+    </SectionShell>
   );
 }
 
@@ -122,12 +124,10 @@ async function renderAnnouncements(block: BlockOf<"announcements">) {
     });
     if (!rows.docs.length) return null;
     return (
-      <section className="py-12 md:py-16">
-        <Container className="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">Announcements</h2>
-          <ProgramCardsPresentation records={rows.docs} />
-        </Container>
-      </section>
+      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+        <h2 className="text-3xl font-bold text-ink">Announcements</h2>
+        <ProgramCardsPresentation records={rows.docs} />
+      </SectionShell>
     );
   } catch (error) {
     console.error("Could not render announcements block.", error);
@@ -175,12 +175,10 @@ async function renderPrograms(block: BlockOf<"programs">) {
     const limited = records.slice(0, block.maxItems);
     if (!limited.length) return null;
     return (
-      <section className="py-12 md:py-16">
-        <Container className="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2>
-          <ProgramCardsPresentation records={limited} />
-        </Container>
-      </section>
+      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+        <h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2>
+        <ProgramCardsPresentation records={limited} />
+      </SectionShell>
     );
   } catch (error) {
     console.error("Could not render programs block.", error);
@@ -211,21 +209,19 @@ async function renderFaq(block: BlockOf<"faq">) {
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <section className="py-12 md:py-16">
-        <Container className="max-w-3xl space-y-5">
-          <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
-          <div className="space-y-3">
-            {items.map((faq) => (
-              <details key={faq.id} className="rounded-xl border border-line bg-card p-5">
-                <summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary>
-                <div className="mt-4">
-                  <RichText value={faq.answer} />
-                </div>
-              </details>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="max-w-3xl space-y-5">
+        <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
+        <div className="space-y-3">
+          {items.map((faq) => (
+            <details key={faq.id} className="rounded-xl border border-line bg-card p-5">
+              <summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary>
+              <div className="mt-4">
+                <RichText value={faq.answer} />
+              </div>
+            </details>
+          ))}
+        </div>
+      </SectionShell>
     );
   } catch (error) {
     console.error("Could not render FAQ block.", error);
@@ -256,24 +252,22 @@ async function renderTestimonials(block: BlockOf<"testimonials">) {
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <section className="bg-soft py-12 md:py-16">
-        <Container className="space-y-6">
-          {block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}
-          <div className="grid gap-5 md:grid-cols-2">
-            {items.map((item) => (
-              <Card key={item.id}>
-                <CardContent className="space-y-4 pt-5">
-                  <blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote>
-                  <p className="font-semibold text-ink">
-                    {item.name}
-                    {item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </Container>
-      </section>
+      <SectionShell layout={block.layout} defaultPadding="standard" tone="soft" containerClassName="space-y-6">
+        {block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}
+        <div className="grid gap-5 md:grid-cols-2">
+          {items.map((item) => (
+            <Card key={item.id}>
+              <CardContent className="space-y-4 pt-5">
+                <blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote>
+                <p className="font-semibold text-ink">
+                  {item.name}
+                  {item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </SectionShell>
     );
   } catch (error) {
     console.error("Could not render testimonials block.", error);
@@ -301,38 +295,40 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
     }
     if (!items.length) return null;
     return (
-      <section className="py-10">
-        <Container className="space-y-5">
-          {block.title ? <h2 className="text-center text-2xl font-bold text-ink">{block.title}</h2> : null}
-          <ul className="flex flex-wrap items-center justify-center gap-8">
-            {items.map((item) => {
-              const logo = populated(item.logo);
-              const logoSrc = mediaSrc(logo?.url);
-              if (!logoSrc) return null;
-              const image = (
-                <Image
-                  src={logoSrc}
-                  alt={logo?.altText ?? item.name}
-                  width={200}
-                  height={100}
-                  className="max-h-16 w-auto object-contain"
-                />
-              );
-              return (
-                <li key={item.id}>
-                  {item.link ? (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
-                      {image}
-                    </a>
-                  ) : (
-                    image
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Container>
-      </section>
+      <SectionShell layout={block.layout} defaultPadding="compact" containerClassName="space-y-5">
+        {block.title ? (
+          <h2 className={cn("text-2xl font-bold text-ink", block.layout?.textAlign ? "" : "text-center")}>
+            {block.title}
+          </h2>
+        ) : null}
+        <ul className={cn("flex flex-wrap items-center gap-8", resolveFlexJustify(block.layout?.textAlign) || "justify-center")}>
+          {items.map((item) => {
+            const logo = populated(item.logo);
+            const logoSrc = mediaSrc(logo?.url);
+            if (!logoSrc) return null;
+            const image = (
+              <Image
+                src={logoSrc}
+                alt={logo?.altText ?? item.name}
+                width={200}
+                height={100}
+                className="max-h-16 w-auto object-contain"
+              />
+            );
+            return (
+              <li key={item.id}>
+                {item.link ? (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                    {image}
+                  </a>
+                ) : (
+                  image
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </SectionShell>
     );
   } catch (error) {
     console.error("Could not render logo strip block.", error);
@@ -347,6 +343,7 @@ function renderSchoolsPartners(block: BlockOf<"schoolsPartners">) {
       description={block.description}
       benefits={block.benefits}
       link={block.link}
+      layout={block.layout}
     />
   );
 }
@@ -358,6 +355,7 @@ function renderNewsletter(block: BlockOf<"newsletterCta">) {
       description={block.description}
       buttonLabel={block.buttonLabel}
       source="page_section"
+      layout={block.layout}
     />
   );
 }
@@ -369,6 +367,7 @@ function renderContact(block: BlockOf<"contactForm">) {
       description={block.description}
       buttonLabel={block.buttonLabel}
       successMessage={block.successMessage}
+      layout={block.layout}
     />
   );
 }
@@ -379,12 +378,13 @@ function renderComingSoon(block: BlockOf<"comingSoon">) {
       heading={block.heading}
       description={block.description}
       showWaitlist={block.showWaitlist}
+      layout={block.layout}
     />
   );
 }
 
 function renderCtaBanner(block: BlockOf<"ctaBanner">) {
-  return <CtaBannerBlockView heading={block.heading} text={block.text} link={block.link} />;
+  return <CtaBannerBlockView heading={block.heading} text={block.text} link={block.link} layout={block.layout} />;
 }
 
 const renderers = {

@@ -6,6 +6,7 @@ import * as migration_20261015_084042_page_foundation_drafts from './20261015_08
 import * as migration_20261020_100759 from './20261020_100759';
 import * as migration_20261110_183000_add_navigation_global from './20261110_183000_add_navigation_global';
 import * as migration_20261111_213000_fix_roles_permissions from './20261111_213000_fix_roles_permissions';
+import * as migration_20261125_075032_layout_options from './20261125_075032_layout_options';
 
 export const migrations = [
   {
@@ -36,7 +37,7 @@ export const migrations = [
   {
     up: migration_20261020_100759.up,
     down: migration_20261020_100759.down,
-    name: '20261020_100759'
+    name: '20261020_100759',
   },
   {
     up: migration_20261110_183000_add_navigation_global.up,
@@ -47,5 +48,10 @@ export const migrations = [
     up: migration_20261111_213000_fix_roles_permissions.up,
     down: migration_20261111_213000_fix_roles_permissions.down,
     name: '20261111_213000_fix_roles_permissions',
+  },
+  {
+    up: migration_20261125_075032_layout_options.up,
+    down: migration_20261125_075032_layout_options.down,
+    name: '20261125_075032_layout_options'
   },
 ];
