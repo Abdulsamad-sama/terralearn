@@ -6,6 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { Card, CardContent } from "@/components/ui/card";
 import { SectionShell } from "@/components/blocks/section-shell";
 import { SectionHeader } from "@/components/blocks/section-header";
+import { ContentCarousel } from "@/components/ui/content-carousel";
 import { cn } from "@/lib/cn";
 import {
   resolveColumnsGrid,
@@ -94,6 +95,16 @@ async function renderVideoRow(block: BlockOf<"videoRow">) {
   }
   videos = videos.slice(0, block.maxItems);
   if (!videos.length) return null;
+
+  const isCarousel = (block as unknown as { displayMode?: string }).displayMode === "carousel";
+  const carouselCfg = block as unknown as {
+    showDots?: boolean;
+    showArrows?: boolean;
+    loop?: boolean;
+    autoplay?: boolean;
+    autoplayInterval?: string;
+  };
+
   return (
     <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
       <SectionHeader
@@ -102,17 +113,32 @@ async function renderVideoRow(block: BlockOf<"videoRow">) {
         cta={(block as { cta?: { label?: string | null; url?: string | null } | null }).cta}
         layout={block.layout}
       />
-      <div
-        className={cn(
-          "grid",
-          resolveGap(block.layout?.gap) || "gap-5",
-          resolveColumnsGrid(block.layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
-        )}
-      >
-        {videos.map((video) => (
-          <VideoCardPresentation key={video.id} video={video} />
-        ))}
-      </div>
+      {isCarousel ? (
+        <ContentCarousel
+          loop={Boolean(carouselCfg.loop)}
+          autoplay={Boolean(carouselCfg.autoplay)}
+          autoplayInterval={carouselCfg.autoplayInterval ? Number(carouselCfg.autoplayInterval) * 1000 : 5000}
+          showDots={carouselCfg.showDots ?? true}
+          showArrows={carouselCfg.showArrows ?? true}
+          ariaLabel={block.title}
+        >
+          {videos.map((video) => (
+            <VideoCardPresentation key={video.id} video={video} />
+          ))}
+        </ContentCarousel>
+      ) : (
+        <div
+          className={cn(
+            "grid",
+            resolveGap(block.layout?.gap) || "gap-5",
+            resolveColumnsGrid(block.layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
+          )}
+        >
+          {videos.map((video) => (
+            <VideoCardPresentation key={video.id} video={video} />
+          ))}
+        </div>
+      )}
     </SectionShell>
   );
 }
@@ -311,6 +337,16 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
       items = result.docs;
     }
     if (!items.length) return null;
+
+    const isCarousel = (block as unknown as { displayMode?: string }).displayMode === "carousel";
+    const carouselCfg = block as unknown as {
+      showDots?: boolean;
+      showArrows?: boolean;
+      loop?: boolean;
+      autoplay?: boolean;
+      autoplayInterval?: string;
+    };
+
     return (
       <SectionShell layout={block.layout} defaultPadding="compact" containerClassName="space-y-5">
         {block.title ? (
@@ -318,41 +354,79 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
             {block.title}
           </h2>
         ) : null}
-        <ul
-          className={cn(
-            "flex flex-wrap items-center",
-            resolveGap(block.layout?.gap) || "gap-8",
-            resolveJustifyContent(block.layout?.justifyContent) ||
-              resolveFlexJustify(block.layout?.textAlign) ||
-              "justify-center",
-          )}
-        >
-          {items.map((item) => {
-            const logo = populated(item.logo);
-            const logoSrc = mediaSrc(logo?.url);
-            if (!logoSrc) return null;
-            const image = (
-              <Image
-                src={logoSrc}
-                alt={logo?.altText ?? item.name}
-                width={200}
-                height={100}
-                className="max-h-16 w-auto object-contain"
-              />
-            );
-            return (
-              <li key={item.id}>
-                {item.link ? (
-                  <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
-                    {image}
-                  </a>
-                ) : (
-                  image
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        {isCarousel ? (
+          <ContentCarousel
+            loop={Boolean(carouselCfg.loop)}
+            autoplay={Boolean(carouselCfg.autoplay)}
+            autoplayInterval={carouselCfg.autoplayInterval ? Number(carouselCfg.autoplayInterval) * 1000 : 5000}
+            showDots={carouselCfg.showDots ?? true}
+            showArrows={carouselCfg.showArrows ?? true}
+            itemClassName="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/6 flex items-center justify-center p-4"
+            ariaLabel={block.title || "Partner logos"}
+          >
+            {items.map((item) => {
+              const logo = populated(item.logo);
+              const logoSrc = mediaSrc(logo?.url);
+              if (!logoSrc) return null;
+              const image = (
+                <Image
+                  src={logoSrc}
+                  alt={logo?.altText ?? item.name}
+                  width={200}
+                  height={100}
+                  className="max-h-16 w-auto object-contain"
+                />
+              );
+              return (
+                <div key={item.id} className="flex items-center justify-center h-full">
+                  {item.link ? (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                      {image}
+                    </a>
+                  ) : (
+                    image
+                  )}
+                </div>
+              );
+            })}
+          </ContentCarousel>
+        ) : (
+          <ul
+            className={cn(
+              "flex flex-wrap items-center",
+              resolveGap(block.layout?.gap) || "gap-8",
+              resolveJustifyContent(block.layout?.justifyContent) ||
+                resolveFlexJustify(block.layout?.textAlign) ||
+                "justify-center",
+            )}
+          >
+            {items.map((item) => {
+              const logo = populated(item.logo);
+              const logoSrc = mediaSrc(logo?.url);
+              if (!logoSrc) return null;
+              const image = (
+                <Image
+                  src={logoSrc}
+                  alt={logo?.altText ?? item.name}
+                  width={200}
+                  height={100}
+                  className="max-h-16 w-auto object-contain"
+                />
+              );
+              return (
+                <li key={item.id}>
+                  {item.link ? (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                      {image}
+                    </a>
+                  ) : (
+                    image
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </SectionShell>
     );
   } catch (error) {

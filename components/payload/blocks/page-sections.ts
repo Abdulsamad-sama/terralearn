@@ -76,6 +76,78 @@ export const optionalLinkFields: Field[] = [
   { name: "url", type: "text", maxLength: 2048, validate: safePageLink, admin: { placeholder: "e.g. /explore or https://example.org" } },
 ];
 
+export const carouselFields: Field[] = [
+  {
+    name: "displayMode",
+    label: "Display mode",
+    type: "select",
+    defaultValue: "grid",
+    options: [
+      { label: "Grid / Row", value: "grid" },
+      { label: "Carousel", value: "carousel" },
+    ],
+  },
+  {
+    type: "collapsible",
+    label: "Carousel settings",
+    admin: {
+      initCollapsed: true,
+      condition: (_, siblingData) => siblingData?.displayMode === "carousel",
+    },
+    fields: [
+      {
+        type: "row",
+        fields: [
+          {
+            name: "showDots",
+            label: "Show pagination dots",
+            type: "checkbox",
+            defaultValue: true,
+          },
+          {
+            name: "showArrows",
+            label: "Show navigation arrows",
+            type: "checkbox",
+            defaultValue: true,
+          },
+          {
+            name: "loop",
+            label: "Loop infinitely",
+            type: "checkbox",
+            defaultValue: false,
+          },
+        ],
+      },
+      {
+        type: "row",
+        fields: [
+          {
+            name: "autoplay",
+            label: "Automatic rotation",
+            type: "checkbox",
+            defaultValue: false,
+          },
+          {
+            name: "autoplayInterval",
+            label: "Rotation interval (seconds)",
+            type: "select",
+            defaultValue: "5",
+            options: [
+              { label: "3 seconds", value: "3" },
+              { label: "5 seconds", value: "5" },
+              { label: "7 seconds", value: "7" },
+              { label: "10 seconds", value: "10" },
+            ],
+            admin: {
+              condition: (_, siblingData) => Boolean(siblingData?.autoplay),
+            },
+          },
+        ],
+      },
+    ],
+  },
+];
+
 export const mediaImage: Field = {
   name: "image",
   type: "upload",
@@ -120,6 +192,7 @@ export const PageSectionBlocks: Block[] = [
     { name: "category", type: "relationship", relationTo: "categories", admin: { condition: (_, siblingData) => siblingData?.source === "category" } },
     { name: "videos", type: "relationship", relationTo: "videos", hasMany: true, admin: { condition: (_, siblingData) => siblingData?.source === "selected" } },
     { name: "maxItems", type: "number", required: true, min: 1, max: 12, defaultValue: 4 },
+    ...carouselFields,
     layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, columns: true, padding: true }),
   ]),
   sectionBlock("announcements", "Announcements", "Automatically show active published announcements.", [
@@ -164,6 +237,7 @@ export const PageSectionBlocks: Block[] = [
     { name: "title", type: "text", maxLength: 120 },
     { name: "logos", type: "relationship", relationTo: "logos", hasMany: true },
     { name: "showAll", type: "checkbox", defaultValue: true, label: "Show all published logos when no selection is set" },
+    ...carouselFields,
     layoutField({ headerLayout: true, textAlign: true, width: true, spacing: true, padding: true }),
   ]),
   sectionBlock("schoolsPartners", "Schools and partners", "Explain the partnership offer and list its benefits.", [

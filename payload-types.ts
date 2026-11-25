@@ -470,6 +470,12 @@ export interface Page {
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
+            displayMode?: ('grid' | 'carousel') | null;
+            showDots?: boolean | null;
+            showArrows?: boolean | null;
+            loop?: boolean | null;
+            autoplay?: boolean | null;
+            autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
               headerDirection?: ('column' | 'row' | 'responsive') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
@@ -582,6 +588,12 @@ export interface Page {
             title?: string | null;
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
+            displayMode?: ('grid' | 'carousel') | null;
+            showDots?: boolean | null;
+            showArrows?: boolean | null;
+            loop?: boolean | null;
+            autoplay?: boolean | null;
+            autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
               headerDirection?: ('column' | 'row' | 'responsive') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
@@ -1304,6 +1316,12 @@ export interface PagesSelect<T extends boolean = true> {
               category?: T;
               videos?: T;
               maxItems?: T;
+              displayMode?: T;
+              showDots?: T;
+              showArrows?: T;
+              loop?: T;
+              autoplay?: T;
+              autoplayInterval?: T;
               layout?:
                 | T
                 | {
@@ -1412,6 +1430,12 @@ export interface PagesSelect<T extends boolean = true> {
               title?: T;
               logos?: T;
               showAll?: T;
+              displayMode?: T;
+              showDots?: T;
+              showArrows?: T;
+              loop?: T;
+              autoplay?: T;
+              autoplayInterval?: T;
               layout?:
                 | T
                 | {
@@ -1898,6 +1922,12 @@ export interface Home {
             category?: (number | null) | Category;
             videos?: (number | Video)[] | null;
             maxItems: number;
+            displayMode?: ('grid' | 'carousel') | null;
+            showDots?: boolean | null;
+            showArrows?: boolean | null;
+            loop?: boolean | null;
+            autoplay?: boolean | null;
+            autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
               headerDirection?: ('column' | 'row' | 'responsive') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
@@ -2010,6 +2040,12 @@ export interface Home {
             title?: string | null;
             logos?: (number | Logo)[] | null;
             showAll?: boolean | null;
+            displayMode?: ('grid' | 'carousel') | null;
+            showDots?: boolean | null;
+            showArrows?: boolean | null;
+            loop?: boolean | null;
+            autoplay?: boolean | null;
+            autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
               headerDirection?: ('column' | 'row' | 'responsive') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
@@ -2282,6 +2318,12 @@ export interface HomeSelect<T extends boolean = true> {
               category?: T;
               videos?: T;
               maxItems?: T;
+              displayMode?: T;
+              showDots?: T;
+              showArrows?: T;
+              loop?: T;
+              autoplay?: T;
+              autoplayInterval?: T;
               layout?:
                 | T
                 | {
@@ -2390,6 +2432,12 @@ export interface HomeSelect<T extends boolean = true> {
               title?: T;
               logos?: T;
               showAll?: T;
+              displayMode?: T;
+              showDots?: T;
+              showArrows?: T;
+              loop?: T;
+              autoplay?: T;
+              autoplayInterval?: T;
               layout?:
                 | T
                 | {
