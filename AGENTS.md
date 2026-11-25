@@ -173,3 +173,20 @@ A task is complete only when:
 - Error handling distinguishes "not found" (`null`) from "database failure" (`ContentUnavailableError`).
 - CMS-fixable items (missing copy, content) are logged to `docs/blockers.md` rather than halting progress or adding hard-coded fallbacks.
 - Documentation is kept accurate and updated.
+
+---
+
+## 9. Database Changes & Migrations
+
+All database schema modifications and data migrations must adhere to the safe production workflow documented in [`docs/database-changes.md`](file:///home/tomio/Documents/repo/Terralearn/terralearn/docs/database-changes.md).
+
+Key rules:
+- Only migrations change shared databases; `push` remains `false`.
+- Generate migrations locally with `pnpm payload migrate:create` and always commit both `.ts` and `.json` files.
+- Rehearse migrations on a throwaway Neon branch of production before running against production.
+- Always create a backup Neon branch before applying migrations.
+- Production migrations run during `vercel-build` before new code serves live traffic.
+- Follow the expand-then-contract pattern: add before remove.
+- Include data backfills inside migrations (e.g., creating version rows when enabling drafts).
+- PostgreSQL cannot use a newly added enum value in the same transaction that added it.
+- Run `pnpm migrate:check` to detect unapplied migrations or dev-mode markers (`batch = -1`).

@@ -70,6 +70,9 @@ export async function seedSystemRoles(payload: Payload, resources: readonly Perm
       });
     }
   } catch (error) {
-    console.error("Could not reconcile system roles on startup:", error);
+    const details = error instanceof Error ? error.message : String(error);
+    console.error(
+      `[seedSystemRoles] Schema mismatch or database error for resource "roles": ${details}. Run pnpm migrate:check`
+    );
   }
 }
