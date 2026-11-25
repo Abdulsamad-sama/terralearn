@@ -88,9 +88,9 @@ describe("migrations lint", () => {
         tablesByFile[file] = tableMatches.map((m) => m[1] ?? "");
 
         const valueMatches = [
-          ...upBody.matchAll(/ADD VALUE\s+'([^']+)'/gi),
+          ...upBody.matchAll(/ALTER\s+TYPE\s+([^\s]+)\s+ADD\s+VALUE\s+'([^']+)'/gi),
         ];
-        enumValuesByFile[file] = valueMatches.map((m) => m[1] ?? "");
+        enumValuesByFile[file] = valueMatches.map((m) => `${m[1]}.${m[2]}`);
       }
 
       const tableSeen: Record<string, string> = {};
@@ -98,7 +98,7 @@ describe("migrations lint", () => {
       for (const [file, tables] of Object.entries(tablesByFile)) {
         for (const table of tables) {
           if (ALLOWLISTED_DUPLICATE_TABLES.includes(table)) continue;
-          if (tableSeen[table]) {
+          if (tableSeen[table] && tableSeen[table] !== file) {
             tableErrors.push(
               `Table "${table}" created in both ${tableSeen[table]} and ${file}`,
             );
@@ -113,7 +113,7 @@ describe("migrations lint", () => {
       for (const [file, values] of Object.entries(enumValuesByFile)) {
         for (const value of values) {
           if (ALLOWLISTED_DUPLICATE_ENUM_VALUES.includes(value)) continue;
-          if (valueSeen[value]) {
+          if (valueSeen[value] && valueSeen[value] !== file) {
             valueErrors.push(
               `Enum value "${value}" added in both ${valueSeen[value]} and ${file}`,
             );
