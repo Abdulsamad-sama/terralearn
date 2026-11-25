@@ -10,6 +10,7 @@ import { resolveFlexJustify } from "@/lib/design/section-layout";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Page, Testimonial, Video } from "@/payload-types";
 import { mediaSrc } from "@/lib/cms/media-url";
+import { populated } from "@/components/blocks/section-helpers";
 import {
   ComingSoonBlockView,
   ContactBlockView,
@@ -23,7 +24,6 @@ import {
   SchoolsPartnersBlockView,
   TextMediaBlockView,
   VideoCardPresentation,
-  populated,
 } from "@/components/blocks/section-presentation";
 
 type PageBlock = NonNullable<Page["sections"] | Home["sections"]>[number];

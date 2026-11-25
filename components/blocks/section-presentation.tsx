@@ -13,6 +13,8 @@ import { InquiryForm } from "@/components/inquiry-form";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { safePageLink } from "@/components/payload/blocks/validation";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { populated } from "@/components/blocks/section-helpers";
+export { populated };
 import { cn } from "@/lib/cn";
 import { mediaSrc } from "@/lib/cms/media-url";
 import {
@@ -27,10 +29,6 @@ export type RecordValue = Record<string, unknown>;
 
 export function isRecord(value: unknown): value is RecordValue {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-export function populated<T>(value: number | T | null | undefined): T | null {
-  return typeof value === "object" && value !== null ? value : null;
 }
 
 export function text(value: unknown): string {
