@@ -218,34 +218,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__home_v_blocks_cta_banner_layout_text_align" AS ENUM('left', 'center', 'right');
   CREATE TYPE "public"."enum__home_v_blocks_cta_banner_layout_padding_top" AS ENUM('none', 'small', 'default', 'large');
   CREATE TYPE "public"."enum__home_v_blocks_cta_banner_layout_padding_bottom" AS ENUM('none', 'small', 'default', 'large');
-  ALTER TYPE "public"."enum_roles_permissions_resource" ADD VALUE 'navigation' BEFORE 'pages';
-  CREATE TABLE "navigation_header_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"url" varchar NOT NULL,
-  	"page_id" integer
-  );
-  
-  CREATE TABLE "navigation_footer_links" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" integer NOT NULL,
-  	"id" varchar PRIMARY KEY NOT NULL,
-  	"label" varchar NOT NULL,
-  	"url" varchar NOT NULL,
-  	"page_id" integer
-  );
-  
-  CREATE TABLE "navigation" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"cta_label" varchar DEFAULT 'Get involved' NOT NULL,
-  	"cta_url" varchar DEFAULT '/get-involved' NOT NULL,
-  	"cta_page_id" integer,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
-  );
-  
   ALTER TABLE "pages_blocks_hero" ADD COLUMN "layout_direction" "enum_pages_blocks_hero_layout_direction";
   ALTER TABLE "pages_blocks_hero" ADD COLUMN "layout_media_side" "enum_pages_blocks_hero_layout_media_side";
   ALTER TABLE "pages_blocks_hero" ADD COLUMN "layout_text_align" "enum_pages_blocks_hero_layout_text_align";
@@ -461,31 +433,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_home_v_blocks_coming_soon" ADD COLUMN "layout_padding_bottom" "enum__home_v_blocks_coming_soon_layout_padding_bottom";
   ALTER TABLE "_home_v_blocks_cta_banner" ADD COLUMN "layout_text_align" "enum__home_v_blocks_cta_banner_layout_text_align";
   ALTER TABLE "_home_v_blocks_cta_banner" ADD COLUMN "layout_padding_top" "enum__home_v_blocks_cta_banner_layout_padding_top";
-  ALTER TABLE "_home_v_blocks_cta_banner" ADD COLUMN "layout_padding_bottom" "enum__home_v_blocks_cta_banner_layout_padding_bottom";
-  ALTER TABLE "navigation_header_items" ADD CONSTRAINT "navigation_header_items_page_id_pages_id_fk" FOREIGN KEY ("page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "navigation_header_items" ADD CONSTRAINT "navigation_header_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."navigation"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "navigation_footer_links" ADD CONSTRAINT "navigation_footer_links_page_id_pages_id_fk" FOREIGN KEY ("page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "navigation_footer_links" ADD CONSTRAINT "navigation_footer_links_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."navigation"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "navigation" ADD CONSTRAINT "navigation_cta_page_id_pages_id_fk" FOREIGN KEY ("cta_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
-  CREATE INDEX "navigation_header_items_order_idx" ON "navigation_header_items" USING btree ("_order");
-  CREATE INDEX "navigation_header_items_parent_id_idx" ON "navigation_header_items" USING btree ("_parent_id");
-  CREATE INDEX "navigation_header_items_page_idx" ON "navigation_header_items" USING btree ("page_id");
-  CREATE INDEX "navigation_footer_links_order_idx" ON "navigation_footer_links" USING btree ("_order");
-  CREATE INDEX "navigation_footer_links_parent_id_idx" ON "navigation_footer_links" USING btree ("_parent_id");
-  CREATE INDEX "navigation_footer_links_page_idx" ON "navigation_footer_links" USING btree ("page_id");
-  CREATE INDEX "navigation_cta_cta_page_idx" ON "navigation" USING btree ("cta_page_id");`)
+  ALTER TABLE "_home_v_blocks_cta_banner" ADD COLUMN "layout_padding_bottom" "enum__home_v_blocks_cta_banner_layout_padding_bottom";`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   DROP TABLE "navigation_header_items" CASCADE;
-  DROP TABLE "navigation_footer_links" CASCADE;
-  DROP TABLE "navigation" CASCADE;
-  ALTER TABLE "roles_permissions" ALTER COLUMN "resource" SET DATA TYPE text;
-  DROP TYPE "public"."enum_roles_permissions_resource";
-  CREATE TYPE "public"."enum_roles_permissions_resource" AS ENUM('announcements', 'campaigns', 'categories', 'courses', 'events', 'faq', 'home', 'inquiries', 'logos', 'media', 'pages', 'siteSettings', 'subscribers', 'testimonials', 'videos', 'waitlist');
-  ALTER TABLE "roles_permissions" ALTER COLUMN "resource" SET DATA TYPE "public"."enum_roles_permissions_resource" USING "resource"::"public"."enum_roles_permissions_resource";
-  ALTER TABLE "pages_blocks_hero" DROP COLUMN "layout_direction";
+   ALTER TABLE "pages_blocks_hero" DROP COLUMN "layout_direction";
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "layout_media_side";
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "layout_text_align";
   ALTER TABLE "pages_blocks_hero" DROP COLUMN "layout_padding_top";
