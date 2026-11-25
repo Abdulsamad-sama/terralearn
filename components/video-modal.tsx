@@ -107,6 +107,7 @@ export function VideoModal({ content }: VideoModalProps) {
             <VideoPlayer
               youtubeVideoId={youtubeVideoId}
               isShort={isShort}
+              poster={content.cover}
               posterUrl={posterUrl}
               title={content.title}
               aspectRatio={isShort ? "9/16" : "16/9"}

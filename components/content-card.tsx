@@ -1,7 +1,7 @@
-import Link from 'next/link';
-import Image from 'next/image';
+import Link from "next/link";
 import type { PublicVideo } from "@/lib/repositories/content.repository";
-import { mediaSrc } from "@/lib/cms/media-url";
+import { VideoCover } from "@/components/video/video-cover";
+import { cn } from "@/lib/cn";
 
 interface ContentCardProps {
   content: PublicVideo;
@@ -10,7 +10,7 @@ interface ContentCardProps {
 export function ContentCard({ content }: ContentCardProps) {
   const primaryCategory = content.categories?.[0]?.name;
   const primaryLabel = primaryCategory ?? "STORY";
-  const thumbnail = mediaSrc(content.cover?.url) ?? null;
+  const isShort = Boolean(content.isShort);
 
   const ageRange =
     content.ageMin && content.ageMax
@@ -23,17 +23,20 @@ export function ContentCard({ content }: ContentCardProps) {
 
   return (
     <article className="bg-card border border-line rounded-(--radius-tl) p-5.5 flex flex-col h-full">
-      <Link href={`/explore/${content.slug}`} className="block aspect-16/10 rounded-2xl bg-[#dceadf] mb-4.5 relative overflow-hidden group">
-        {thumbnail ? (
-          <Image
-            src={thumbnail}
-            alt={content.title}
-            fill
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full grid place-items-center font-black text-green/50">STORY</div>
+      <Link
+        href={`/explore/${content.slug}`}
+        className={cn(
+          "block rounded-2xl bg-[#dceadf] mb-4.5 relative overflow-hidden group",
+          isShort ? "mx-auto aspect-portrait max-h-[80vh] w-full max-w-[45vh]" : "aspect-16/10",
         )}
+      >
+        <VideoCover
+          cover={content.cover}
+          title={content.title}
+          shape={isShort ? "short" : "landscape"}
+          sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+          className="group-hover:scale-105 transition-transform duration-300"
+        />
       </Link>
       <div className="flex-1">
         <div className="text-xs font-black text-green uppercase tracking-[0.08em] mb-2 flex flex-wrap gap-2">

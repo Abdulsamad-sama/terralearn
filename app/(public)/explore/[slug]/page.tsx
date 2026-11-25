@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { getContentBySlug, getPublishedContent } from '@/lib/repositories/content.repository';
 import { constructMetadata } from '@/lib/seo';
+import { getSiteSettings } from '@/lib/settings';
 import { ContentCard } from '@/components/content-card';
 import { VideoPlayer } from '@/components/admin/video-player';
 import { mediaSrc } from '@/lib/cms/media-url';
@@ -21,15 +22,23 @@ interface ContentDetailPageProps {
 
 export async function generateMetadata(props: ContentDetailPageProps) {
   const params = await props.params;
-  const content = await getContentBySlug(params.slug);
-  
+  const [content, settings] = await Promise.all([
+    getContentBySlug(params.slug),
+    getSiteSettings(),
+  ]);
+
   if (!content) {
     return constructMetadata({ title: 'Not Found' });
   }
 
+  const rawDescription = content.seo?.description || content.description || undefined;
+  const description = rawDescription ? rawDescription.slice(0, 160) : undefined;
+  const image = mediaSrc(content.cover?.url) ?? settings.defaultShareImageUrl ?? undefined;
+
   return constructMetadata({
     title: content.seo?.title || content.title,
-    description: content.seo?.description || content.description || undefined,
+    description,
+    image,
   });
 }
 
@@ -89,6 +98,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
         <VideoPlayer
             youtubeVideoId={youtubeVideoId}
             isShort={isShort}
+            poster={content.cover}
             posterUrl={thumbnailUrl}
             title={content.title}
             className="rounded-[24px] shadow-2xl mb-12"

@@ -4,6 +4,32 @@ import type { ParsedYouTubeVideo, YouTubeOEmbedData } from "@/lib/video/youtube-
 
 export const YOUTUBE_REQUEST_TIMEOUT_MS = 3_000;
 export const YOUTUBE_THUMBNAIL_MAX_BYTES = 4 * 1024 * 1024;
+export const YOUTUBE_THUMBNAIL_MIN_BYTES = 4_000;
+
+export const YOUTUBE_THUMBNAIL_QUALITIES = [
+  "maxresdefault",
+  "sddefault",
+  "hqdefault",
+  "mqdefault",
+] as const;
+
+export const YOUTUBE_THUMBNAIL_HOSTS = [
+  "i.ytimg.com",
+  "img.youtube.com",
+] as const;
+
+export type YouTubeThumbnailQuality = (typeof YOUTUBE_THUMBNAIL_QUALITIES)[number];
+export type YouTubeThumbnailHost = (typeof YOUTUBE_THUMBNAIL_HOSTS)[number];
+export type YouTubeThumbnailFailureReason =
+  | "not_found"
+  | "too_small"
+  | "not_jpeg"
+  | "timeout"
+  | "network";
+
+export type FetchYouTubeThumbnailResult =
+  | { buffer: Buffer; quality: YouTubeThumbnailQuality; host: YouTubeThumbnailHost }
+  | { reason: YouTubeThumbnailFailureReason };
 
 export type YouTubeVideoErrorCode = "private-or-embeds-disabled" | "not-found" | "network";
 
@@ -91,28 +117,63 @@ async function readCappedBody(response: Response, maxBytes: number): Promise<Buf
   return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)), totalBytes);
 }
 
+function isTimeoutError(error: unknown): boolean {
+  return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+}
+
+async function tryFetchCandidate(
+  url: string,
+  fetcher: typeof fetch,
+): Promise<{ buffer: Buffer } | { reason: YouTubeThumbnailFailureReason }> {
+  let response: Response;
+  try {
+    response = await fetcher(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(YOUTUBE_REQUEST_TIMEOUT_MS),
+    });
+  } catch (error) {
+    return { reason: isTimeoutError(error) ? "timeout" : "network" };
+  }
+
+  if (response.status === 404) return { reason: "not_found" };
+  if (!response.ok) return { reason: "network" };
+
+  const declaredSize = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredSize) && declaredSize > YOUTUBE_THUMBNAIL_MAX_BYTES) {
+    return { reason: "network" };
+  }
+
+  let buffer: Buffer | null;
+  try {
+    buffer = await readCappedBody(response, YOUTUBE_THUMBNAIL_MAX_BYTES);
+  } catch (error) {
+    return { reason: isTimeoutError(error) ? "timeout" : "network" };
+  }
+
+  if (!buffer) return { reason: "network" };
+  if (buffer.byteLength < YOUTUBE_THUMBNAIL_MIN_BYTES) return { reason: "too_small" };
+  if (!verifyMagicBytes(new Uint8Array(buffer), "image/jpeg")) return { reason: "not_jpeg" };
+
+  return { buffer };
+}
+
 export async function fetchYouTubeThumbnail(
   videoId: string,
   fetcher: typeof fetch = fetch,
-): Promise<Buffer | null> {
-  for (const quality of ["maxresdefault", "hqdefault"] as const) {
-    const url = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/${quality}.jpg`;
-    try {
-      const response = await fetcher(url, {
-        redirect: "error",
-        signal: AbortSignal.timeout(YOUTUBE_REQUEST_TIMEOUT_MS),
-      });
-      if (!response.ok) continue;
+): Promise<FetchYouTubeThumbnailResult> {
+  let lastReason: YouTubeThumbnailFailureReason = "not_found";
+  const encodedId = encodeURIComponent(videoId);
 
-      const declaredSize = Number(response.headers.get("content-length"));
-      if (Number.isFinite(declaredSize) && declaredSize > YOUTUBE_THUMBNAIL_MAX_BYTES) continue;
-
-      const buffer = await readCappedBody(response, YOUTUBE_THUMBNAIL_MAX_BYTES);
-      if (buffer && verifyMagicBytes(new Uint8Array(buffer), "image/jpeg")) return buffer;
-    } catch {
-      // Try the standard fallback thumbnail after a missing, oversized, or invalid image.
+  for (const host of YOUTUBE_THUMBNAIL_HOSTS) {
+    for (const quality of YOUTUBE_THUMBNAIL_QUALITIES) {
+      const url = `https://${host}/vi/${encodedId}/${quality}.jpg`;
+      const attempt = await tryFetchCandidate(url, fetcher);
+      if ("buffer" in attempt) {
+        return { buffer: attempt.buffer, quality, host };
+      }
+      lastReason = attempt.reason;
     }
   }
 
-  return null;
+  return { reason: lastReason };
 }

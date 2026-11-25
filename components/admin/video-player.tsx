@@ -6,11 +6,12 @@
  */
 
 import { useState } from "react";
-import Image from "next/image";
+import type { Media } from "@/payload-types";
 import { buildYouTubeEmbedUrl } from "@/lib/video/youtube-shared";
 import { AlertCircleIcon, PlayCircleIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
+import { VideoCover } from "@/components/video/video-cover";
 
 export interface VideoPlayerProps {
   /** Mux playback ID (for Mux video) */
@@ -19,6 +20,8 @@ export interface VideoPlayerProps {
   youtubeVideoId?: string | null;
   /** Whether the YouTube video is a Short */
   isShort?: boolean;
+  /** Poster/thumbnail Media document */
+  poster?: Media | null;
   /** Poster/thumbnail image URL */
   posterUrl?: string | null;
   /** Video title for accessibility */
@@ -31,7 +34,7 @@ export interface VideoPlayerProps {
 
 const ASPECT_CLASSES: Record<NonNullable<VideoPlayerProps["aspectRatio"]>, string> = {
   "16/9": "aspect-video",
-  "9/16": "aspect-portrait",
+  "9/16": "mx-auto aspect-portrait max-h-[80vh] w-full max-w-[45vh]",
   "4/3": "aspect-classic",
   "1/1": "aspect-square",
 };
@@ -40,6 +43,7 @@ export function VideoPlayer({
   muxPlaybackId,
   youtubeVideoId,
   isShort = false,
+  poster,
   posterUrl,
   title = "Video",
   className,
@@ -47,7 +51,7 @@ export function VideoPlayer({
 }: VideoPlayerProps) {
   const [error, setError] = useState(false);
   const [youtubeStarted, setYoutubeStarted] = useState(false);
-  const aspectClass = ASPECT_CLASSES[aspectRatio];
+  const aspectClass = isShort ? ASPECT_CLASSES["9/16"] : ASPECT_CLASSES[aspectRatio];
 
   // No source available
   if (!muxPlaybackId && !youtubeVideoId) {
@@ -101,14 +105,17 @@ export function VideoPlayer({
           />
         ) : (
           <div className="relative grid h-full w-full place-items-center bg-ink">
-            {posterUrl ? (
-              <Image src={posterUrl} alt="" fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
-            ) : null}
+            <VideoCover
+              cover={poster ?? (posterUrl ? ({ url: posterUrl } as Media) : null)}
+              title={title}
+              shape={isShort ? "short" : "landscape"}
+              sizes="(max-width: 768px) 100vw, 768px"
+            />
             <Button
               type="button"
               variant="default"
               size="icon-lg"
-              className="relative z-10 size-16 rounded-full border border-paper/60 bg-ink/80 text-paper hover:bg-ink"
+              className="absolute z-10 size-16 rounded-full border border-paper/60 bg-ink/80 text-paper hover:bg-ink"
               aria-label={`Play ${title}`}
               onClick={() => setYoutubeStarted(true)}
             >

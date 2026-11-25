@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { VideoPlayer } from "@/components/admin/video-player";
+import { VideoCover } from "@/components/video/video-cover";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { InquiryForm } from "@/components/inquiry-form";
 import { WaitlistForm } from "@/components/waitlist-form";
@@ -286,6 +287,7 @@ export function FeaturedVideoBlockView({
       <VideoPlayer
         youtubeVideoId={target.providerVideoId}
         isShort={target.isShort ?? false}
+        poster={cover}
         posterUrl={mediaSrc(cover?.url)}
         title={target.title}
       />
@@ -465,11 +467,18 @@ export function VideoCardPresentation({ video }: { video: Video }) {
         className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label={`Open ${video.title}`}
       >
-        <div className="relative aspect-video overflow-hidden bg-muted">
-          <MediaImage
-            value={video.cover}
+        <div
+          className={cn(
+            "relative overflow-hidden bg-muted",
+            video.isShort ? "mx-auto aspect-portrait max-h-[80vh] w-full max-w-[45vh]" : "aspect-video",
+          )}
+        >
+          <VideoCover
+            cover={populated(video.cover)}
+            title={video.title}
+            shape={video.isShort ? "short" : "landscape"}
             sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
-            className="object-cover transition-transform group-hover:scale-105"
+            className="transition-transform group-hover:scale-105"
           />
         </div>
         <CardContent className="space-y-2 pt-4">
