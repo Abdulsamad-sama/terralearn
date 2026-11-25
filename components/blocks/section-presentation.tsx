@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { buttonVariants } from "@/components/ui/button-variants";
 import { VideoPlayer } from "@/components/admin/video-player";
 import { VideoCover } from "@/components/video/video-cover";
+import { VideoDialog } from "@/components/video/video-dialog";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { InquiryForm } from "@/components/inquiry-form";
 import { WaitlistForm } from "@/components/waitlist-form";
@@ -283,7 +284,8 @@ export function FeaturedVideoBlockView({
     <SectionShell layout={layout} defaultPadding="standard" containerClassName="space-y-5">
       <h2 className="text-3xl font-bold text-ink">{target.title}</h2>
       <VideoPlayer
-        youtubeVideoId={target.providerVideoId}
+        muxPlaybackId={target.sourceUrl?.includes("mux.com") ? target.providerVideoId : null}
+        youtubeVideoId={target.sourceUrl?.includes("mux.com") ? null : target.providerVideoId}
         isShort={target.isShort ?? false}
         poster={cover}
         posterUrl={mediaSrc(cover?.url)}
@@ -458,28 +460,33 @@ export function CtaBannerBlockView({
 }
 
 export function VideoCardPresentation({ video }: { video: Video }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+
   return (
-    <Card className="h-full">
-      <Link
-        href={`/explore/${video.slug}`}
-        className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={`Open ${video.title}`}
-      >
-        <div
-          className={cn(
-            "relative overflow-hidden bg-muted",
-            video.isShort ? "mx-auto aspect-portrait max-h-[80vh] w-full max-w-[45vh]" : "aspect-video",
-          )}
+    <>
+      <Card className="h-full flex flex-col">
+        <button
+          type="button"
+          onClick={() => setDialogOpen(true)}
+          aria-label={`Watch ${video.title}`}
+          className="group block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <VideoCover
-            cover={populated(video.cover)}
-            title={video.title}
-            shape={video.isShort ? "short" : "landscape"}
-            sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
-            className="transition-transform group-hover:scale-105"
-          />
-        </div>
-        <CardContent className="space-y-2 pt-4">
+          <div
+            className={cn(
+              "relative overflow-hidden bg-muted",
+              video.isShort ? "mx-auto aspect-portrait max-h-[80vh] w-full max-w-[45vh]" : "aspect-video",
+            )}
+          >
+            <VideoCover
+              cover={populated(video.cover)}
+              title={video.title}
+              shape={video.isShort ? "short" : "landscape"}
+              sizes="(min-width: 1024px) 360px, (min-width: 768px) 50vw, 100vw"
+              className="transition-transform group-hover:scale-105"
+            />
+          </div>
+        </button>
+        <CardContent className="space-y-2 pt-4 flex-1">
           <div className="flex flex-wrap gap-2">
             {video.isShort ? <Badge variant="secondary">Short</Badge> : null}
             {video.categories?.flatMap((entry) => {
@@ -487,11 +494,19 @@ export function VideoCardPresentation({ video }: { video: Video }) {
               return category ? [<Badge key={category.id} variant="outline">{category.name}</Badge>] : [];
             })}
           </div>
-          <CardTitle className="text-lg">{video.title}</CardTitle>
+          <Link href={`/explore/${video.slug}`} className="hover:text-green transition-colors">
+            <CardTitle className="text-lg">{video.title}</CardTitle>
+          </Link>
           {video.description ? <CardDescription className="line-clamp-3">{video.description}</CardDescription> : null}
         </CardContent>
-      </Link>
-    </Card>
+      </Card>
+
+      <VideoDialog
+        video={video}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
+    </>
   );
 }
 
