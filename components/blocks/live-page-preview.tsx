@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { SectionShell } from "@/components/blocks/section-shell";
 import { cn } from "@/lib/cn";
 import { resolveFlexJustify } from "@/lib/design/section-layout";
+import type { SectionBackgroundConfig } from "@/lib/design/section-background";
 import type { Announcement, Campaign, Course, Event, Home, Page } from "@/payload-types";
 import { mediaSrc } from "@/lib/cms/media-url";
 import {
@@ -28,6 +29,7 @@ type Sections = Page["sections"] | Home["sections"];
 type Section = NonNullable<Sections>[number];
 
 function PreviewBlock({ section }: { section: Section }) {
+  const background = (section as { background?: SectionBackgroundConfig | null }).background ?? null;
   switch (section.blockType) {
     case "hero":
       return (
@@ -39,10 +41,11 @@ function PreviewBlock({ section }: { section: Section }) {
           secondaryLink={section.secondaryLink}
           image={section.image}
           layout={section.layout}
+          background={background}
         />
       );
     case "richText":
-      return <RichTextBlockView content={section.content} layout={section.layout} />;
+      return <RichTextBlockView content={section.content} layout={section.layout} background={background} />;
     case "textMedia":
       return (
         <TextMediaBlockView
@@ -51,10 +54,11 @@ function PreviewBlock({ section }: { section: Section }) {
           image={section.image}
           imageSide={section.imageSide}
           layout={section.layout}
+          background={background}
         />
       );
     case "featuredVideo":
-      return <FeaturedVideoBlockView video={section.video} layout={section.layout} />;
+      return <FeaturedVideoBlockView video={section.video} layout={section.layout} background={background} />;
     case "videoRow": {
       const videos = (section.videos ?? [])
         .flatMap((value) => {
@@ -63,7 +67,7 @@ function PreviewBlock({ section }: { section: Section }) {
         })
         .slice(0, section.maxItems);
       return (
-        <SectionShell layout={section.layout} defaultPadding="standard" containerClassName="space-y-6">
+        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
           <h2 className="text-3xl font-bold text-ink">{section.title}</h2>
           {section.source === "category" ? (
             <p className="text-muted">Published videos from the selected category appear here.</p>
@@ -79,7 +83,7 @@ function PreviewBlock({ section }: { section: Section }) {
     }
     case "announcements":
       return (
-        <SectionShell layout={section.layout} defaultPadding="standard" containerClassName="space-y-6">
+        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
           <h2 className="text-3xl font-bold text-ink">Announcements</h2>
           <p className="text-muted">Active published announcements appear here.</p>
         </SectionShell>
@@ -92,7 +96,7 @@ function PreviewBlock({ section }: { section: Section }) {
         })
         .slice(0, section.maxItems);
       return (
-        <SectionShell layout={section.layout} defaultPadding="standard" containerClassName="space-y-6">
+        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
           <h2 className="text-3xl font-bold text-ink">{section.title || "Programs"}</h2>
           {section.selection === "upcoming" ? (
             <p className="text-muted">Upcoming published entries appear here.</p>
@@ -110,7 +114,7 @@ function PreviewBlock({ section }: { section: Section }) {
         })
         .slice(0, section.maxItems);
       return (
-        <SectionShell layout={section.layout} defaultPadding="standard" containerClassName="max-w-3xl space-y-5">
+        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="max-w-3xl space-y-5">
           <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
           {section.selection === "placement" ? (
             <p className="text-muted">Published FAQs for the selected placements appear here.</p>
@@ -137,7 +141,7 @@ function PreviewBlock({ section }: { section: Section }) {
         })
         .slice(0, section.maxItems);
       return (
-        <SectionShell layout={section.layout} defaultPadding="standard" tone="soft" containerClassName="space-y-6">
+        <SectionShell layout={section.layout} background={background} defaultPadding="standard" tone="soft" containerClassName="space-y-6">
           <h2 className="text-3xl font-bold text-ink">{section.title || "Testimonials"}</h2>
           {section.selection === "all" ? (
             <p className="text-muted">Published consent-confirmed testimonials appear here.</p>
@@ -165,7 +169,7 @@ function PreviewBlock({ section }: { section: Section }) {
         return logo?._status === "published" ? [logo] : [];
       });
       return (
-        <SectionShell layout={section.layout} defaultPadding="compact" containerClassName="space-y-5">
+        <SectionShell layout={section.layout} background={background} defaultPadding="compact" containerClassName="space-y-5">
           <h2 className={cn("text-2xl font-bold text-ink", section.layout?.textAlign ? "" : "text-center")}>
             {section.title || "Partner logos"}
           </h2>
@@ -196,6 +200,7 @@ function PreviewBlock({ section }: { section: Section }) {
           benefits={section.benefits}
           link={section.link}
           layout={section.layout}
+          background={background}
         />
       );
     case "newsletterCta":
@@ -206,6 +211,7 @@ function PreviewBlock({ section }: { section: Section }) {
           buttonLabel={section.buttonLabel}
           source="page_preview"
           layout={section.layout}
+          background={background}
         />
       );
     case "contactForm":
@@ -216,6 +222,7 @@ function PreviewBlock({ section }: { section: Section }) {
           buttonLabel={section.buttonLabel}
           successMessage={section.successMessage}
           layout={section.layout}
+          background={background}
         />
       );
     case "comingSoon":
@@ -225,6 +232,7 @@ function PreviewBlock({ section }: { section: Section }) {
           description={section.description}
           showWaitlist={section.showWaitlist}
           layout={section.layout}
+          background={background}
         />
       );
     case "ctaBanner":
@@ -234,6 +242,7 @@ function PreviewBlock({ section }: { section: Section }) {
           text={section.text}
           link={section.link}
           layout={section.layout}
+          background={background}
         />
       );
     default:

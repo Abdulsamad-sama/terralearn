@@ -5,6 +5,7 @@ import { PageShell } from "@/components/site";
 
 import { getSiteSettings } from "@/lib/settings";
 import { getNavigation } from "@/lib/repositories/navigation.repository";
+import { buildColourSchemeCssVars } from "@/lib/design/colour-scheme";
 
 export async function generateMetadata() {
   const settings = await getSiteSettings();
@@ -51,7 +52,7 @@ export default async function PublicLayout({
   };
 
   return (
-    <FrontendRootLayout>
+    <FrontendRootLayout style={buildColourSchemeCssVars(settings.colourScheme)}>
       <Script id="organization-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }} />
       <Script id="website-schema" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }} />
       <PageShell

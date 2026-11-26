@@ -380,6 +380,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -405,6 +435,36 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -441,6 +501,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'textMedia';
@@ -454,6 +544,36 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -488,6 +608,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'videoRow';
@@ -502,6 +652,36 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -544,6 +724,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'programs';
@@ -558,6 +768,36 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -579,6 +819,36 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -605,6 +875,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'logoStrip';
@@ -630,6 +930,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'schoolsPartners';
@@ -647,6 +977,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'newsletterCta';
@@ -662,6 +1022,36 @@ export interface Page {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
@@ -675,6 +1065,36 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -692,6 +1112,36 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1245,6 +1695,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1259,6 +1729,26 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1281,6 +1771,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1297,6 +1807,26 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1336,6 +1866,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1353,6 +1903,26 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1379,6 +1949,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1396,6 +1986,26 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1420,6 +2030,26 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1448,6 +2078,26 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1481,6 +2131,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1501,6 +2171,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1519,6 +2209,26 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -1535,6 +2245,26 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1557,6 +2287,26 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -1832,6 +2582,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -1857,6 +2637,36 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1893,6 +2703,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'textMedia';
@@ -1906,6 +2746,36 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1940,6 +2810,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'videoRow';
@@ -1954,6 +2854,36 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -1996,6 +2926,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'programs';
@@ -2010,6 +2970,36 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -2031,6 +3021,36 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -2057,6 +3077,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'logoStrip';
@@ -2082,6 +3132,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'schoolsPartners';
@@ -2099,6 +3179,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'newsletterCta';
@@ -2114,6 +3224,36 @@ export interface Home {
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
             id?: string | null;
             blockName?: string | null;
             blockType: 'contactForm';
@@ -2127,6 +3267,36 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -2144,6 +3314,36 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
             };
             id?: string | null;
             blockName?: string | null;
@@ -2179,6 +3379,57 @@ export interface SiteSetting {
   footerText?: string | null;
   logo?: (number | null) | Media;
   defaultShareImage?: (number | null) | Media;
+  /**
+   * Centralised colour palette available across the website and in page section backgrounds.
+   */
+  colourScheme: {
+    primary: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    secondary: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    accent: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    background: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    surface: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    darkBackground: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    lightBackground: {
+      name: string;
+      hex: string;
+      description?: string | null;
+    };
+    /**
+     * Add extra brand or campaign colours for use in page sections.
+     */
+    customColors?:
+      | {
+          name: string;
+          hex: string;
+          description?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2247,6 +3498,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2261,6 +3532,26 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2283,6 +3574,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2299,6 +3610,26 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2338,6 +3669,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2355,6 +3706,26 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2381,6 +3752,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2398,6 +3789,26 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2422,6 +3833,26 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2450,6 +3881,26 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2483,6 +3934,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2503,6 +3974,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2521,6 +4012,26 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
               id?: T;
               blockName?: T;
             };
@@ -2537,6 +4048,26 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2559,6 +4090,26 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
                   };
               id?: T;
               blockName?: T;
@@ -2594,6 +4145,67 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   footerText?: T;
   logo?: T;
   defaultShareImage?: T;
+  colourScheme?:
+    | T
+    | {
+        primary?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        secondary?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        accent?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        background?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        surface?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        darkBackground?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        lightBackground?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+            };
+        customColors?:
+          | T
+          | {
+              name?: T;
+              hex?: T;
+              description?: T;
+              id?: T;
+            };
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -1,4 +1,5 @@
-import type { GlobalConfig, Validate } from "payload";
+import type { Field, GlobalConfig, Validate } from "payload";
+import { DEFAULT_COLOUR_SCHEME, isValidHexColor, type BuiltInColourKey } from "@/lib/design/colour-scheme";
 
 const httpsUrl: Validate = (value) => {
   if (value === null || value === undefined || value === "") return true;
@@ -12,6 +13,56 @@ const httpsUrl: Validate = (value) => {
     return "Enter a valid HTTPS URL.";
   }
 };
+
+const hexColorValidate: Validate = (value) => {
+  if (value === null || value === undefined || value === "") return true;
+  return isValidHexColor(value) ? true : "Enter a valid HEX colour (e.g. #234b38).";
+};
+
+function colourTokenGroup(key: BuiltInColourKey, label: string): Field {
+  const defaults = DEFAULT_COLOUR_SCHEME[key];
+  return {
+    name: key,
+    type: "group",
+    label,
+    admin: { hideGutter: true },
+    fields: [
+      {
+        type: "row",
+        fields: [
+          {
+            name: "name",
+            type: "text",
+            required: true,
+            defaultValue: defaults.name,
+            maxLength: 50,
+            admin: { width: "40%" },
+          },
+          {
+            name: "hex",
+            type: "text",
+            required: true,
+            defaultValue: defaults.hex,
+            validate: hexColorValidate,
+            admin: {
+              width: "60%",
+              placeholder: defaults.hex,
+              components: {
+                Field: "@/components/admin/color-picker-field#ColorPickerField",
+              },
+            },
+          },
+        ],
+      },
+      {
+        name: "description",
+        type: "text",
+        defaultValue: defaults.description ?? undefined,
+        maxLength: 140,
+      },
+    ],
+  };
+}
 
 export const SiteSettings: GlobalConfig = {
   slug: "siteSettings",
@@ -35,5 +86,67 @@ export const SiteSettings: GlobalConfig = {
     { name: "footerText", type: "textarea", maxLength: 500, admin: { placeholder: "A short note to appear in the site footer." } },
     { name: "logo", type: "upload", relationTo: "media" },
     { name: "defaultShareImage", type: "upload", relationTo: "media" },
+    {
+      name: "colourScheme",
+      type: "group",
+      label: "Appearance / Colour Scheme",
+      admin: {
+        description: "Centralised colour palette available across the website and in page section backgrounds.",
+      },
+      fields: [
+        colourTokenGroup("primary", "Primary colour"),
+        colourTokenGroup("secondary", "Secondary colour"),
+        colourTokenGroup("accent", "Accent colour"),
+        colourTokenGroup("background", "Background colour"),
+        colourTokenGroup("surface", "Surface colour"),
+        colourTokenGroup("darkBackground", "Dark background colour"),
+        colourTokenGroup("lightBackground", "Light background colour"),
+        {
+          name: "customColors",
+          type: "array",
+          label: "Additional custom colours",
+          labels: { singular: "Custom colour", plural: "Custom colours" },
+          maxRows: 24,
+          admin: {
+            initCollapsed: true,
+            description: "Add extra brand or campaign colours for use in page sections.",
+          },
+          fields: [
+            {
+              type: "row",
+              fields: [
+                {
+                  name: "name",
+                  type: "text",
+                  required: true,
+                  maxLength: 50,
+                  admin: { width: "40%", placeholder: "e.g. Ocean Blue" },
+                },
+                {
+                  name: "hex",
+                  type: "text",
+                  required: true,
+                  defaultValue: "#267453",
+                  validate: hexColorValidate,
+                  admin: {
+                    width: "60%",
+                    placeholder: "#267453",
+                    components: {
+                      Field: "@/components/admin/color-picker-field#ColorPickerField",
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: "description",
+              type: "text",
+              maxLength: 140,
+              admin: { placeholder: "Optional note on where to use this colour." },
+            },
+          ],
+        },
+      ],
+    },
   ],
 };

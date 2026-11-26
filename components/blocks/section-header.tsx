@@ -21,7 +21,7 @@ export function SectionHeader({
   description,
   cta,
   layout,
-  titleClassName = "text-3xl font-bold text-ink",
+  titleClassName = "text-2xl sm:text-3xl font-bold text-ink break-words",
 }: {
   title: string;
   description?: string | null;

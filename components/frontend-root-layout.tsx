@@ -8,13 +8,15 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 type Props = Readonly<{
   children: React.ReactNode;
+  style?: React.CSSProperties;
 }>;
 
-export function FrontendRootLayout({ children }: Props) {
+export function FrontendRootLayout({ children, style }: Props) {
   return (
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      style={style}
       className={cn("h-full", "antialiased", "scroll-smooth", inter.variable, "font-sans", geist.variable)}
     >
       <body className="min-h-full font-sans">

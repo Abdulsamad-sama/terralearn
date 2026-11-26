@@ -104,7 +104,7 @@ const DIRECTION_GRID_CLASSES: Record<DirectionChoice, string> = {
 };
 
 const HEADER_DIRECTION_CLASSES: Record<HeaderDirectionChoice, string> = {
-  row: "flex flex-row flex-wrap",
+  row: "flex flex-col md:flex-row",
   column: "flex flex-col",
   responsive: "flex flex-col md:flex-row",
 };
@@ -129,14 +129,14 @@ const GAP_CLASSES: Record<GapChoice, string> = {
   none: "gap-0",
   small: "gap-3",
   default: "",
-  large: "gap-10",
+  large: "gap-6 md:gap-10",
 };
 
 const HEADER_SPACING_CLASSES: Record<GapChoice, string> = {
   none: "space-y-0",
   small: "space-y-3",
   default: "",
-  large: "space-y-10",
+  large: "space-y-6 md:space-y-10",
 };
 
 const COLUMNS_CLASSES: Record<ColumnsChoice, string> = {

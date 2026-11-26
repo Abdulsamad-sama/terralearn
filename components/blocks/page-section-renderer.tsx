@@ -14,6 +14,9 @@ import {
   resolveGap,
   resolveJustifyContent,
 } from "@/lib/design/section-layout";
+import { DEFAULT_COLOUR_SCHEME, type ColourScheme } from "@/lib/design/colour-scheme";
+import type { SectionBackgroundConfig } from "@/lib/design/section-background";
+import { getSiteSettings } from "@/lib/settings";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Page, Testimonial, Video } from "@/payload-types";
 import { mediaSrc } from "@/lib/cms/media-url";
@@ -36,9 +39,17 @@ import {
 type PageBlock = NonNullable<Page["sections"] | Home["sections"]>[number];
 type PageBlockType = PageBlock["blockType"];
 type BlockOf<T extends PageBlockType> = Extract<PageBlock, { blockType: T }>;
-type RenderBlock<T extends PageBlockType> = (block: BlockOf<T>) => ReactNode | Promise<ReactNode>;
+type RenderBlock<T extends PageBlockType> = (
+  block: BlockOf<T>,
+  colourScheme: ColourScheme,
+) => ReactNode | Promise<ReactNode>;
 
-function renderHero(block: BlockOf<"hero">) {
+function blockBackground(block: object): SectionBackgroundConfig | null {
+  const bg = Reflect.get(block, "background");
+  return (bg as SectionBackgroundConfig | null | undefined) ?? null;
+}
+
+function renderHero(block: BlockOf<"hero">, colourScheme: ColourScheme) {
   return (
     <HeroBlockView
       eyebrow={block.eyebrow}
@@ -48,15 +59,24 @@ function renderHero(block: BlockOf<"hero">) {
       secondaryLink={block.secondaryLink}
       image={block.image}
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderRichTextBlock(block: BlockOf<"richText">) {
-  return <RichTextBlockView content={block.content} layout={block.layout} />;
+function renderRichTextBlock(block: BlockOf<"richText">, colourScheme: ColourScheme) {
+  return (
+    <RichTextBlockView
+      content={block.content}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
 }
 
-function renderTextMedia(block: BlockOf<"textMedia">) {
+function renderTextMedia(block: BlockOf<"textMedia">, colourScheme: ColourScheme) {
   return (
     <TextMediaBlockView
       heading={block.heading}
@@ -64,15 +84,24 @@ function renderTextMedia(block: BlockOf<"textMedia">) {
       image={block.image}
       imageSide={block.imageSide}
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderFeaturedVideo(block: BlockOf<"featuredVideo">) {
-  return <FeaturedVideoBlockView video={block.video} layout={block.layout} />;
+function renderFeaturedVideo(block: BlockOf<"featuredVideo">, colourScheme: ColourScheme) {
+  return (
+    <FeaturedVideoBlockView
+      video={block.video}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
 }
 
-async function renderVideoRow(block: BlockOf<"videoRow">) {
+async function renderVideoRow(block: BlockOf<"videoRow">, colourScheme: ColourScheme) {
   let videos: Video[] = [];
   if (block.source === "selected") {
     videos = (block.videos ?? []).flatMap((item) => {
@@ -106,7 +135,13 @@ async function renderVideoRow(block: BlockOf<"videoRow">) {
   };
 
   return (
-    <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+    <SectionShell
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="space-y-6"
+    >
       <SectionHeader
         title={block.title}
         description={(block as { description?: string | null }).description}
@@ -154,7 +189,7 @@ function activeProgramWhere(): Where {
   };
 }
 
-async function renderAnnouncements(block: BlockOf<"announcements">) {
+async function renderAnnouncements(block: BlockOf<"announcements">, colourScheme: ColourScheme) {
   try {
     const payload = await getPayload({ config });
     const rows = await payload.find({
@@ -167,7 +202,13 @@ async function renderAnnouncements(block: BlockOf<"announcements">) {
     });
     if (!rows.docs.length) return null;
     return (
-      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+      <SectionShell
+        layout={block.layout}
+        background={blockBackground(block)}
+        colourScheme={colourScheme}
+        defaultPadding="standard"
+        containerClassName="space-y-6"
+      >
         <h2 className="text-3xl font-bold text-ink">Announcements</h2>
         <ProgramCardsPresentation records={rows.docs} />
       </SectionShell>
@@ -178,7 +219,7 @@ async function renderAnnouncements(block: BlockOf<"announcements">) {
   }
 }
 
-async function renderPrograms(block: BlockOf<"programs">) {
+async function renderPrograms(block: BlockOf<"programs">, colourScheme: ColourScheme) {
   try {
     const payload = await getPayload({ config });
     const collection = block.programType;
@@ -218,7 +259,13 @@ async function renderPrograms(block: BlockOf<"programs">) {
     const limited = records.slice(0, block.maxItems);
     if (!limited.length) return null;
     return (
-      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="space-y-6">
+      <SectionShell
+        layout={block.layout}
+        background={blockBackground(block)}
+        colourScheme={colourScheme}
+        defaultPadding="standard"
+        containerClassName="space-y-6"
+      >
         <h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2>
         <ProgramCardsPresentation records={limited} />
       </SectionShell>
@@ -229,7 +276,7 @@ async function renderPrograms(block: BlockOf<"programs">) {
   }
 }
 
-async function renderFaq(block: BlockOf<"faq">) {
+async function renderFaq(block: BlockOf<"faq">, colourScheme: ColourScheme) {
   try {
     const payload = await getPayload({ config });
     let items: Faq[] = [];
@@ -252,7 +299,13 @@ async function renderFaq(block: BlockOf<"faq">) {
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <SectionShell layout={block.layout} defaultPadding="standard" containerClassName="max-w-3xl space-y-5">
+      <SectionShell
+        layout={block.layout}
+        background={blockBackground(block)}
+        colourScheme={colourScheme}
+        defaultPadding="standard"
+        containerClassName="max-w-3xl space-y-5"
+      >
         <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
         <div className="space-y-3">
           {items.map((faq) => (
@@ -272,7 +325,7 @@ async function renderFaq(block: BlockOf<"faq">) {
   }
 }
 
-async function renderTestimonials(block: BlockOf<"testimonials">) {
+async function renderTestimonials(block: BlockOf<"testimonials">, colourScheme: ColourScheme) {
   try {
     const payload = await getPayload({ config });
     let items: Testimonial[] = [];
@@ -295,7 +348,14 @@ async function renderTestimonials(block: BlockOf<"testimonials">) {
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <SectionShell layout={block.layout} defaultPadding="standard" tone="soft" containerClassName="space-y-6">
+      <SectionShell
+        layout={block.layout}
+        background={blockBackground(block)}
+        colourScheme={colourScheme}
+        defaultPadding="standard"
+        tone="soft"
+        containerClassName="space-y-6"
+      >
         {block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}
         <div className="grid gap-5 md:grid-cols-2">
           {items.map((item) => (
@@ -318,7 +378,7 @@ async function renderTestimonials(block: BlockOf<"testimonials">) {
   }
 }
 
-async function renderLogoStrip(block: BlockOf<"logoStrip">) {
+async function renderLogoStrip(block: BlockOf<"logoStrip">, colourScheme: ColourScheme) {
   try {
     const payload = await getPayload({ config });
     let items: Logo[] = (block.logos ?? []).flatMap((item) => {
@@ -348,7 +408,13 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
     };
 
     return (
-      <SectionShell layout={block.layout} defaultPadding="compact" containerClassName="space-y-5">
+      <SectionShell
+        layout={block.layout}
+        background={blockBackground(block)}
+        colourScheme={colourScheme}
+        defaultPadding="compact"
+        containerClassName="space-y-5"
+      >
         {block.title ? (
           <h2 className={cn("text-2xl font-bold text-ink", block.layout?.textAlign ? "" : "text-center")}>
             {block.title}
@@ -435,7 +501,7 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">) {
   }
 }
 
-function renderSchoolsPartners(block: BlockOf<"schoolsPartners">) {
+function renderSchoolsPartners(block: BlockOf<"schoolsPartners">, colourScheme: ColourScheme) {
   return (
     <SchoolsPartnersBlockView
       heading={block.heading}
@@ -443,11 +509,13 @@ function renderSchoolsPartners(block: BlockOf<"schoolsPartners">) {
       benefits={block.benefits}
       link={block.link}
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderNewsletter(block: BlockOf<"newsletterCta">) {
+function renderNewsletter(block: BlockOf<"newsletterCta">, colourScheme: ColourScheme) {
   return (
     <NewsletterBlockView
       heading={block.heading}
@@ -455,11 +523,13 @@ function renderNewsletter(block: BlockOf<"newsletterCta">) {
       buttonLabel={block.buttonLabel}
       source="page_section"
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderContact(block: BlockOf<"contactForm">) {
+function renderContact(block: BlockOf<"contactForm">, colourScheme: ColourScheme) {
   return (
     <ContactBlockView
       heading={block.heading}
@@ -467,23 +537,36 @@ function renderContact(block: BlockOf<"contactForm">) {
       buttonLabel={block.buttonLabel}
       successMessage={block.successMessage}
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderComingSoon(block: BlockOf<"comingSoon">) {
+function renderComingSoon(block: BlockOf<"comingSoon">, colourScheme: ColourScheme) {
   return (
     <ComingSoonBlockView
       heading={block.heading}
       description={block.description}
       showWaitlist={block.showWaitlist}
       layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
     />
   );
 }
 
-function renderCtaBanner(block: BlockOf<"ctaBanner">) {
-  return <CtaBannerBlockView heading={block.heading} text={block.text} link={block.link} layout={block.layout} />;
+function renderCtaBanner(block: BlockOf<"ctaBanner">, colourScheme: ColourScheme) {
+  return (
+    <CtaBannerBlockView
+      heading={block.heading}
+      text={block.text}
+      link={block.link}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
 }
 
 const renderers = {
@@ -504,23 +587,23 @@ const renderers = {
   ctaBanner: renderCtaBanner,
 } satisfies { [T in PageBlockType]: RenderBlock<T> };
 
-function renderBlock(section: PageBlock): ReactNode | Promise<ReactNode> {
+function renderBlock(section: PageBlock, colourScheme: ColourScheme): ReactNode | Promise<ReactNode> {
   switch (section.blockType) {
-    case "hero": return renderers.hero(section);
-    case "richText": return renderers.richText(section);
-    case "textMedia": return renderers.textMedia(section);
-    case "featuredVideo": return renderers.featuredVideo(section);
-    case "videoRow": return renderers.videoRow(section);
-    case "announcements": return renderers.announcements(section);
-    case "programs": return renderers.programs(section);
-    case "faq": return renderers.faq(section);
-    case "testimonials": return renderers.testimonials(section);
-    case "logoStrip": return renderers.logoStrip(section);
-    case "schoolsPartners": return renderers.schoolsPartners(section);
-    case "newsletterCta": return renderers.newsletterCta(section);
-    case "contactForm": return renderers.contactForm(section);
-    case "comingSoon": return renderers.comingSoon(section);
-    case "ctaBanner": return renderers.ctaBanner(section);
+    case "hero": return renderers.hero(section, colourScheme);
+    case "richText": return renderers.richText(section, colourScheme);
+    case "textMedia": return renderers.textMedia(section, colourScheme);
+    case "featuredVideo": return renderers.featuredVideo(section, colourScheme);
+    case "videoRow": return renderers.videoRow(section, colourScheme);
+    case "announcements": return renderers.announcements(section, colourScheme);
+    case "programs": return renderers.programs(section, colourScheme);
+    case "faq": return renderers.faq(section, colourScheme);
+    case "testimonials": return renderers.testimonials(section, colourScheme);
+    case "logoStrip": return renderers.logoStrip(section, colourScheme);
+    case "schoolsPartners": return renderers.schoolsPartners(section, colourScheme);
+    case "newsletterCta": return renderers.newsletterCta(section, colourScheme);
+    case "contactForm": return renderers.contactForm(section, colourScheme);
+    case "comingSoon": return renderers.comingSoon(section, colourScheme);
+    case "ctaBanner": return renderers.ctaBanner(section, colourScheme);
     default: return null;
   }
 }
@@ -533,11 +616,23 @@ export async function PageSectionRenderer({
   fallbackTitle?: string;
 }) {
   if (!sections?.length) return fallbackTitle ? <Container className="py-16"><h1 className="text-4xl font-bold text-ink">{fallbackTitle}</h1></Container> : null;
+  const needsThemeScheme = sections.some(
+    (section) => blockBackground(section as { background?: unknown })?.type === "theme",
+  );
+  let colourScheme: ColourScheme = DEFAULT_COLOUR_SCHEME;
+  if (needsThemeScheme) {
+    try {
+      const settings = await getSiteSettings();
+      colourScheme = settings.colourScheme;
+    } catch {
+      colourScheme = DEFAULT_COLOUR_SCHEME;
+    }
+  }
   const hasHero = sections.some((section) => section.blockType === "hero");
   const output: ReactNode[] = [];
   if (!hasHero && fallbackTitle) output.push(<Container key="page-title" className="pt-12"><h1 className="text-4xl font-bold text-ink">{fallbackTitle}</h1></Container>);
   for (const [index, section] of sections.entries()) {
-    const rendered = await renderBlock(section);
+    const rendered = await renderBlock(section, colourScheme);
     if (rendered) output.push(<div key={section.id ?? `${section.blockType}-${index}`} className={cn("contents")}>{rendered}</div>);
   }
   return <>{output}</>;

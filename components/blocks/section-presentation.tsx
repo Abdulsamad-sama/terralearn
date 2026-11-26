@@ -24,6 +24,8 @@ import {
   resolveMaxWidthAlign,
   type SectionLayoutConfig,
 } from "@/lib/design/section-layout";
+import type { ColourScheme } from "@/lib/design/colour-scheme";
+import type { SectionBackgroundConfig } from "@/lib/design/section-background";
 import type { Announcement, Campaign, Course, Event, Media, Video } from "@/payload-types";
 
 export type RecordValue = Record<string, unknown>;
@@ -139,6 +141,8 @@ export function HeroBlockView({
   secondaryLink,
   image,
   layout,
+  background,
+  colourScheme,
 }: {
   eyebrow?: string | null;
   heading: string;
@@ -147,6 +151,8 @@ export function HeroBlockView({
   secondaryLink?: { label: string; url: string } | null;
   image?: number | Media | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   const hasImage = Boolean(populated(image)?.url || typeof image === "number");
   const isStacked = layout?.direction === "stacked";
@@ -154,6 +160,8 @@ export function HeroBlockView({
   return (
     <SectionShell
       layout={layout}
+      background={background}
+      colourScheme={colourScheme}
       defaultPadding="hero"
       tone="soft"
       containerClassName={cn("grid items-center gap-10", resolveGridDirection(layout?.direction))}
@@ -191,12 +199,22 @@ export function HeroBlockView({
 export function RichTextBlockView({
   content,
   layout,
+  background,
+  colourScheme,
 }: {
   content: RichTextData;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   return (
-    <SectionShell layout={layout} defaultPadding="standard" containerClassName="max-w-3xl">
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="max-w-3xl"
+    >
       <RichText value={content} />
     </SectionShell>
   );
@@ -208,12 +226,16 @@ export function TextMediaBlockView({
   image,
   imageSide,
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   content: RichTextData;
   image?: number | Media | null;
   imageSide?: "left" | "right" | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   const hasImage = Boolean(populated(image)?.url || typeof image === "number");
   const imageNode = hasImage ? (
@@ -230,6 +252,8 @@ export function TextMediaBlockView({
   return (
     <SectionShell
       layout={layout}
+      background={background}
+      colourScheme={colourScheme}
       defaultPadding="standard"
       containerClassName={cn("grid items-center gap-8", resolveGridDirection(layout?.direction))}
     >
@@ -251,9 +275,13 @@ export function TextMediaBlockView({
 export function FeaturedVideoBlockView({
   video,
   layout,
+  background,
+  colourScheme,
 }: {
   video: number | Video | null | undefined;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   const [asyncVideo, setAsyncVideo] = useState<Video | null>(null);
 
@@ -281,7 +309,13 @@ export function FeaturedVideoBlockView({
   const cover = populated(target.cover);
 
   return (
-    <SectionShell layout={layout} defaultPadding="standard" containerClassName="space-y-5">
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="space-y-5"
+    >
       <h2 className="text-3xl font-bold text-ink">{target.title}</h2>
       <VideoPlayer
         muxPlaybackId={target.sourceUrl?.includes("mux.com") ? target.providerVideoId : null}
@@ -301,15 +335,19 @@ export function SchoolsPartnersBlockView({
   benefits,
   link,
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   description?: string | null;
   benefits: { id?: string | null; title: string; text: string }[];
   link?: { label: string; url: string } | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   return (
-    <SectionShell layout={layout} defaultPadding="standard">
+    <SectionShell layout={layout} background={background} colourScheme={colourScheme} defaultPadding="standard">
       <Card className="bg-soft">
         <CardContent className="grid gap-8 p-6 md:grid-cols-2 md:p-10">
           <div className="space-y-4">
@@ -337,16 +375,20 @@ export function NewsletterBlockView({
   buttonLabel,
   source = "page_section",
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   description?: string | null;
   buttonLabel?: string | null;
   source?: string;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   const isSideBySide = layout?.direction === "side-by-side";
   return (
-    <SectionShell layout={layout} defaultPadding="standard">
+    <SectionShell layout={layout} background={background} colourScheme={colourScheme} defaultPadding="standard">
       <Card>
         <CardContent
           className={
@@ -387,15 +429,25 @@ export function ContactBlockView({
   buttonLabel,
   successMessage,
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   description?: string | null;
   buttonLabel?: string | null;
   successMessage?: string | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   return (
-    <SectionShell layout={layout} defaultPadding="standard" containerClassName="max-w-3xl">
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="max-w-3xl"
+    >
       <InquiryForm
         heading={heading}
         description={description ?? undefined}
@@ -411,14 +463,25 @@ export function ComingSoonBlockView({
   description,
   showWaitlist,
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   description?: string | null;
   showWaitlist?: boolean | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   return (
-    <SectionShell layout={layout} defaultPadding="standard" tone="ink" containerClassName="space-y-5">
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      tone="ink"
+      containerClassName="space-y-5"
+    >
       <Badge variant="secondary">Coming soon</Badge>
       <h2 className="text-3xl font-bold">{heading}</h2>
       {description ? (
@@ -436,14 +499,18 @@ export function CtaBannerBlockView({
   text: bannerText,
   link,
   layout,
+  background,
+  colourScheme,
 }: {
   heading: string;
   text?: string | null;
   link?: { label: string; url: string } | null;
   layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
 }) {
   return (
-    <SectionShell layout={layout} defaultPadding="standard">
+    <SectionShell layout={layout} background={background} colourScheme={colourScheme} defaultPadding="standard">
       <Card className="bg-ink text-paper">
         <CardContent className="space-y-4 p-6 md:p-10">
           <h2 className="text-3xl font-bold">{heading}</h2>

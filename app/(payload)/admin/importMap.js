@@ -5,6 +5,8 @@ import { FetchVideoThumbnailButton as FetchVideoThumbnailButton_215dd02a24c347fc
 import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { PageSlugChangeWarning as PageSlugChangeWarning_db617d1eefd494ac955425d6f3574182 } from '@/components/admin/page-slug-change-warning'
 import { SectionGuidance as SectionGuidance_c7388ebe7bf1e2502a6d62f8987b3508 } from '@/components/payload/blocks/section-guidance'
+import { ThemeColorSelectField as ThemeColorSelectField_6c906d046e4c20d70052284ec4941f2d } from '@/components/admin/theme-color-select-field'
+import { ColorPickerField as ColorPickerField_d4fed23256eb04dba6e872c7a6c77151 } from '@/components/admin/color-picker-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -39,6 +41,8 @@ export const importMap = {
   "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/page-slug-change-warning#PageSlugChangeWarning": PageSlugChangeWarning_db617d1eefd494ac955425d6f3574182,
   "@/components/payload/blocks/section-guidance#SectionGuidance": SectionGuidance_c7388ebe7bf1e2502a6d62f8987b3508,
+  "@/components/admin/theme-color-select-field#ThemeColorSelectField": ThemeColorSelectField_6c906d046e4c20d70052284ec4941f2d,
+  "@/components/admin/color-picker-field#ColorPickerField": ColorPickerField_d4fed23256eb04dba6e872c7a6c77151,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -141,8 +141,8 @@ describe("resolveHeaderLayout", () => {
     expect(resolveHeaderLayout("invalid", "bogus", "nope")).toBe("");
   });
 
-  it("supports horizontal, vertical, and responsive arrangements with space-between", () => {
-    expect(resolveHeaderLayout("row", "between", "center")).toBe("flex flex-row flex-wrap justify-between items-center");
+  it("supports horizontal (auto-stacking on mobile), vertical, and legacy responsive arrangements with space-between", () => {
+    expect(resolveHeaderLayout("row", "between", "center")).toBe("flex flex-col md:flex-row justify-between items-center");
     expect(resolveHeaderLayout("column", "start", "stretch")).toBe("flex flex-col justify-start items-stretch");
     expect(resolveHeaderLayout("responsive", "between", "end")).toBe("flex flex-col md:flex-row justify-between items-end");
   });
@@ -153,13 +153,13 @@ describe("resolveGap, resolveHeaderSpacing, and resolveColumnsGrid", () => {
     expect(resolveGap("none")).toBe("gap-0");
     expect(resolveGap("small")).toBe("gap-3");
     expect(resolveGap("default")).toBe("");
-    expect(resolveGap("large")).toBe("gap-10");
+    expect(resolveGap("large")).toBe("gap-6 md:gap-10");
     expect(resolveGap("unknown")).toBe("");
 
     expect(resolveHeaderSpacing("none")).toBe("space-y-0");
     expect(resolveHeaderSpacing("small")).toBe("space-y-3");
     expect(resolveHeaderSpacing("default")).toBe("");
-    expect(resolveHeaderSpacing("large")).toBe("space-y-10");
+    expect(resolveHeaderSpacing("large")).toBe("space-y-6 md:space-y-10");
   });
 
   it("maps responsive column counts and falls back when unset", () => {

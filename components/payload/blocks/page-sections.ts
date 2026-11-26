@@ -9,6 +9,7 @@ import {
   lexicalEditor,
 } from "@payloadcms/richtext-lexical";
 import type { Block, Field } from "payload";
+import { backgroundField } from "@/components/payload/blocks/background-fields";
 import { layoutField } from "@/components/payload/blocks/layout-fields";
 import { safePageLink } from "@/components/payload/blocks/validation";
 
@@ -43,6 +44,7 @@ function sectionBlock(
         },
       },
       ...fields,
+      backgroundField(),
     ],
   };
 }

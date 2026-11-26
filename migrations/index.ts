@@ -7,6 +7,8 @@ import * as migration_20261020_100759 from './20261020_100759';
 import * as migration_20261110_183000_add_navigation_global from './20261110_183000_add_navigation_global';
 import * as migration_20261111_213000_fix_roles_permissions from './20261111_213000_fix_roles_permissions';
 import * as migration_20261125_075032_layout_options from './20261125_075032_layout_options';
+import * as migration_20261126_082953_flexible_sections from './20261126_082953_flexible_sections';
+import * as migration_20261126_095530_colour_scheme_and_section_backgrounds from './20261126_095530_colour_scheme_and_section_backgrounds';
 
 export const migrations = [
   {
@@ -52,6 +54,16 @@ export const migrations = [
   {
     up: migration_20261125_075032_layout_options.up,
     down: migration_20261125_075032_layout_options.down,
-    name: '20261125_075032_layout_options'
+    name: '20261125_075032_layout_options',
+  },
+  {
+    up: migration_20261126_082953_flexible_sections.up,
+    down: migration_20261126_082953_flexible_sections.down,
+    name: '20261126_082953_flexible_sections',
+  },
+  {
+    up: migration_20261126_095530_colour_scheme_and_section_backgrounds.up,
+    down: migration_20261126_095530_colour_scheme_and_section_backgrounds.down,
+    name: '20261126_095530_colour_scheme_and_section_backgrounds'
   },
 ];

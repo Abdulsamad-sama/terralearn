@@ -5,6 +5,11 @@ import config from "@/payload.config";
 import type { Media } from "@/payload-types";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 import { mediaSrc } from "@/lib/cms/media-url";
+import {
+  DEFAULT_COLOUR_SCHEME,
+  resolveColourScheme,
+  type ColourScheme,
+} from "@/lib/design/colour-scheme";
 
 export type SiteSettings = {
   siteName: string;
@@ -18,6 +23,7 @@ export type SiteSettings = {
   footerText: string | null;
   socialLinks: { label: string; url: string }[];
   defaultShareImageUrl: string | null;
+  colourScheme: ColourScheme;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -32,6 +38,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   footerText: null,
   socialLinks: [],
   defaultShareImageUrl: null,
+  colourScheme: DEFAULT_COLOUR_SCHEME,
 };
 
 function populatedMedia(value: number | null | Media | undefined): Media | null {
@@ -86,6 +93,9 @@ export async function getSiteSettings(): Promise<SiteSettings> {
             : [],
         ),
         defaultShareImageUrl: mediaSrc(defaultShareImage?.url) ?? null,
+        colourScheme: resolveColourScheme(
+          (settings as unknown as { colourScheme?: unknown }).colourScheme,
+        ),
       };
     },
     ["payload-site-settings"],

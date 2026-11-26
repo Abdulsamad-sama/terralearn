@@ -64,12 +64,11 @@ export function layoutField(options: LayoutFieldOptions): Field {
       {
         name: "headerDirection",
         type: "select",
-        label: "Header layout direction",
+        label: "Header arrangement",
         admin: DEFAULT_SELECT_ADMIN,
         options: [
-          { label: "Column (stacked)", value: "column" },
-          { label: "Row (side by side)", value: "row" },
-          { label: "Responsive (row on desktop, stacked on mobile)", value: "responsive" },
+          { label: "Stacked (column)", value: "column" },
+          { label: "Side by side (row)", value: "row" },
         ],
       },
       {
@@ -188,7 +187,7 @@ export function layoutField(options: LayoutFieldOptions): Field {
     label: "Layout",
     admin: {
       initCollapsed: true,
-      description: "Leave everything on Default to keep the standard look.",
+      description: "Configure desktop layout. Smaller screens adapt automatically.",
     },
     fields: [
       {
