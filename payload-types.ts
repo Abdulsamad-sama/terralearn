@@ -597,7 +597,7 @@ export interface Page {
             autoplay?: boolean | null;
             autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -713,7 +713,7 @@ export interface Page {
               | null;
             maxItems: number;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -809,7 +809,7 @@ export interface Page {
             items?: (number | Testimonial)[] | null;
             maxItems: number;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -865,7 +865,7 @@ export interface Page {
             autoplay?: boolean | null;
             autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -2799,7 +2799,7 @@ export interface Home {
             autoplay?: boolean | null;
             autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -2915,7 +2915,7 @@ export interface Home {
               | null;
             maxItems: number;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -3011,7 +3011,7 @@ export interface Home {
             items?: (number | Testimonial)[] | null;
             maxItems: number;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
@@ -3067,7 +3067,7 @@ export interface Home {
             autoplay?: boolean | null;
             autoplayInterval?: ('3' | '5' | '7' | '10') | null;
             layout?: {
-              headerDirection?: ('column' | 'row' | 'responsive') | null;
+              headerDirection?: ('column' | 'row') | null;
               justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
               alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
               textAlign?: ('left' | 'center' | 'right') | null;
