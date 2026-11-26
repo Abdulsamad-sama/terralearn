@@ -1,39 +1,31 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { getPayload } from "payload";
 import type { Where } from "payload";
 import { Container } from "@/components/ui/Container";
-import { Card, CardContent } from "@/components/ui/card";
-import { SectionShell } from "@/components/blocks/section-shell";
-import { SectionHeader } from "@/components/blocks/section-header";
-import { ContentCarousel } from "@/components/ui/content-carousel";
 import { cn } from "@/lib/cn";
-import {
-  resolveColumnsGrid,
-  resolveFlexJustify,
-  resolveGap,
-  resolveJustifyContent,
-} from "@/lib/design/section-layout";
 import { DEFAULT_COLOUR_SCHEME, type ColourScheme } from "@/lib/design/colour-scheme";
 import type { SectionBackgroundConfig } from "@/lib/design/section-background";
 import { getSiteSettings } from "@/lib/settings";
 import config from "@/payload.config";
 import type { Announcement, Campaign, Course, Event, Faq, Home, Logo, Page, Testimonial, Video } from "@/payload-types";
-import { mediaSrc } from "@/lib/cms/media-url";
 import { populated } from "@/components/blocks/section-helpers";
 import {
+  AnnouncementsBlockView,
   ComingSoonBlockView,
   ContactBlockView,
   CtaBannerBlockView,
+  FaqBlockView,
   FeaturedVideoBlockView,
   HeroBlockView,
+  LogoStripBlockView,
   NewsletterBlockView,
-  ProgramCardsPresentation,
+  ProgramsBlockView,
   RichTextBlockView,
-  RichText,
   SchoolsPartnersBlockView,
   TextMediaBlockView,
-  VideoCardPresentation,
+  TestimonialsBlockView,
+  VideoRowBlockView,
+  type CarouselDisplayOptions,
 } from "@/components/blocks/section-presentation";
 
 type PageBlock = NonNullable<Page["sections"] | Home["sections"]>[number];
@@ -125,56 +117,17 @@ async function renderVideoRow(block: BlockOf<"videoRow">, colourScheme: ColourSc
   videos = videos.slice(0, block.maxItems);
   if (!videos.length) return null;
 
-  const isCarousel = (block as unknown as { displayMode?: string }).displayMode === "carousel";
-  const carouselCfg = block as unknown as {
-    showDots?: boolean;
-    showArrows?: boolean;
-    loop?: boolean;
-    autoplay?: boolean;
-    autoplayInterval?: string;
-  };
-
   return (
-    <SectionShell
+    <VideoRowBlockView
+      title={block.title}
+      description={(block as { description?: string | null }).description}
+      cta={(block as { cta?: { label?: string | null; url?: string | null } | null }).cta}
+      videos={videos}
+      carousel={block as unknown as CarouselDisplayOptions}
       layout={block.layout}
       background={blockBackground(block)}
       colourScheme={colourScheme}
-      defaultPadding="standard"
-      containerClassName="space-y-6"
-    >
-      <SectionHeader
-        title={block.title}
-        description={(block as { description?: string | null }).description}
-        cta={(block as { cta?: { label?: string | null; url?: string | null } | null }).cta}
-        layout={block.layout}
-      />
-      {isCarousel ? (
-        <ContentCarousel
-          loop={Boolean(carouselCfg.loop)}
-          autoplay={Boolean(carouselCfg.autoplay)}
-          autoplayInterval={carouselCfg.autoplayInterval ? Number(carouselCfg.autoplayInterval) * 1000 : 5000}
-          showDots={carouselCfg.showDots ?? true}
-          showArrows={carouselCfg.showArrows ?? true}
-          ariaLabel={block.title}
-        >
-          {videos.map((video) => (
-            <VideoCardPresentation key={video.id} video={video} />
-          ))}
-        </ContentCarousel>
-      ) : (
-        <div
-          className={cn(
-            "grid",
-            resolveGap(block.layout?.gap) || "gap-5",
-            resolveColumnsGrid(block.layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
-          )}
-        >
-          {videos.map((video) => (
-            <VideoCardPresentation key={video.id} video={video} />
-          ))}
-        </div>
-      )}
-    </SectionShell>
+    />
   );
 }
 
@@ -202,16 +155,12 @@ async function renderAnnouncements(block: BlockOf<"announcements">, colourScheme
     });
     if (!rows.docs.length) return null;
     return (
-      <SectionShell
+      <AnnouncementsBlockView
+        records={rows.docs}
         layout={block.layout}
         background={blockBackground(block)}
         colourScheme={colourScheme}
-        defaultPadding="standard"
-        containerClassName="space-y-6"
-      >
-        <h2 className="text-3xl font-bold text-ink">Announcements</h2>
-        <ProgramCardsPresentation records={rows.docs} />
-      </SectionShell>
+      />
     );
   } catch (error) {
     console.error("Could not render announcements block.", error);
@@ -259,16 +208,13 @@ async function renderPrograms(block: BlockOf<"programs">, colourScheme: ColourSc
     const limited = records.slice(0, block.maxItems);
     if (!limited.length) return null;
     return (
-      <SectionShell
+      <ProgramsBlockView
+        title={block.title || titles[collection]}
+        records={limited}
         layout={block.layout}
         background={blockBackground(block)}
         colourScheme={colourScheme}
-        defaultPadding="standard"
-        containerClassName="space-y-6"
-      >
-        <h2 className="text-3xl font-bold text-ink">{block.title || titles[collection]}</h2>
-        <ProgramCardsPresentation records={limited} />
-      </SectionShell>
+      />
     );
   } catch (error) {
     console.error("Could not render programs block.", error);
@@ -299,25 +245,12 @@ async function renderFaq(block: BlockOf<"faq">, colourScheme: ColourScheme) {
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <SectionShell
+      <FaqBlockView
+        items={items}
         layout={block.layout}
         background={blockBackground(block)}
         colourScheme={colourScheme}
-        defaultPadding="standard"
-        containerClassName="max-w-3xl space-y-5"
-      >
-        <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
-        <div className="space-y-3">
-          {items.map((faq) => (
-            <details key={faq.id} className="rounded-xl border border-line bg-card p-5">
-              <summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary>
-              <div className="mt-4">
-                <RichText value={faq.answer} />
-              </div>
-            </details>
-          ))}
-        </div>
-      </SectionShell>
+      />
     );
   } catch (error) {
     console.error("Could not render FAQ block.", error);
@@ -348,29 +281,13 @@ async function renderTestimonials(block: BlockOf<"testimonials">, colourScheme: 
     items = items.slice(0, block.maxItems);
     if (!items.length) return null;
     return (
-      <SectionShell
+      <TestimonialsBlockView
+        title={block.title}
+        items={items}
         layout={block.layout}
         background={blockBackground(block)}
         colourScheme={colourScheme}
-        defaultPadding="standard"
-        tone="soft"
-        containerClassName="space-y-6"
-      >
-        {block.title ? <h2 className="text-3xl font-bold text-ink">{block.title}</h2> : null}
-        <div className="grid gap-5 md:grid-cols-2">
-          {items.map((item) => (
-            <Card key={item.id}>
-              <CardContent className="space-y-4 pt-5">
-                <blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote>
-                <p className="font-semibold text-ink">
-                  {item.name}
-                  {item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      </SectionShell>
+      />
     );
   } catch (error) {
     console.error("Could not render testimonials block.", error);
@@ -397,103 +314,15 @@ async function renderLogoStrip(block: BlockOf<"logoStrip">, colourScheme: Colour
       items = result.docs;
     }
     if (!items.length) return null;
-
-    const isCarousel = (block as unknown as { displayMode?: string }).displayMode === "carousel";
-    const carouselCfg = block as unknown as {
-      showDots?: boolean;
-      showArrows?: boolean;
-      loop?: boolean;
-      autoplay?: boolean;
-      autoplayInterval?: string;
-    };
-
     return (
-      <SectionShell
+      <LogoStripBlockView
+        title={block.title}
+        items={items}
+        carousel={block as unknown as CarouselDisplayOptions}
         layout={block.layout}
         background={blockBackground(block)}
         colourScheme={colourScheme}
-        defaultPadding="compact"
-        containerClassName="space-y-5"
-      >
-        {block.title ? (
-          <h2 className={cn("text-2xl font-bold text-ink", block.layout?.textAlign ? "" : "text-center")}>
-            {block.title}
-          </h2>
-        ) : null}
-        {isCarousel ? (
-          <ContentCarousel
-            loop={Boolean(carouselCfg.loop)}
-            autoplay={Boolean(carouselCfg.autoplay)}
-            autoplayInterval={carouselCfg.autoplayInterval ? Number(carouselCfg.autoplayInterval) * 1000 : 5000}
-            showDots={carouselCfg.showDots ?? true}
-            showArrows={carouselCfg.showArrows ?? true}
-            itemClassName="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/6 flex items-center justify-center p-4"
-            ariaLabel={block.title || "Partner logos"}
-          >
-            {items.map((item) => {
-              const logo = populated(item.logo);
-              const logoSrc = mediaSrc(logo?.url);
-              if (!logoSrc) return null;
-              const image = (
-                <Image
-                  src={logoSrc}
-                  alt={logo?.altText ?? item.name}
-                  width={200}
-                  height={100}
-                  className="max-h-16 w-auto object-contain"
-                />
-              );
-              return (
-                <div key={item.id} className="flex items-center justify-center h-full">
-                  {item.link ? (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
-                      {image}
-                    </a>
-                  ) : (
-                    image
-                  )}
-                </div>
-              );
-            })}
-          </ContentCarousel>
-        ) : (
-          <ul
-            className={cn(
-              "flex flex-wrap items-center",
-              resolveGap(block.layout?.gap) || "gap-8",
-              resolveJustifyContent(block.layout?.justifyContent) ||
-                resolveFlexJustify(block.layout?.textAlign) ||
-                "justify-center",
-            )}
-          >
-            {items.map((item) => {
-              const logo = populated(item.logo);
-              const logoSrc = mediaSrc(logo?.url);
-              if (!logoSrc) return null;
-              const image = (
-                <Image
-                  src={logoSrc}
-                  alt={logo?.altText ?? item.name}
-                  width={200}
-                  height={100}
-                  className="max-h-16 w-auto object-contain"
-                />
-              );
-              return (
-                <li key={item.id}>
-                  {item.link ? (
-                    <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
-                      {image}
-                    </a>
-                  ) : (
-                    image
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </SectionShell>
+      />
     );
   } catch (error) {
     console.error("Could not render logo strip block.", error);

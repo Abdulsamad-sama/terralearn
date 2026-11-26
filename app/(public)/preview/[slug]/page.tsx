@@ -9,6 +9,8 @@ import config from "@/payload.config";
 import { getPayload } from "payload";
 import { env } from "@/lib/env";
 import { adminPath } from "@/lib/cms/routes";
+import { resolveSectionsPreviewData } from "@/lib/cms/preview-sections";
+import { getSiteSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +73,11 @@ export default async function PagePreview({ params }: Props) {
       })).docs[0];
   if (!page) notFound();
 
+  const [initialSectionData, settings] = await Promise.all([
+    resolveSectionsPreviewData(payload, page.sections),
+    getSiteSettings().catch(() => null),
+  ]);
+
   return (
     <>
       <div className={cn("sticky top-0 z-20 border-b border-line bg-soft px-4 py-3", isFramed && "hidden")}>
@@ -85,6 +92,8 @@ export default async function PagePreview({ params }: Props) {
           ...("title" in page && typeof page.title === "string" ? { title: page.title } : { title: slug === "home" ? "Home" : "" }),
           sections: page.sections,
         }}
+        initialSectionData={initialSectionData}
+        colourScheme={settings?.colourScheme}
         serverURL={env.NEXT_PUBLIC_SERVER_URL}
       />
     </>

@@ -1,35 +1,172 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import { useLivePreview } from "@payloadcms/live-preview-react";
 import { Container } from "@/components/ui/Container";
-import { Card, CardContent } from "@/components/ui/card";
-import { SectionShell } from "@/components/blocks/section-shell";
-import { cn } from "@/lib/cn";
-import { resolveFlexJustify } from "@/lib/design/section-layout";
+import type { ColourScheme } from "@/lib/design/colour-scheme";
 import type { SectionBackgroundConfig } from "@/lib/design/section-background";
-import type { Announcement, Campaign, Course, Event, Home, Page } from "@/payload-types";
-import { mediaSrc } from "@/lib/cms/media-url";
 import {
+  announcementsQueryKey,
+  EMPTY_PREVIEW_SECTION_DATA,
+  faqQueryKey,
+  logoStripQueryKey,
+  numericId,
+  programsQueryKey,
+  testimonialsQueryKey,
+  videoRowQueryKey,
+  type PreviewSectionDataMap,
+} from "@/lib/cms/preview-section-keys";
+import type {
+  Announcement,
+  Campaign,
+  Course,
+  Event,
+  Faq,
+  Home,
+  Logo,
+  Media,
+  Page,
+  Testimonial,
+  Video,
+} from "@/payload-types";
+import {
+  AnnouncementsBlockView,
   ComingSoonBlockView,
   ContactBlockView,
   CtaBannerBlockView,
+  FaqBlockView,
   FeaturedVideoBlockView,
   HeroBlockView,
+  LogoStripBlockView,
   NewsletterBlockView,
-  ProgramCardsPresentation,
+  ProgramsBlockView,
   RichTextBlockView,
-  RichText,
   SchoolsPartnersBlockView,
   TextMediaBlockView,
-  VideoCardPresentation,
+  TestimonialsBlockView,
+  VideoRowBlockView,
   populated,
+  type CarouselDisplayOptions,
 } from "@/components/blocks/section-presentation";
 
 type Sections = Page["sections"] | Home["sections"];
 type Section = NonNullable<Sections>[number];
 
-function PreviewBlock({ section }: { section: Section }) {
-  const background = (section as { background?: SectionBackgroundConfig | null }).background ?? null;
+const PROGRAM_TITLES = {
+  events: "Upcoming events",
+  campaigns: "Campaigns",
+  announcements: "Announcements",
+  courses: "Courses",
+} as const;
+
+function resolveMediaRef(
+  value: number | Media | null | undefined,
+  mediaById: Record<string, Media>,
+): number | Media | null | undefined {
+  if (typeof value === "number") {
+    return mediaById[String(value)] ?? value;
+  }
+  return value;
+}
+
+function resolveVideoRef(
+  value: number | Video | null | undefined,
+  videoById: Record<string, Video>,
+): number | Video | null | undefined {
+  if (typeof value === "number") {
+    return videoById[String(value)] ?? value;
+  }
+  return value;
+}
+
+function resolveBackgroundRefs(
+  raw: SectionBackgroundConfig | null | undefined,
+  data: PreviewSectionDataMap,
+): SectionBackgroundConfig | null {
+  if (!raw) return null;
+  if (raw.type === "image") {
+    return { ...raw, image: resolveMediaRef(raw.image, data.mediaById) ?? null };
+  }
+  if (raw.type === "video") {
+    return {
+      ...raw,
+      video: resolveVideoRef(raw.video, data.videoById) ?? null,
+      posterImage: resolveMediaRef(raw.posterImage, data.mediaById) ?? null,
+    };
+  }
+  return raw;
+}
+
+function findMissingSections(
+  sections: Section[] | undefined,
+  data: PreviewSectionDataMap,
+): Section[] {
+  if (!sections?.length) return [];
+  const missing: Section[] = [];
+
+  for (const section of sections) {
+    const bg = Reflect.get(section, "background") as SectionBackgroundConfig | undefined;
+    const bgMissing =
+      (bg?.type === "image" && typeof bg.image === "number" && !data.mediaById[String(bg.image)]) ||
+      (bg?.type === "video" &&
+        ((typeof bg.video === "number" && !data.videoById[String(bg.video)]) ||
+          (typeof bg.posterImage === "number" && !data.mediaById[String(bg.posterImage)])));
+
+    if (bgMissing) {
+      missing.push(section);
+      continue;
+    }
+
+    switch (section.blockType) {
+      case "hero":
+      case "textMedia":
+        if (typeof section.image === "number" && !data.mediaById[String(section.image)]) {
+          missing.push(section);
+        }
+        break;
+      case "featuredVideo":
+        if (typeof section.video === "number" && !data.videoById[String(section.video)]) {
+          missing.push(section);
+        }
+        break;
+      case "videoRow":
+        if (!(videoRowQueryKey(section) in data.videosByKey)) missing.push(section);
+        break;
+      case "announcements":
+        if (!(announcementsQueryKey(section) in data.announcementsByKey)) missing.push(section);
+        break;
+      case "programs":
+        if (!(programsQueryKey(section) in data.programsByKey)) missing.push(section);
+        break;
+      case "faq":
+        if (!(faqQueryKey(section) in data.faqByKey)) missing.push(section);
+        break;
+      case "testimonials":
+        if (!(testimonialsQueryKey(section) in data.testimonialsByKey)) missing.push(section);
+        break;
+      case "logoStrip":
+        if (!(logoStripQueryKey(section) in data.logosByKey)) missing.push(section);
+        break;
+    }
+  }
+
+  return missing;
+}
+
+function PreviewBlock({
+  section,
+  sectionData,
+  colourScheme,
+  isLoading,
+}: {
+  section: Section;
+  sectionData: PreviewSectionDataMap;
+  colourScheme?: ColourScheme | null;
+  isLoading: boolean;
+}) {
+  const rawBackground = (section as { background?: SectionBackgroundConfig | null }).background ?? null;
+  const background = resolveBackgroundRefs(rawBackground, sectionData);
+
   switch (section.blockType) {
     case "hero":
       return (
@@ -39,157 +176,190 @@ function PreviewBlock({ section }: { section: Section }) {
           subheading={section.subheading}
           primaryLink={section.primaryLink}
           secondaryLink={section.secondaryLink}
-          image={section.image}
+          image={resolveMediaRef(section.image, sectionData.mediaById)}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "richText":
-      return <RichTextBlockView content={section.content} layout={section.layout} background={background} />;
+      return (
+        <RichTextBlockView
+          content={section.content}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+        />
+      );
     case "textMedia":
       return (
         <TextMediaBlockView
           heading={section.heading}
           content={section.content}
-          image={section.image}
+          image={resolveMediaRef(section.image, sectionData.mediaById)}
           imageSide={section.imageSide}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "featuredVideo":
-      return <FeaturedVideoBlockView video={section.video} layout={section.layout} background={background} />;
-    case "videoRow": {
-      const videos = (section.videos ?? [])
-        .flatMap((value) => {
-          const video = populated(value);
-          return video?._status === "published" ? [video] : [];
-        })
-        .slice(0, section.maxItems);
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">{section.title}</h2>
-          {section.source === "category" ? (
-            <p className="text-muted">Published videos from the selected category appear here.</p>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {videos.map((video) => (
-                <VideoCardPresentation key={video.id} video={video} />
-              ))}
-            </div>
-          )}
-        </SectionShell>
+        <FeaturedVideoBlockView
+          video={resolveVideoRef(section.video, sectionData.videoById)}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+        />
+      );
+    case "videoRow": {
+      const key = videoRowQueryKey(section);
+      const fetched = sectionData.videosByKey[key];
+      const populatedFallback: Video[] =
+        section.source === "selected"
+          ? (section.videos ?? [])
+              .flatMap((v) => {
+                const video = populated(v);
+                return video?._status === "published" ? [video] : [];
+              })
+              .slice(0, section.maxItems)
+          : [];
+      const videos = fetched ?? populatedFallback;
+      const carousel = section as unknown as CarouselDisplayOptions;
+      const emptyMessage =
+        section.source === "category"
+          ? numericId(section.category) === null
+            ? "Select a category to preview its published videos."
+            : "No published videos match the selected category yet."
+          : "No published videos match the current selection.";
+
+      return (
+        <VideoRowBlockView
+          title={section.title}
+          description={(section as { description?: string | null }).description}
+          cta={(section as { cta?: { label?: string | null; url?: string | null } | null }).cta}
+          videos={videos}
+          carousel={carousel}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage={emptyMessage}
+          isLoading={isLoading && fetched === undefined}
+        />
       );
     }
-    case "announcements":
+    case "announcements": {
+      const key = announcementsQueryKey(section);
+      const fetched = sectionData.announcementsByKey[key];
+      const records = fetched ?? [];
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">Announcements</h2>
-          <p className="text-muted">Active published announcements appear here.</p>
-        </SectionShell>
+        <AnnouncementsBlockView
+          records={records}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage="No active published announcements are currently available."
+          isLoading={isLoading && fetched === undefined}
+        />
       );
+    }
     case "programs": {
-      const items = (section.items ?? [])
-        .flatMap((item) => {
-          const value = populated(item.value);
-          return value?._status === "published" ? [value as Announcement | Event | Campaign | Course] : [];
-        })
-        .slice(0, section.maxItems);
+      const key = programsQueryKey(section);
+      const fetched = sectionData.programsByKey[key];
+      const populatedFallback =
+        section.selection === "selected"
+          ? (section.items ?? [])
+              .flatMap((item) => {
+                const value = populated(item.value);
+                return value?._status === "published"
+                  ? [value as Announcement | Event | Campaign | Course]
+                  : [];
+              })
+              .slice(0, section.maxItems)
+          : [];
+      const records = fetched ?? populatedFallback;
+      const title = section.title || PROGRAM_TITLES[section.programType];
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">{section.title || "Programs"}</h2>
-          {section.selection === "upcoming" ? (
-            <p className="text-muted">Upcoming published entries appear here.</p>
-          ) : (
-            <ProgramCardsPresentation records={items} />
-          )}
-        </SectionShell>
+        <ProgramsBlockView
+          title={title}
+          records={records}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage={`No published ${section.programType} match the current selection.`}
+          isLoading={isLoading && fetched === undefined}
+        />
       );
     }
     case "faq": {
-      const items = (section.items ?? [])
-        .flatMap((value) => {
-          const faq = populated(value);
-          return faq?._status === "published" ? [faq] : [];
-        })
-        .slice(0, section.maxItems);
+      const key = faqQueryKey(section);
+      const fetched = sectionData.faqByKey[key];
+      const populatedFallback: Faq[] =
+        section.selection === "selected"
+          ? (section.items ?? [])
+              .flatMap((v) => {
+                const faq = populated(v);
+                return faq?._status === "published" ? [faq] : [];
+              })
+              .slice(0, section.maxItems)
+          : [];
+      const items = fetched ?? populatedFallback;
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="standard" containerClassName="max-w-3xl space-y-5">
-          <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
-          {section.selection === "placement" ? (
-            <p className="text-muted">Published FAQs for the selected placements appear here.</p>
-          ) : (
-            <div className="space-y-3">
-              {items.map((faq) => (
-                <details key={faq.id} className="rounded-xl border border-line bg-card p-5">
-                  <summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary>
-                  <div className="mt-4">
-                    <RichText value={faq.answer} />
-                  </div>
-                </details>
-              ))}
-            </div>
-          )}
-        </SectionShell>
+        <FaqBlockView
+          items={items}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage="No published FAQs match the selected placement or items."
+          isLoading={isLoading && fetched === undefined}
+        />
       );
     }
     case "testimonials": {
-      const items = (section.items ?? [])
-        .flatMap((value) => {
-          const item = populated(value);
-          return item?._status === "published" && item.consentConfirmed ? [item] : [];
-        })
-        .slice(0, section.maxItems);
+      const key = testimonialsQueryKey(section);
+      const fetched = sectionData.testimonialsByKey[key];
+      const populatedFallback: Testimonial[] =
+        section.selection === "selected"
+          ? (section.items ?? [])
+              .flatMap((v) => {
+                const item = populated(v);
+                return item?._status === "published" && item.consentConfirmed ? [item] : [];
+              })
+              .slice(0, section.maxItems)
+          : [];
+      const items = fetched ?? populatedFallback;
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="standard" tone="soft" containerClassName="space-y-6">
-          <h2 className="text-3xl font-bold text-ink">{section.title || "Testimonials"}</h2>
-          {section.selection === "all" ? (
-            <p className="text-muted">Published consent-confirmed testimonials appear here.</p>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2">
-              {items.map((item) => (
-                <Card key={item.id}>
-                  <CardContent className="space-y-4 pt-5">
-                    <blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote>
-                    <p className="font-semibold text-ink">
-                      {item.name}
-                      {item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </SectionShell>
+        <TestimonialsBlockView
+          title={section.title}
+          items={items}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage="No published consent-confirmed testimonials match the current selection."
+          isLoading={isLoading && fetched === undefined}
+        />
       );
     }
     case "logoStrip": {
-      const items = (section.logos ?? []).flatMap((item) => {
+      const key = logoStripQueryKey(section);
+      const fetched = sectionData.logosByKey[key];
+      const populatedFallback: Logo[] = (section.logos ?? []).flatMap((item) => {
         const logo = populated(item);
         return logo?._status === "published" ? [logo] : [];
       });
+      const items = fetched ?? populatedFallback;
+      const carousel = section as unknown as CarouselDisplayOptions;
       return (
-        <SectionShell layout={section.layout} background={background} defaultPadding="compact" containerClassName="space-y-5">
-          <h2 className={cn("text-2xl font-bold text-ink", section.layout?.textAlign ? "" : "text-center")}>
-            {section.title || "Partner logos"}
-          </h2>
-          {items.length ? (
-            <ul className={cn("flex flex-wrap items-center gap-8", resolveFlexJustify(section.layout?.textAlign) || "justify-center")}>
-              {items.map((item) => {
-                const logo = populated(item.logo);
-                const logoSrc = mediaSrc(logo?.url);
-                if (!logoSrc) return null;
-                return (
-                  <li key={item.id}>
-                    <img src={logoSrc} alt={logo?.altText ?? item.name} className="max-h-16 w-auto object-contain" />
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className={cn("text-muted", section.layout?.textAlign ? "" : "text-center")}>Published partner logos appear here.</p>
-          )}
-        </SectionShell>
+        <LogoStripBlockView
+          title={section.title}
+          items={items}
+          carousel={carousel}
+          layout={section.layout}
+          background={background}
+          colourScheme={colourScheme}
+          emptyStateMessage="No published partner logos match the current selection."
+          isLoading={isLoading && fetched === undefined}
+        />
       );
     }
     case "schoolsPartners":
@@ -201,6 +371,7 @@ function PreviewBlock({ section }: { section: Section }) {
           link={section.link}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "newsletterCta":
@@ -212,6 +383,7 @@ function PreviewBlock({ section }: { section: Section }) {
           source="page_preview"
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "contactForm":
@@ -223,6 +395,7 @@ function PreviewBlock({ section }: { section: Section }) {
           successMessage={section.successMessage}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "comingSoon":
@@ -233,6 +406,7 @@ function PreviewBlock({ section }: { section: Section }) {
           showWaitlist={section.showWaitlist}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     case "ctaBanner":
@@ -243,6 +417,7 @@ function PreviewBlock({ section }: { section: Section }) {
           link={section.link}
           layout={section.layout}
           background={background}
+          colourScheme={colourScheme}
         />
       );
     default:
@@ -252,9 +427,13 @@ function PreviewBlock({ section }: { section: Section }) {
 
 export function LivePagePreview({
   initialData,
+  initialSectionData = EMPTY_PREVIEW_SECTION_DATA,
+  colourScheme,
   serverURL,
 }: {
   initialData: { id?: number | string; title?: string; sections?: Sections };
+  initialSectionData?: PreviewSectionDataMap;
+  colourScheme?: ColourScheme | null;
   serverURL: string;
 }) {
   const { data } = useLivePreview<{ id?: number | string; title?: string; sections?: Sections }>({
@@ -262,6 +441,54 @@ export function LivePagePreview({
     serverURL,
     depth: 3,
   });
+
+  const [sectionData, setSectionData] = useState<PreviewSectionDataMap>(initialSectionData);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const missingSections = useMemo(
+    () => findMissingSections(data.sections ?? undefined, sectionData),
+    [data.sections, sectionData],
+  );
+
+  useEffect(() => {
+    if (missingSections.length === 0) return;
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      setIsLoading(true);
+      try {
+        const res = await fetch("/api/preview/sections", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ sections: missingSections }),
+        });
+        if (!res.ok) return;
+        const incoming = (await res.json()) as PreviewSectionDataMap;
+        if (!active) return;
+        setSectionData((prev) => ({
+          videosByKey: { ...prev.videosByKey, ...incoming.videosByKey },
+          announcementsByKey: { ...prev.announcementsByKey, ...incoming.announcementsByKey },
+          programsByKey: { ...prev.programsByKey, ...incoming.programsByKey },
+          faqByKey: { ...prev.faqByKey, ...incoming.faqByKey },
+          testimonialsByKey: { ...prev.testimonialsByKey, ...incoming.testimonialsByKey },
+          logosByKey: { ...prev.logosByKey, ...incoming.logosByKey },
+          mediaById: { ...prev.mediaById, ...incoming.mediaById },
+          videoById: { ...prev.videoById, ...incoming.videoById },
+        }));
+      } catch {
+        // Keep existing preview data on transient error
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }, 150);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [missingSections]);
+
   const hasHero = data.sections?.some((section) => section.blockType === "hero") ?? false;
   return (
     <>
@@ -273,7 +500,12 @@ export function LivePagePreview({
       ) : null}
       {data.sections?.map((section, index) => (
         <div key={section.id ?? `${section.blockType}-${index}`} className="contents">
-          <PreviewBlock section={section} />
+          <PreviewBlock
+            section={section}
+            sectionData={sectionData}
+            colourScheme={colourScheme}
+            isLoading={isLoading}
+          />
         </div>
       ))}
     </>

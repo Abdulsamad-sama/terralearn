@@ -14,19 +14,34 @@ import { InquiryForm } from "@/components/inquiry-form";
 import { WaitlistForm } from "@/components/waitlist-form";
 import { safePageLink } from "@/components/payload/blocks/validation";
 import { SectionShell } from "@/components/blocks/section-shell";
+import { SectionHeader, type SectionHeaderLink } from "@/components/blocks/section-header";
+import { ContentCarousel } from "@/components/ui/content-carousel";
 import { populated } from "@/components/blocks/section-helpers";
 export { populated };
 import { cn } from "@/lib/cn";
 import { mediaSrc } from "@/lib/cms/media-url";
 import {
+  resolveColumnsGrid,
   resolveFlexJustify,
+  resolveGap,
   resolveGridDirection,
+  resolveJustifyContent,
   resolveMaxWidthAlign,
   type SectionLayoutConfig,
 } from "@/lib/design/section-layout";
 import type { ColourScheme } from "@/lib/design/colour-scheme";
 import type { SectionBackgroundConfig } from "@/lib/design/section-background";
-import type { Announcement, Campaign, Course, Event, Media, Video } from "@/payload-types";
+import type {
+  Announcement,
+  Campaign,
+  Course,
+  Event,
+  Faq,
+  Logo,
+  Media,
+  Testimonial,
+  Video,
+} from "@/payload-types";
 
 export type RecordValue = Record<string, unknown>;
 
@@ -577,10 +592,22 @@ export function VideoCardPresentation({ video }: { video: Video }) {
   );
 }
 
-export function ProgramCardsPresentation({ records }: { records: (Announcement | Event | Campaign | Course)[] }) {
+export function ProgramCardsPresentation({
+  records,
+  layout,
+}: {
+  records: (Announcement | Event | Campaign | Course)[];
+  layout?: SectionLayoutConfig | null;
+}) {
   if (!records.length) return null;
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      className={cn(
+        "grid",
+        resolveGap(layout?.gap) || "gap-5",
+        resolveColumnsGrid(layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
+      )}
+    >
       {records.map((item) => {
         const flyer = populated(item.flyer);
         const external = typeof item.ctaUrl === "string" && safePageLink(item.ctaUrl) === true;
@@ -615,6 +642,384 @@ export function ProgramCardsPresentation({ records }: { records: (Announcement |
         );
       })}
     </div>
+  );
+}
+
+export function PreviewEmptyState({
+  message,
+  loading = false,
+}: {
+  message: string;
+  loading?: boolean;
+}) {
+  return (
+    <div
+      data-testid="preview-empty-state"
+      className="rounded-xl border border-dashed border-amber-500/60 bg-amber-50/90 px-5 py-6 text-sm text-amber-950"
+    >
+      <div className="mb-1 flex items-center gap-2">
+        <Badge variant="outline" className="border-amber-600/40 text-amber-900">
+          Preview Notice
+        </Badge>
+        <span className="font-semibold">{loading ? "Loading preview content…" : "No matching published content"}</span>
+      </div>
+      <p className="text-amber-900/90">{message}</p>
+    </div>
+  );
+}
+
+export interface CarouselDisplayOptions {
+  displayMode?: string | null;
+  showDots?: boolean | null;
+  showArrows?: boolean | null;
+  loop?: boolean | null;
+  autoplay?: boolean | null;
+  autoplayInterval?: string | null;
+}
+
+export function VideoRowBlockView({
+  title,
+  description,
+  cta,
+  videos,
+  carousel,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  title: string;
+  description?: string | null;
+  cta?: SectionHeaderLink | null;
+  videos: Video[];
+  carousel?: CarouselDisplayOptions;
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  const isCarousel = carousel?.displayMode === "carousel";
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="space-y-6"
+    >
+      <SectionHeader
+        title={title}
+        description={description}
+        cta={cta}
+        layout={layout}
+      />
+      {videos.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : isCarousel ? (
+        <ContentCarousel
+          loop={Boolean(carousel?.loop)}
+          autoplay={Boolean(carousel?.autoplay)}
+          autoplayInterval={carousel?.autoplayInterval ? Number(carousel.autoplayInterval) * 1000 : 5000}
+          showDots={carousel?.showDots ?? true}
+          showArrows={carousel?.showArrows ?? true}
+          ariaLabel={title}
+        >
+          {videos.map((video) => (
+            <VideoCardPresentation key={video.id} video={video} />
+          ))}
+        </ContentCarousel>
+      ) : (
+        <div
+          className={cn(
+            "grid",
+            resolveGap(layout?.gap) || "gap-5",
+            resolveColumnsGrid(layout?.columns, "sm:grid-cols-2 lg:grid-cols-3"),
+          )}
+        >
+          {videos.map((video) => (
+            <VideoCardPresentation key={video.id} video={video} />
+          ))}
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
+export function AnnouncementsBlockView({
+  records,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  records: Announcement[];
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="space-y-6"
+    >
+      <h2 className="text-3xl font-bold text-ink">Announcements</h2>
+      {records.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : (
+        <ProgramCardsPresentation records={records} layout={layout} />
+      )}
+    </SectionShell>
+  );
+}
+
+export function ProgramsBlockView({
+  title,
+  records,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  title: string;
+  records: (Announcement | Event | Campaign | Course)[];
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="space-y-6"
+    >
+      <SectionHeader title={title} layout={layout} />
+      {records.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : (
+        <ProgramCardsPresentation records={records} layout={layout} />
+      )}
+    </SectionShell>
+  );
+}
+
+export function FaqBlockView({
+  items,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  items: Faq[];
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      containerClassName="max-w-3xl space-y-5"
+    >
+      <h2 className="text-3xl font-bold text-ink">Frequently asked questions</h2>
+      {items.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : (
+        <div className="space-y-3">
+          {items.map((faq) => (
+            <details key={faq.id} className="rounded-xl border border-line bg-card p-5">
+              <summary className="cursor-pointer font-semibold text-ink">{faq.question}</summary>
+              <div className="mt-4">
+                <RichText value={faq.answer} />
+              </div>
+            </details>
+          ))}
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
+export function TestimonialsBlockView({
+  title,
+  items,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  title?: string | null;
+  items: Testimonial[];
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="standard"
+      tone="soft"
+      containerClassName="space-y-6"
+    >
+      {title ? <SectionHeader title={title} layout={layout} /> : null}
+      {items.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : (
+        <div
+          className={cn(
+            "grid",
+            resolveGap(layout?.gap) || "gap-5",
+            resolveColumnsGrid(layout?.columns, "md:grid-cols-2"),
+          )}
+        >
+          {items.map((item) => (
+            <Card key={item.id}>
+              <CardContent className="space-y-4 pt-5">
+                <blockquote className="text-lg leading-relaxed text-ink">“{item.quote}”</blockquote>
+                <p className="font-semibold text-ink">
+                  {item.name}
+                  {item.roleOrganization ? <span className="font-normal text-muted"> · {item.roleOrganization}</span> : null}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </SectionShell>
+  );
+}
+
+export function LogoStripBlockView({
+  title,
+  items,
+  carousel,
+  layout,
+  background,
+  colourScheme,
+  emptyStateMessage,
+  isLoading,
+}: {
+  title?: string | null;
+  items: Logo[];
+  carousel?: CarouselDisplayOptions;
+  layout?: SectionLayoutConfig | null;
+  background?: SectionBackgroundConfig | null;
+  colourScheme?: ColourScheme | null;
+  emptyStateMessage?: string;
+  isLoading?: boolean;
+}) {
+  const isCarousel = carousel?.displayMode === "carousel";
+  return (
+    <SectionShell
+      layout={layout}
+      background={background}
+      colourScheme={colourScheme}
+      defaultPadding="compact"
+      containerClassName="space-y-5"
+    >
+      {title ? (
+        <h2 className={cn("text-2xl font-bold text-ink", layout?.textAlign ? "" : "text-center")}>
+          {title}
+        </h2>
+      ) : null}
+      {items.length === 0 && emptyStateMessage ? (
+        <PreviewEmptyState message={emptyStateMessage} loading={isLoading} />
+      ) : isCarousel ? (
+        <ContentCarousel
+          loop={Boolean(carousel?.loop)}
+          autoplay={Boolean(carousel?.autoplay)}
+          autoplayInterval={carousel?.autoplayInterval ? Number(carousel.autoplayInterval) * 1000 : 5000}
+          showDots={carousel?.showDots ?? true}
+          showArrows={carousel?.showArrows ?? true}
+          itemClassName="basis-1/2 sm:basis-1/3 md:basis-1/4 lg:basis-1/6 flex items-center justify-center p-4"
+          ariaLabel={title || "Partner logos"}
+        >
+          {items.map((item) => {
+            const logo = populated(item.logo);
+            const logoSrc = mediaSrc(logo?.url);
+            if (!logoSrc) return null;
+            const image = (
+              <Image
+                src={logoSrc}
+                alt={logo?.altText ?? item.name}
+                width={200}
+                height={100}
+                className="max-h-16 w-auto object-contain"
+              />
+            );
+            return (
+              <div key={item.id} className="flex items-center justify-center h-full">
+                {item.link ? (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                    {image}
+                  </a>
+                ) : (
+                  image
+                )}
+              </div>
+            );
+          })}
+        </ContentCarousel>
+      ) : (
+        <ul
+          className={cn(
+            "flex flex-wrap items-center",
+            resolveGap(layout?.gap) || "gap-8",
+            resolveJustifyContent(layout?.justifyContent) ||
+              resolveFlexJustify(layout?.textAlign) ||
+              "justify-center",
+          )}
+        >
+          {items.map((item) => {
+            const logo = populated(item.logo);
+            const logoSrc = mediaSrc(logo?.url);
+            if (!logoSrc) return null;
+            const image = (
+              <Image
+                src={logoSrc}
+                alt={logo?.altText ?? item.name}
+                width={200}
+                height={100}
+                className="max-h-16 w-auto object-contain"
+              />
+            );
+            return (
+              <li key={item.id}>
+                {item.link ? (
+                  <a href={item.link} target="_blank" rel="noopener noreferrer" aria-label={item.name}>
+                    {image}
+                  </a>
+                ) : (
+                  image
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </SectionShell>
   );
 }
 
