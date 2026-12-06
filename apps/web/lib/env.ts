@@ -43,9 +43,27 @@ function requirePayloadDatabaseUrl(): string {
 }
 
 function requireServerUrl(): string {
-  const value = requireEnv("NEXT_PUBLIC_SERVER_URL");
+  const raw =
+    process.env.NEXT_PUBLIC_SERVER_URL?.trim() ||
+    (process.env.VERCEL === "1"
+      ? (process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || process.env.VERCEL_URL?.trim())
+      : undefined);
+
+  if (!raw) {
+    throw new Error("Missing required env var: NEXT_PUBLIC_SERVER_URL");
+  }
+
+  const trimmed = raw.replace(/^(['"])(.*)\1$/, "$2").trim();
+  const normalized = /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+
   try {
-    return new URL(value).origin;
+    const parsed = new URL(normalized);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      throw new Error("Unsupported protocol");
+    }
+    return parsed.origin;
   } catch {
     throw new Error("NEXT_PUBLIC_SERVER_URL must be a valid absolute URL");
   }
