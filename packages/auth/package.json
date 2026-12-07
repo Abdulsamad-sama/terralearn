@@ -2,6 +2,27 @@
   "name": "@terralearn/auth",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./permissions": "./src/permissions.ts",
+    "./generators": "./src/generators.ts",
+    "./onboarding": "./src/onboarding.ts",
+    "./parent-linking": "./src/parent-linking.ts",
+    "./learner-management": "./src/learner-management.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@terralearn/db": "workspace:*",
+    "better-auth": "^1.7.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5",
+    "vitest": "^5.0.3"
+  }
 }
-
