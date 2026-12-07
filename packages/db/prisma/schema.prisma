@@ -11,9 +11,300 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
-model LmsHealth {
-  id        Int      @id @default(autoincrement())
-  checkedAt DateTime @default(now())
+// ---------------------------------------------------------------------------
+// Enums (lms schema)
+// ---------------------------------------------------------------------------
 
+enum LmsRole {
+  UNASSIGNED
+  LEARNER
+  PARENT
+  TEACHER
+  SCHOOL_ADMIN
+  PLATFORM_ADMIN
+
+  @@schema("lms")
+}
+
+enum SchoolStatus {
+  ACTIVE
+  SUSPENDED
+  TRIAL
+  CANCELLED
+
+  @@schema("lms")
+}
+
+enum SchoolMembershipRole {
+  TEACHER
+  SCHOOL_ADMIN
+
+  @@schema("lms")
+}
+
+enum ParentLinkStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+
+  @@schema("lms")
+}
+
+enum ParentLinkMethod {
+  REQUEST
+  INVITE_CODE
+
+  @@schema("lms")
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth Core + Username + RateLimit Models (lms schema)
+// ---------------------------------------------------------------------------
+
+model User {
+  id                 String   @id @default(cuid())
+  name               String
+  email              String   @unique
+  emailVerified      Boolean  @default(false)
+  image              String?
+  username           String?  @unique
+  displayUsername    String?
+  role               LmsRole  @default(UNASSIGNED)
+  mustChangePassword Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  sessions           Session[]
+  accounts           Account[]
+  schoolMembership   SchoolMembership?
+  ownedClasses       Class[]
+  learnerProfile     LearnerProfile?    @relation("LearnerUser")
+  createdLearners    LearnerProfile[]   @relation("LearnerCreatedBy")
+  parentLinks        ParentLink[]       @relation("ParentUser")
+  decidedParentLinks ParentLink[]       @relation("ParentLinkDecidedBy")
+  createdInviteCodes ParentInviteCode[] @relation("InviteCodeCreatedBy")
+  usedInviteCodes    ParentInviteCode[] @relation("InviteCodeUsedBy")
+  auditLogs          LmsAuditLog[]
+
+  @@map("user")
+  @@schema("lms")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+  @@schema("lms")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+  @@schema("lms")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+  @@schema("lms")
+}
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+  @@schema("lms")
+}
+
+// ---------------------------------------------------------------------------
+// LMS Domain Models (lms schema)
+// ---------------------------------------------------------------------------
+
+model School {
+  id         String       @id @default(cuid())
+  name       String
+  slug       String       @unique
+  status     SchoolStatus @default(ACTIVE)
+  planEndsAt DateTime?
+  autoRenew  Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  memberships        SchoolMembership[]
+  classes            Class[]
+  learnerEnrollments LearnerSchoolEnrollment[]
+
+  @@schema("lms")
+}
+
+model SchoolMembership {
+  id        String               @id @default(cuid())
+  userId    String               @unique
+  schoolId  String
+  role      SchoolMembershipRole
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  @@index([schoolId])
+  @@schema("lms")
+}
+
+model Class {
+  id             String   @id @default(cuid())
+  name           String
+  ownerTeacherId String
+  schoolId       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ownerTeacher User           @relation(fields: [ownerTeacherId], references: [id], onDelete: Restrict)
+  school       School?        @relation(fields: [schoolId], references: [id], onDelete: SetNull)
+  learners     ClassLearner[]
+
+  @@index([ownerTeacherId])
+  @@index([schoolId])
+  @@schema("lms")
+}
+
+model LearnerProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  learnerCode     String   @unique
+  displayName     String
+  createdByUserId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user              User                      @relation("LearnerUser", fields: [userId], references: [id], onDelete: Cascade)
+  createdBy         User                      @relation("LearnerCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  schoolEnrollments LearnerSchoolEnrollment[]
+  classEnrollments  ClassLearner[]
+  parentLinks       ParentLink[]
+  parentInviteCodes ParentInviteCode[]
+
+  @@index([createdByUserId])
+  @@schema("lms")
+}
+
+model LearnerSchoolEnrollment {
+  id               String    @id @default(cuid())
+  learnerProfileId String
+  schoolId         String
+  joinedAt         DateTime  @default(now())
+  leftAt           DateTime?
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Restrict)
+  school         School         @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+
+  @@index([learnerProfileId])
+  @@index([schoolId])
+  @@schema("lms")
+}
+
+model ClassLearner {
+  id               String    @id @default(cuid())
+  classId          String
+  learnerProfileId String
+  joinedAt         DateTime  @default(now())
+  leftAt           DateTime?
+
+  class          Class          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Restrict)
+
+  @@index([classId])
+  @@index([learnerProfileId])
+  @@schema("lms")
+}
+
+model ParentLink {
+  id               String           @id @default(cuid())
+  parentUserId     String
+  learnerProfileId String
+  status           ParentLinkStatus @default(PENDING)
+  method           ParentLinkMethod
+  decidedByUserId  String?
+  decidedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  parentUser     User           @relation("ParentUser", fields: [parentUserId], references: [id], onDelete: Cascade)
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+  decidedBy      User?          @relation("ParentLinkDecidedBy", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([parentUserId, learnerProfileId])
+  @@index([learnerProfileId])
+  @@schema("lms")
+}
+
+model ParentInviteCode {
+  id               String    @id @default(cuid())
+  learnerProfileId String
+  codeHash         String    @unique
+  expiresAt        DateTime
+  usedAt           DateTime?
+  usedByParentId   String?
+  revokedAt        DateTime?
+  createdByUserId  String
+  createdAt        DateTime  @default(now())
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+  usedByParent   User?          @relation("InviteCodeUsedBy", fields: [usedByParentId], references: [id], onDelete: SetNull)
+  createdBy      User           @relation("InviteCodeCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([learnerProfileId])
+  @@schema("lms")
+}
+
+model LmsAuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  action      String
+  targetType  String
+  targetId    String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId])
+  @@index([targetType, targetId])
   @@schema("lms")
 }

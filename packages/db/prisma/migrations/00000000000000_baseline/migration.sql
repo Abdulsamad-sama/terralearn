@@ -1,0 +1,1 @@
+-- Baseline: Payload CMS owns the public schema; Prisma manages the lms schema only.
