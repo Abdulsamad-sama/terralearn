@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "@terralearn/config/tokens.css";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-paper, #f7f6ef);
+  --foreground: var(--color-ink, #18392d);
 }
 
 @theme inline {
