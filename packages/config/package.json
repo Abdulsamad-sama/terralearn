@@ -2,6 +2,11 @@
   "name": "@terralearn/config",
   "version": "0.1.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": "./src/tokens.ts",
+    "./tokens": "./src/tokens.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./tsconfig.base.json": "./tsconfig.base.json"
+  }
 }
-

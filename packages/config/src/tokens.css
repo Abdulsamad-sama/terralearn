@@ -1,0 +1,36 @@
+@theme inline {
+  --color-paper: #f7f6ef;
+  --color-ink: #18392d;
+  --color-green: #234b38;
+  --color-green-dark: #16392e;
+  --color-lime: #d5e56c;
+  --color-brand-accent: #d5e56c;
+  --color-orange: #d47750;
+  --color-line: #dce1d6;
+  --color-border-muted: #cbd3c7;
+  --color-muted-text: #586a5c;
+  --color-muted: #586a5c;
+  --color-rust: #9a4f35;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-soft: #e9eadb;
+  --color-dark-border: #365447;
+  --color-light-on-dark: #c3d0c3;
+  --color-light-on-dark-muted: #bec9ba;
+  --color-placeholder-hero: #cbd6af;
+  --color-placeholder-card: #d0d9be;
+  --color-heading-accent: #73805c;
+  --color-tint-newsletter: #e4e8d7;
+  --color-tint-programs: #e9eadb;
+  --color-tint-feature: #ebecdf;
+  --color-tint-ticker: #e8e9d7;
+  --color-tint-note: #eff0e5;
+  --color-tint-success: #e8eadb;
+
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
+
+  --radius-tl: 22px;
+  --radius-input: 0.8125rem;
+}
