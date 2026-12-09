@@ -49,7 +49,7 @@ import {
   redeemParentInviteCode,
   requestParentLinkByCode,
 } from "../parent-linking";
-import { hashInviteCode } from "../generators";
+import { hashInviteCode } from "@terralearn/auth";
 
 describe("parent linking state machine", () => {
   beforeEach(() => {

@@ -8,9 +8,7 @@
     "./client": "./src/client.ts",
     "./permissions": "./src/permissions.ts",
     "./generators": "./src/generators.ts",
-    "./onboarding": "./src/onboarding.ts",
-    "./parent-linking": "./src/parent-linking.ts",
-    "./learner-management": "./src/learner-management.ts"
+    "./onboarding": "./src/onboarding.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -1,7 +1,5 @@
-import { hashPassword } from "better-auth/crypto";
 import { prisma } from "@terralearn/db";
-import { generateTempPassword } from "./generators";
-import { can, type LmsActor } from "./permissions";
+import { can, generateTempPassword, hashPassword, type LmsActor } from "@terralearn/auth";
 
 export interface ResetLearnerPasswordResult {
   learnerProfileId: string;

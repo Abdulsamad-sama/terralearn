@@ -1,7 +1,12 @@
 import { prisma, type ParentLinkStatus } from "@terralearn/db";
-import { generateParentInviteCode, hashInviteCode } from "./generators";
-import { can, type LmsActor } from "./permissions";
-import { checkLmsRateLimit, RateLimitExceededError } from "./rate-limit";
+import {
+  can,
+  checkLmsRateLimit,
+  generateParentInviteCode,
+  hashInviteCode,
+  RateLimitExceededError,
+  type LmsActor,
+} from "@terralearn/auth";
 
 const GENERIC_LINK_REQUEST_RESPONSE = {
   ok: true as const,

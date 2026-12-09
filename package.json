@@ -10,7 +10,7 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "test": "pnpm --filter @terralearn/web test && pnpm --filter @terralearn/auth test",
+    "test": "pnpm --filter @terralearn/web test && pnpm --filter @terralearn/auth test && pnpm --filter @terralearn/lms test",
     "db:generate": "pnpm --filter @terralearn/db db:generate",
     "db:migrate:dev": "pnpm --filter @terralearn/db db:migrate:dev",
     "db:migrate:deploy": "pnpm --filter @terralearn/db db:migrate:deploy",
