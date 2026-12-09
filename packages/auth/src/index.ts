@@ -1,3 +1,4 @@
+export { toNextJsHandler } from "better-auth/next-js";
 export { auth, type LmsAuth } from "./auth";
 export { can, type LmsActor, type LmsAction, type LmsResource } from "./permissions";
 export {

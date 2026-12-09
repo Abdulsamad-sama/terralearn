@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@terralearn/auth": "workspace:*",
     "@terralearn/config": "workspace:*",
     "@terralearn/db": "workspace:*",
     "next": "16.5.0",
