@@ -3,10 +3,12 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins/username";
 import { prisma } from "@terralearn/db";
+import { getSignInIpRateLimitMax } from "./sign-in-throttle";
 
 const cookieDomain = process.env.COOKIE_DOMAIN?.trim() || undefined;
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || undefined;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() || undefined;
+const signInIpRateLimitMax = getSignInIpRateLimitMax();
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL?.trim() || "http://localhost:3001",
@@ -85,10 +87,10 @@ export const auth = betterAuth({
     enabled: true,
     storage: "database",
     window: 60,
-    max: 100,
+    max: Math.max(100, signInIpRateLimitMax),
     customRules: {
-      "/sign-in/email": { window: 60, max: 10 },
-      "/sign-in/username": { window: 60, max: 10 },
+      "/sign-in/email": { window: 60, max: signInIpRateLimitMax },
+      "/sign-in/username": { window: 60, max: signInIpRateLimitMax },
       "/request-password-reset": { window: 300, max: 5 },
       "/reset-password": { window: 300, max: 5 },
       "/parent-link/*": { window: 300, max: 10 },
