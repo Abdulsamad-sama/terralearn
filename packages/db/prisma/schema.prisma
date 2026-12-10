@@ -83,9 +83,11 @@ model User {
   createdLearners    LearnerProfile[]   @relation("LearnerCreatedBy")
   parentLinks        ParentLink[]       @relation("ParentUser")
   decidedParentLinks ParentLink[]       @relation("ParentLinkDecidedBy")
-  createdInviteCodes ParentInviteCode[] @relation("InviteCodeCreatedBy")
-  usedInviteCodes    ParentInviteCode[] @relation("InviteCodeUsedBy")
-  auditLogs          LmsAuditLog[]
+  createdInviteCodes    ParentInviteCode[]    @relation("InviteCodeCreatedBy")
+  usedInviteCodes       ParentInviteCode[]    @relation("InviteCodeUsedBy")
+  createdTeacherInvites SchoolTeacherInvite[] @relation("TeacherInviteCreatedBy")
+  usedTeacherInvites    SchoolTeacherInvite[] @relation("TeacherInviteUsedBy")
+  auditLogs             LmsAuditLog[]
 
   @@map("user")
   @@schema("lms")
@@ -168,6 +170,7 @@ model School {
   memberships        SchoolMembership[]
   classes            Class[]
   learnerEnrollments LearnerSchoolEnrollment[]
+  teacherInvites     SchoolTeacherInvite[]
 
   @@schema("lms")
 }
@@ -188,12 +191,13 @@ model SchoolMembership {
 }
 
 model Class {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   name           String
   ownerTeacherId String
   schoolId       String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  archivedAt     DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   ownerTeacher User           @relation(fields: [ownerTeacherId], references: [id], onDelete: Restrict)
   school       School?        @relation(fields: [schoolId], references: [id], onDelete: SetNull)
@@ -210,6 +214,8 @@ model LearnerProfile {
   learnerCode     String   @unique
   displayName     String
   createdByUserId String
+  importKey       String?
+  importRowIndex  Int?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -220,6 +226,7 @@ model LearnerProfile {
   parentLinks       ParentLink[]
   parentInviteCodes ParentInviteCode[]
 
+  @@unique([importKey, importRowIndex])
   @@index([createdByUserId])
   @@schema("lms")
 }
@@ -290,6 +297,25 @@ model ParentInviteCode {
   createdBy      User           @relation("InviteCodeCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([learnerProfileId])
+  @@schema("lms")
+}
+
+model SchoolTeacherInvite {
+  id              String    @id @default(cuid())
+  schoolId        String
+  codeHash        String    @unique
+  expiresAt       DateTime
+  usedAt          DateTime?
+  usedByUserId    String?
+  revokedAt       DateTime?
+  createdByUserId String
+  createdAt       DateTime  @default(now())
+
+  school       School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  usedByUser   User?  @relation("TeacherInviteUsedBy", fields: [usedByUserId], references: [id], onDelete: SetNull)
+  createdBy    User   @relation("TeacherInviteCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([schoolId])
   @@schema("lms")
 }
 
