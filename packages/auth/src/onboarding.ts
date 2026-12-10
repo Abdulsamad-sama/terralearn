@@ -1,4 +1,4 @@
-import { prisma, type LmsRole } from "@terralearn/db";
+import { prisma, type LmsRole, type OrganizationType } from "@terralearn/db";
 import { generateUniqueLearnerCode } from "./generators";
 
 export type SelfServiceRole = "LEARNER" | "PARENT" | "TEACHER" | "SCHOOL_ADMIN";
@@ -16,6 +16,9 @@ export interface OnboardUserInput {
   displayName?: string;
   schoolName?: string;
   schoolSlug?: string;
+  organizationName?: string;
+  organizationSlug?: string;
+  organizationType?: OrganizationType;
 }
 
 function deriveSchoolSlug(name: string): string {
@@ -54,12 +57,14 @@ export async function onboardUser(input: OnboardUserInput) {
     }
 
     if (input.role === "SCHOOL_ADMIN") {
-      const schoolName = input.schoolName?.trim();
-      if (!schoolName) {
-        throw new Error("School name is required for school administrator onboarding.");
+      const organizationName = (input.organizationName ?? input.schoolName)?.trim();
+      if (!organizationName) {
+        throw new Error("Organization name is required for organization administrator onboarding.");
       }
 
-      const baseSlug = deriveSchoolSlug(input.schoolSlug?.trim() || schoolName);
+      const baseSlug = deriveSchoolSlug(
+        (input.organizationSlug ?? input.schoolSlug)?.trim() || organizationName,
+      );
       let slug = baseSlug;
       let suffix = 2;
       while (await tx.school.findUnique({ where: { slug }, select: { id: true } })) {
@@ -69,8 +74,9 @@ export async function onboardUser(input: OnboardUserInput) {
 
       const school = await tx.school.create({
         data: {
-          name: schoolName,
+          name: organizationName,
           slug,
+          type: input.organizationType ?? "SCHOOL",
           status: "ACTIVE",
         },
       });

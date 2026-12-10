@@ -2,9 +2,13 @@ export { loadLmsActor } from "./actor";
 export {
   isTeacherInviteRedeemable,
   createSchoolTeacherInvite,
+  createSchoolTeacherInvite as createOrganizationTeacherInvite,
   revokeSchoolTeacherInvite,
+  revokeSchoolTeacherInvite as revokeOrganizationTeacherInvite,
   redeemSchoolTeacherInvite,
+  redeemSchoolTeacherInvite as redeemOrganizationTeacherInvite,
   removeTeacherFromSchool,
+  removeTeacherFromSchool as removeTeacherFromOrganization,
 } from "./school-membership";
 export {
   createClass,
@@ -19,6 +23,7 @@ export {
   moveLearnerBetweenClasses,
   removeLearnerFromClass,
   endLearnerSchoolEnrollment,
+  endLearnerSchoolEnrollment as endLearnerOrganizationEnrollment,
   resetLearnerPassword,
   type ResetLearnerPasswordResult,
   type AddLearnerResult,

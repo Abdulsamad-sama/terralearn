@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { LmsActor } from "@terralearn/auth";
-import { hashInviteCode } from "@terralearn/auth";
+import { can, hashInviteCode, type LmsActor } from "@terralearn/auth";
 
 const { mockPrisma } = vi.hoisted(() => {
   const rateLimit = {
@@ -72,6 +71,11 @@ vi.mock("@terralearn/db", () => ({
   prisma: mockPrisma,
 }));
 
+import {
+  createOrganizationTeacherInvite,
+  endLearnerOrganizationEnrollment,
+  redeemOrganizationTeacherInvite,
+} from "../index";
 import {
   redeemSchoolTeacherInvite,
   removeTeacherFromSchool,
@@ -310,6 +314,169 @@ describe("school membership, class management, and learner lifecycle", () => {
       expect.objectContaining({
         where: expect.objectContaining({ learnerProfileId: "lp-1", schoolId: "school-1", leftAt: null }),
         data: expect.objectContaining({ leftAt: expect.any(Date) }),
+      }),
+    );
+  });
+});
+
+describe("NGO organization equivalence", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockPrisma.rateLimit.findUnique.mockResolvedValue(null);
+    mockPrisma.rateLimit.upsert.mockResolvedValue({ count: 1 });
+  });
+
+  it("treats an NGO identically to a school for all permission checks", () => {
+    const ngoOrgId = "ngo-org-1";
+    const otherOrgId = "school-other";
+
+    // Both SCHOOL and NGO organizations use the same SchoolMembership/LmsActor model
+    const ngoAdmin: LmsActor = {
+      id: "ngo-admin-1",
+      role: "SCHOOL_ADMIN",
+      schoolMembership: { schoolId: ngoOrgId, role: "SCHOOL_ADMIN" },
+      ownedClassIds: [],
+    };
+    const ngoTeacher: LmsActor = {
+      id: "ngo-teacher-1",
+      role: "TEACHER",
+      schoolMembership: { schoolId: ngoOrgId, role: "TEACHER" },
+      ownedClassIds: ["cohort-1"],
+    };
+
+    // Organization & member management
+    expect(can(ngoAdmin, "manage_members", { type: "school_membership", schoolId: ngoOrgId })).toBe(true);
+    expect(can(ngoAdmin, "manage_members", { type: "school_membership", schoolId: otherOrgId })).toBe(false);
+    expect(can(ngoTeacher, "manage_members", { type: "school_membership", schoolId: ngoOrgId })).toBe(false);
+
+    // Generic Class/Cohort management
+    expect(
+      can(ngoAdmin, "update", {
+        type: "class",
+        classId: "cohort-1",
+        ownerTeacherId: ngoTeacher.id,
+        schoolId: ngoOrgId,
+      }),
+    ).toBe(true);
+    expect(
+      can(ngoAdmin, "update", {
+        type: "class",
+        classId: "cohort-other",
+        ownerTeacherId: "other-teacher",
+        schoolId: otherOrgId,
+      }),
+    ).toBe(false);
+    expect(
+      can(ngoTeacher, "update", {
+        type: "class",
+        classId: "cohort-1",
+        ownerTeacherId: ngoTeacher.id,
+        schoolId: ngoOrgId,
+      }),
+    ).toBe(true);
+    expect(
+      can(ngoTeacher, "update", {
+        type: "class",
+        classId: "cohort-2",
+        ownerTeacherId: "another-teacher",
+        schoolId: ngoOrgId,
+      }),
+    ).toBe(false);
+
+    // Learner & password management
+    expect(
+      can(ngoAdmin, "reset_password", {
+        type: "learner",
+        learnerProfileId: "lp-ngo-1",
+        schoolId: ngoOrgId,
+        classIds: ["cohort-1"],
+      }),
+    ).toBe(true);
+    expect(
+      can(ngoTeacher, "reset_password", {
+        type: "learner",
+        learnerProfileId: "lp-ngo-1",
+        schoolId: ngoOrgId,
+        classIds: ["cohort-1"],
+      }),
+    ).toBe(true);
+    expect(
+      can(ngoTeacher, "reset_password", {
+        type: "learner",
+        learnerProfileId: "lp-other",
+        schoolId: otherOrgId,
+        classIds: ["other-class"],
+      }),
+    ).toBe(false);
+
+    // LMS roles cannot touch CMS/Payload
+    expect(can(ngoAdmin, "read", { type: "cms" })).toBe(false);
+    expect(can(ngoTeacher, "read", { type: "cms" })).toBe(false);
+  });
+
+  it("supports organization-named invite and enrollment flows for NGOs", async () => {
+    const ngoAdmin: LmsActor = {
+      id: "ngo-admin-1",
+      role: "SCHOOL_ADMIN",
+      schoolMembership: { schoolId: "ngo-org-1", role: "SCHOOL_ADMIN" },
+      ownedClassIds: [],
+    };
+    const independentFacilitator: LmsActor = {
+      id: "facilitator-1",
+      role: "TEACHER",
+      schoolMembership: null,
+      ownedClassIds: ["cohort-ind-1"],
+    };
+
+    mockPrisma.schoolTeacherInvite.create.mockResolvedValue({
+      id: "ngo-inv-1",
+      schoolId: "ngo-org-1",
+      expiresAt: new Date(Date.now() + 3600_000),
+    });
+
+    const invite = await createOrganizationTeacherInvite({
+      actor: ngoAdmin,
+      schoolId: "ngo-org-1",
+    });
+    expect(invite.id).toBe("ngo-inv-1");
+    expect(invite.code).toBeTruthy();
+
+    mockPrisma.schoolTeacherInvite.findUnique.mockResolvedValue({
+      id: "ngo-inv-1",
+      schoolId: "ngo-org-1",
+      codeHash: hashInviteCode(invite.code),
+      expiresAt: new Date(Date.now() + 3600_000),
+      usedAt: null,
+      revokedAt: null,
+    });
+    mockPrisma.schoolMembership.findUnique.mockResolvedValue(null);
+    mockPrisma.schoolMembership.create.mockResolvedValue({
+      id: "ngo-mem-1",
+      userId: independentFacilitator.id,
+      schoolId: "ngo-org-1",
+      role: "TEACHER",
+    });
+    mockPrisma.class.findMany.mockResolvedValue([]);
+
+    const membership = await redeemOrganizationTeacherInvite({
+      actor: independentFacilitator,
+      code: invite.code,
+    });
+    expect(membership.schoolId).toBe("ngo-org-1");
+
+    mockPrisma.learnerSchoolEnrollment.updateMany.mockResolvedValue({ count: 1 });
+    await endLearnerOrganizationEnrollment({
+      actor: ngoAdmin,
+      learnerProfileId: "lp-ngo-1",
+      schoolId: "ngo-org-1",
+    });
+    expect(mockPrisma.learnerSchoolEnrollment.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          learnerProfileId: "lp-ngo-1",
+          schoolId: "ngo-org-1",
+          leftAt: null,
+        }),
       }),
     );
   });

@@ -1,3 +1,9 @@
+-- CreateEnum
+CREATE TYPE "lms"."OrganizationType" AS ENUM ('SCHOOL', 'NGO');
+
+-- AlterTable
+ALTER TABLE "lms"."School" ADD COLUMN     "type" "lms"."OrganizationType" NOT NULL DEFAULT 'SCHOOL';
+
 -- AlterTable
 ALTER TABLE "lms"."Class" ADD COLUMN     "archivedAt" TIMESTAMP(3);
 

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import {
   addLearner,
+  endLearnerOrganizationEnrollment,
   endLearnerSchoolEnrollment,
   moveLearnerBetweenClasses,
   removeLearnerFromClass,
@@ -33,6 +34,11 @@ const removeLearnerSchema = z.object({
 const endEnrollmentSchema = z.object({
   learnerProfileId: z.string().trim().min(1, "Learner profile ID is required."),
   schoolId: z.string().trim().min(1, "School ID is required."),
+});
+
+const endOrgEnrollmentSchema = z.object({
+  learnerProfileId: z.string().trim().min(1, "Learner profile ID is required."),
+  organizationId: z.string().trim().min(1, "Organization ID is required."),
 });
 
 const resetPasswordSchema = z.object({
@@ -101,6 +107,27 @@ export async function endLearnerSchoolEnrollmentAction(
   try {
     const actor = await requireLmsActor();
     const data = await endLearnerSchoolEnrollment({ actor, ...parsed.data });
+    return { ok: true, data };
+  } catch (err) {
+    return toActionError(err);
+  }
+}
+
+export async function endLearnerOrganizationEnrollmentAction(
+  input: z.input<typeof endOrgEnrollmentSchema>,
+): Promise<ActionResult<Awaited<ReturnType<typeof endLearnerOrganizationEnrollment>>>> {
+  const parsed = endOrgEnrollmentSchema.safeParse(input);
+  if (!parsed.success) {
+    return validationError(parsed.error.issues[0]?.message ?? "Invalid input.");
+  }
+
+  try {
+    const actor = await requireLmsActor();
+    const data = await endLearnerOrganizationEnrollment({
+      actor,
+      learnerProfileId: parsed.data.learnerProfileId,
+      schoolId: parsed.data.organizationId,
+    });
     return { ok: true, data };
   } catch (err) {
     return toActionError(err);
