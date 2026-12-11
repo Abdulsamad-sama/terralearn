@@ -1,12 +1,11 @@
 # TerraLearn — AGENTS.md
 
 ## Purpose & Scope Guardrail
-
-This is the authoritative engineering and AI-coding-agent guide for TerraLearn.
-
-TerraLearn is an environmental education and storytelling platform operating from Nigeria, initially serving young people aged 5–17 while also supporting parents, teachers, schools, NGOs, government organizations, donors, and partners.
-
-The product should feel warm, youthful, visual, African-contextual, accessible, and credible without becoming corporate or childish.
+### Scope
+TerraLearn is two products in one repo.
+- apps/web (V1): content platform + CMS on Payload. The V1 guardrail applies to apps/web only: no student or school accounts, enrollment, lessons, progress or learning payments there. Payload + Postgres is its sole database and auth platform; legacy Prisma in apps/web is being removed.
+- apps/learn + packages/db, auth, lms (LMS): school, NGO, teacher, learner and parent accounts, courses, lesson progress and reporting. Uses Better Auth and Prisma on the `lms` Postgres schema only. LMS code never touches Payload tables, and apps/web never reads LMS tables. LMS roles and permissions (packages/auth/src/permissions.ts) are separate from CMS roles.
+- Payments, certificates and simulation-style courses stay out of scope until stated.
 
 ### V1 Scope Guardrail
 TerraLearn V1 is a **content platform + CMS**, not an LMS.
@@ -26,7 +25,7 @@ TerraLearn V1 is a **content platform + CMS**, not an LMS.
 
 ## 1. Core Engineering Principles
 
-1. **One function = one job**: Maximum ~40 lines per function. Functions that save must not notify; functions that log in must not send mail or write audit trails inline.
+1. **One job per function**; around 40 lines is a guide, not a limit Functions that save must not notify; functions that log in must not send mail or write audit trails inline.
 2. **Prefer simple, maintainable solutions**: Reuse existing patterns before introducing new ones.
 3. **Keep presentation separate from data & business logic**: Keep business logic out of components.
 4. **Validate untrusted data at system boundaries**: Authoritative validation is server-side via Zod schemas.
@@ -168,7 +167,7 @@ pnpm dev
 A task is complete only when:
 - Requirements are fully implemented.
 - `pnpm typecheck && pnpm test && pnpm build` all pass with zero errors.
-- One function = one job (~40 lines max).
+- ne job per function; around 40 lines is a guide, not a limit.
 - Server-side validation handles untrusted inputs via Zod.
 - Error handling distinguishes "not found" (`null`) from "database failure" (`ContentUnavailableError`).
 - CMS-fixable items (missing copy, content) are logged to `docs/blockers.md` rather than halting progress or adding hard-coded fallbacks.
@@ -190,3 +189,4 @@ Key rules:
 - Include data backfills inside migrations (e.g., creating version rows when enabling drafts).
 - PostgreSQL cannot use a newly added enum value in the same transaction that added it.
 - Run `pnpm migrate:check` to detect unapplied migrations or dev-mode markers (`batch = -1`).
+- LMS migrations go through Prisma in packages/db and follow the same rules: rehearse on a throwaway Neon branch of production, back up first, expand before contract.

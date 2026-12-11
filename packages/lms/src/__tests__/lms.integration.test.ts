@@ -14,3 +14,4 @@ describe.skipIf(!shouldRunIntegration)("LMS Phase 3 database integration", () =>
     expect(typeof learnerCount).toBe("number");
   });
 });
+

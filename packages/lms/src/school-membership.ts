@@ -311,3 +311,4 @@ export async function removeTeacherFromSchool(args: {
     return { removed: true as const, teacherUserId: args.teacherUserId };
   });
 }
+

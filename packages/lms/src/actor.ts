@@ -57,3 +57,4 @@ export async function loadLmsActor(userId: string): Promise<LmsActor | null> {
     approvedParentLearnerIds: user.parentLinks.map((p) => p.learnerProfileId),
   };
 }
+
