@@ -17,8 +17,14 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/cn";
 
 const DEFAULT_NAVIGATION: NavigationData = {
-  headerItems: [],
-  cta: { label: "Get involved", url: "/get-involved" },
+  headerItems: [
+    { label: "How it works", url: "/about" },
+    { label: "Explore STEM", url: "/courses" },
+    { label: "Pricing", url: "/pricing" },
+    { label: "SDG stories", url: "/explore" },
+    { label: "For schools", url: "/partners" },
+  ],
+  cta: { label: "Get started", url: "/get-involved" },
   footerLinks: [],
 };
 
@@ -57,18 +63,18 @@ export default function Header({
               />
             ) : (
               <Image
-                src="/assets/logo.png"
+                src="/terralearn-logo-transparent.png"
                 alt={settings.siteName}
-                width={320}
-                height={85}
-                className="h-8 md:h-10 w-auto"
+                width={220}
+                height={48}
+                className="h-9 md:h-10 w-auto object-contain"
                 priority
               />
             )}
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex gap-6 items-center flex-1 justify-end">
+          <nav aria-label="Main navigation" className="hidden lg:flex gap-7 items-center flex-1 justify-end">
             {navigation.headerItems.map((item) => {
               const isActive = pathname === item.url || pathname.startsWith(`${item.url}/`);
               return (
@@ -77,8 +83,8 @@ export default function Header({
                   href={item.url}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "text-sm font-bold transition-colors min-h-[44px] flex items-center px-1",
-                    isActive ? "text-primary font-black" : "text-muted hover:text-ink"
+                    "text-[13px] font-semibold transition-colors min-h-[44px] flex items-center px-1",
+                    isActive ? "text-teal font-bold" : "text-ink hover:text-teal"
                   )}
                 >
                   {item.label}
@@ -89,10 +95,11 @@ export default function Header({
               href={navigation.cta.url}
               className={buttonVariants({
                 variant: "default",
-                className: "rounded-full px-5 py-2.5 font-bold text-sm ml-2",
+                className: "rounded-full bg-teal text-paper hover:bg-ink px-5 py-2.5 font-bold text-sm ml-2 gap-2.5 transition-transform hover:-translate-y-0.5",
               })}
             >
               {navigation.cta.label}
+              <span aria-hidden="true" className="text-yellow">↗</span>
             </Link>
           </nav>
 

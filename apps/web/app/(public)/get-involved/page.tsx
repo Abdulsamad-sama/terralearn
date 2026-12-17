@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { GetStartedFlow } from "@/components/get-started-flow";
 import { constructMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
 import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
@@ -31,13 +32,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function GetInvolvedPage() {
-  const page = await getPublishedPageBySlug("get-involved");
+export default async function GetInvolvedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ role?: string }>;
+}) {
+  const [{ role }, page] = await Promise.all([
+    searchParams,
+    getPublishedPageBySlug("get-involved"),
+  ]);
   if (!page) notFound();
   return (
-    <PageSectionRenderer
-      sections={page.sections}
-      fallbackTitle={page.title}
-    />
+    <>
+      <PageSectionRenderer
+        sections={page.sections}
+        fallbackTitle={page.title}
+      />
+      <GetStartedFlow initialRole={role ?? ""} />
+    </>
   );
 }

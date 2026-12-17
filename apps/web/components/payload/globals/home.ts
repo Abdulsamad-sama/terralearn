@@ -1,9 +1,17 @@
-import { APIError, type GlobalBeforeChangeHook, type GlobalConfig } from "payload";
+import { APIError, type GlobalBeforeChangeHook, type GlobalBeforeValidateHook, type GlobalConfig } from "payload";
 import { PageSectionsField } from "@/components/payload/blocks/page-sections";
+import { derivePlainTextSections } from "@/components/payload/blocks/inline-lexical";
 import { env } from "@/lib/env";
 import { createPagePreviewToken } from "@/lib/page-preview";
 import { hasRenderablePageHeading } from "@/components/payload/collections/page-validation";
 import { withPageSectionLabels } from "@/components/payload/blocks/labels";
+
+const deriveHomePlainText: GlobalBeforeValidateHook = ({ data }) => {
+  if (data && Array.isArray(data.sections)) {
+    data.sections = derivePlainTextSections(data.sections);
+  }
+  return data;
+};
 
 const requireHomeHeading: GlobalBeforeChangeHook = ({ data, originalDoc }) => {
   if (Array.isArray(data.sections)) data.sections = withPageSectionLabels(data.sections);
@@ -19,7 +27,7 @@ export const Home: GlobalConfig = {
   slug: "home",
   label: "Home",
   versions: { drafts: { autosave: false } },
-  hooks: { beforeChange: [requireHomeHeading] },
+  hooks: { beforeValidate: [deriveHomePlainText], beforeChange: [requireHomeHeading] },
   admin: {
     group: "Content Manager",
     preview: (_data, { req }) => {

@@ -47,7 +47,7 @@ describe("navigation repository", () => {
     } as never);
 
     const result = await getNavigation();
-    expect(result.cta.label).toBe("Get involved");
+    expect(result.cta.label).toBe("Get started");
     expect(result.cta.url).toBe("/get-involved");
   });
 });

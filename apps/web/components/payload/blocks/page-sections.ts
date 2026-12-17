@@ -5,16 +5,72 @@ import {
   ItalicFeature,
   LinkFeature,
   OrderedListFeature,
+  TextStateFeature,
+  UnderlineFeature,
   UnorderedListFeature,
   lexicalEditor,
 } from "@payloadcms/richtext-lexical";
 import type { Block, Field } from "payload";
 import { backgroundField } from "@/components/payload/blocks/background-fields";
 import { layoutField } from "@/components/payload/blocks/layout-fields";
+import { inlineRichTextEditor, sharedTextStateConfig } from "@/components/payload/blocks/inline-lexical";
 import { safePageLink } from "@/components/payload/blocks/validation";
 
 function blockThumbnail(slug: string, label: string) {
   return { url: `/admin/blocks/${slug}.svg`, alt: `${label} section preview` };
+}
+
+function dividerField(): Field {
+  return {
+    name: "divider",
+    label: "Wave divider",
+    type: "group",
+    admin: {
+      description: "Optional fixed-shape wave divider at the top or bottom of this section.",
+    },
+    fields: [
+      {
+        name: "position",
+        label: "Show wave divider",
+        type: "select",
+        defaultValue: "none",
+        options: [
+          { label: "None", value: "none" },
+          { label: "Bottom wave", value: "bottom" },
+          { label: "Top wave", value: "top" },
+        ],
+      },
+      {
+        name: "colour",
+        label: "Wave colour",
+        type: "select",
+        defaultValue: "auto",
+        admin: {
+          condition: (_data, siblingData) =>
+            siblingData?.position === "bottom" || siblingData?.position === "top",
+        },
+        options: [
+          { label: "Auto (match neighbouring section)", value: "auto" },
+          { label: "Sky (#e7f5f6)", value: "sky" },
+          { label: "Paper (#fffdf7)", value: "paper" },
+          { label: "Teal (#087d78)", value: "teal" },
+          { label: "Yellow (#f6c94c)", value: "yellow" },
+          { label: "Mint (#cce7d2)", value: "mint" },
+          { label: "Ink (#15353b)", value: "ink" },
+        ],
+      },
+      {
+        name: "flip",
+        label: "Flip wave vertically",
+        type: "checkbox",
+        defaultValue: false,
+        admin: {
+          condition: (_data, siblingData) =>
+            siblingData?.position === "bottom" || siblingData?.position === "top",
+        },
+      },
+    ],
+  };
 }
 
 function sectionBlock(
@@ -44,6 +100,7 @@ function sectionBlock(
         },
       },
       ...fields,
+      dividerField(),
       backgroundField(),
     ],
   };
@@ -54,6 +111,8 @@ export const pageRichTextEditor = lexicalEditor({
     HeadingFeature({ enabledHeadingSizes: ["h2", "h3", "h4"] }),
     BoldFeature(),
     ItalicFeature(),
+    UnderlineFeature(),
+    TextStateFeature({ state: sharedTextStateConfig }),
     OrderedListFeature(),
     UnorderedListFeature(),
     BlockquoteFeature(),
@@ -160,8 +219,12 @@ export const mediaImage: Field = {
 export const PageSectionBlocks: Block[] = [
   sectionBlock("hero", "Hero", "Lead with the page's main message and calls to action.", [
     { name: "eyebrow", type: "text", maxLength: 80, admin: { placeholder: "e.g. Environmental education through stories" } },
-    { name: "heading", type: "text", required: true, maxLength: 120, admin: { placeholder: "The page's main message" } },
-    { name: "subheading", type: "textarea", required: true, maxLength: 400, admin: { placeholder: "Add a short, welcoming explanation.", rows: 3 } },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { hidden: true } },
+    { name: "subheadingRich", label: "Subheading", type: "richText", editor: inlineRichTextEditor },
+    { name: "subheading", type: "textarea", required: true, maxLength: 400, admin: { hidden: true } },
+    { name: "noteRich", label: "Hero note", type: "richText", editor: inlineRichTextEditor },
+    { name: "note", type: "text", maxLength: 140, admin: { hidden: true } },
     { name: "primaryLink", type: "group", fields: linkFields },
     { name: "secondaryLink", type: "group", fields: linkFields },
     mediaImage,
@@ -272,10 +335,201 @@ export const PageSectionBlocks: Block[] = [
     layoutField({ textAlign: true, width: true, padding: true }),
   ]),
   sectionBlock("ctaBanner", "Call to action banner", "Close a page with one clear next step.", [
-    { name: "heading", type: "text", required: true, maxLength: 120 },
-    { name: "text", type: "textarea", required: true, maxLength: 300 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 120, admin: { hidden: true } },
+    { name: "textRich", label: "Text", type: "richText", editor: inlineRichTextEditor },
+    { name: "text", type: "textarea", required: true, maxLength: 300, admin: { hidden: true } },
     { name: "link", type: "group", fields: linkFields },
     layoutField({ textAlign: true, width: true, padding: true }),
+  ]),
+  sectionBlock("marquee", "Ticker strip", "Highlight short keywords across a coloured band.", [
+    { name: "separator", type: "text", defaultValue: "✳", maxLength: 8 },
+    {
+      name: "items",
+      type: "array",
+      minRows: 2,
+      maxRows: 12,
+      fields: [{ name: "text", type: "text", required: true, maxLength: 40 }],
+    },
+    layoutField({ width: true, padding: true }),
+  ]),
+  sectionBlock("stepsGrid", "Steps & feature cards", "Show numbered cards (e.g. See it / Try it / Get it).", [
+    { name: "eyebrow", type: "text", maxLength: 80 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 140, admin: { hidden: true } },
+    { name: "descriptionRich", label: "Description", type: "richText", editor: inlineRichTextEditor },
+    { name: "description", type: "textarea", maxLength: 400, admin: { hidden: true } },
+    {
+      name: "cards",
+      type: "array",
+      minRows: 1,
+      maxRows: 6,
+      fields: [
+        { name: "number", type: "text", maxLength: 12, admin: { placeholder: "01" } },
+        { name: "titleRich", label: "Title", type: "richText", editor: inlineRichTextEditor },
+        { name: "title", type: "text", required: true, maxLength: 100, admin: { hidden: true } },
+        { name: "descriptionRich", label: "Description", type: "richText", editor: inlineRichTextEditor },
+        { name: "description", type: "textarea", required: true, maxLength: 320, admin: { hidden: true } },
+        {
+          name: "tone",
+          type: "select",
+          defaultValue: "sky",
+          options: [
+            { label: "Sky", value: "sky" },
+            { label: "Yellow", value: "yellow" },
+            { label: "Green", value: "green" },
+            { label: "Coral", value: "coral" },
+            { label: "Lilac", value: "lilac" },
+          ],
+        },
+        { name: "link", type: "group", fields: optionalLinkFields },
+      ],
+    },
+    layoutField({ headerLayout: true, columns: true, spacing: true, width: true, padding: true }),
+  ]),
+  sectionBlock("subjectsList", "Subjects & feature list", "Pair a heading and CTA with a bordered list of items.", [
+    { name: "eyebrow", type: "text", maxLength: 80 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 140, admin: { hidden: true } },
+    { name: "descriptionRich", label: "Intro", type: "richText", editor: inlineRichTextEditor },
+    { name: "description", type: "textarea", maxLength: 400, admin: { hidden: true } },
+    { name: "cta", type: "group", fields: optionalLinkFields },
+    {
+      name: "items",
+      type: "array",
+      minRows: 1,
+      maxRows: 10,
+      fields: [
+        { name: "symbol", type: "text", maxLength: 4, defaultValue: "+" },
+        {
+          name: "tone",
+          type: "select",
+          defaultValue: "paper",
+          options: [
+            { label: "Paper", value: "paper" },
+            { label: "Yellow", value: "yellow" },
+            { label: "Orange", value: "orange" },
+            { label: "Mint", value: "mint" },
+          ],
+        },
+        { name: "title", type: "text", required: true, maxLength: 80 },
+        { name: "subtitle", type: "text", maxLength: 160 },
+        { name: "url", type: "text", maxLength: 2048, validate: safePageLink },
+      ],
+    },
+    layoutField({ direction: true, spacing: true, width: true, padding: true }),
+  ]),
+  sectionBlock("mascotGrid", "Team & mascot cards", "Showcase characters or team cards with subject badges.", [
+    { name: "eyebrow", type: "text", maxLength: 80 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 140, admin: { hidden: true } },
+    { name: "descriptionRich", label: "Description", type: "richText", editor: inlineRichTextEditor },
+    { name: "description", type: "textarea", maxLength: 400, admin: { hidden: true } },
+    {
+      name: "cards",
+      type: "array",
+      minRows: 1,
+      maxRows: 8,
+      fields: [
+        { name: "nameRich", label: "Name", type: "richText", editor: inlineRichTextEditor },
+        { name: "name", type: "text", required: true, maxLength: 60, admin: { hidden: true } },
+        { name: "roleRich", label: "Role", type: "richText", editor: inlineRichTextEditor },
+        { name: "role", type: "text", required: true, maxLength: 120, admin: { hidden: true } },
+        { name: "subject", type: "text", maxLength: 40 },
+        { name: "action", type: "text", maxLength: 100 },
+        {
+          name: "tone",
+          type: "select",
+          defaultValue: "sky",
+          options: [
+            { label: "Sky", value: "sky" },
+            { label: "Yellow", value: "yellow" },
+            { label: "Coral", value: "coral" },
+            { label: "Green", value: "green" },
+            { label: "Lilac", value: "lilac" },
+          ],
+        },
+        { name: "image", type: "upload", relationTo: "media" },
+        {
+          name: "mascotAsset",
+          type: "select",
+          admin: { description: "Optional built-in mascot illustration if no image is uploaded." },
+          options: [
+            { label: "Damy", value: "/mascots/damy.png" },
+            { label: "Ayo", value: "/mascots/ayo.png" },
+            { label: "Keny", value: "/mascots/keny.png" },
+            { label: "Nini", value: "/mascots/nini.png" },
+            { label: "Taiwo", value: "/mascots/taiwo.png" },
+          ],
+        },
+      ],
+    },
+    layoutField({ headerLayout: true, columns: true, spacing: true, width: true, padding: true }),
+  ]),
+  sectionBlock("pathwayCards", "Audience pathway cards", "Show role cards (Student/Parent, Teacher, School, NGO).", [
+    { name: "eyebrow", type: "text", maxLength: 80 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", required: true, maxLength: 140, admin: { hidden: true } },
+    { name: "descriptionRich", label: "Description", type: "richText", editor: inlineRichTextEditor },
+    { name: "description", type: "textarea", maxLength: 400, admin: { hidden: true } },
+    { name: "footnote", type: "text", maxLength: 240 },
+    {
+      name: "cards",
+      type: "array",
+      minRows: 1,
+      maxRows: 6,
+      fields: [
+        { name: "titleRich", label: "Title", type: "richText", editor: inlineRichTextEditor },
+        { name: "title", type: "text", required: true, maxLength: 80, admin: { hidden: true } },
+        { name: "descriptionRich", label: "Text", type: "richText", editor: inlineRichTextEditor },
+        { name: "description", type: "textarea", required: true, maxLength: 200, admin: { hidden: true } },
+        { name: "ctaLabel", type: "text", defaultValue: "Find your path", maxLength: 40 },
+        { name: "url", type: "text", required: true, maxLength: 2048, validate: safePageLink },
+      ],
+    },
+    layoutField({ headerLayout: true, columns: true, spacing: true, width: true, padding: true }),
+  ]),
+  sectionBlock("pricingCards", "Pricing comparison cards", "Display free and upcoming/paid tier cards.", [
+    { name: "eyebrow", type: "text", maxLength: 80 },
+    { name: "headingRich", label: "Heading", type: "richText", editor: inlineRichTextEditor },
+    { name: "heading", type: "text", maxLength: 140, admin: { hidden: true } },
+    { name: "descriptionRich", label: "Description", type: "richText", editor: inlineRichTextEditor },
+    { name: "description", type: "textarea", maxLength: 400, admin: { hidden: true } },
+    { name: "footnote", type: "text", maxLength: 240 },
+    {
+      name: "cards",
+      type: "array",
+      minRows: 1,
+      maxRows: 4,
+      fields: [
+        { name: "eyebrow", type: "text", maxLength: 60 },
+        { name: "titleRich", label: "Plan name", type: "richText", editor: inlineRichTextEditor },
+        { name: "title", type: "text", required: true, maxLength: 80, admin: { hidden: true } },
+        { name: "descriptionRich", label: "Plan description", type: "richText", editor: inlineRichTextEditor },
+        { name: "description", type: "textarea", required: true, maxLength: 260, admin: { hidden: true } },
+        { name: "priceLabel", type: "text", required: true, maxLength: 60, admin: { placeholder: "Free or Coming soon" } },
+        { name: "priceSubtext", type: "text", maxLength: 80 },
+        {
+          name: "features",
+          type: "array",
+          maxRows: 10,
+          fields: [{ name: "text", type: "text", required: true, maxLength: 140 }],
+        },
+        { name: "ctaLabel", type: "text", required: true, maxLength: 50 },
+        { name: "ctaUrl", type: "text", required: true, maxLength: 2048, validate: safePageLink },
+        {
+          name: "tone",
+          type: "select",
+          defaultValue: "paper",
+          options: [
+            { label: "Paper", value: "paper" },
+            { label: "Sky", value: "sky" },
+            { label: "Yellow", value: "yellow" },
+          ],
+        },
+      ],
+    },
+    layoutField({ headerLayout: true, columns: true, spacing: true, width: true, padding: true }),
   ]),
 ];
 

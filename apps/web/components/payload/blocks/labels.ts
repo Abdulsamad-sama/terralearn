@@ -19,6 +19,12 @@ const labels = {
   contactForm: "Contact form",
   comingSoon: "Coming soon",
   ctaBanner: "Call to action banner",
+  marquee: "Ticker strip",
+  stepsGrid: "Steps & feature cards",
+  subjectsList: "Subjects & feature list",
+  mascotGrid: "Team & mascot cards",
+  pathwayCards: "Audience pathway cards",
+  pricingCards: "Pricing comparison cards",
 } satisfies Record<PageBlockType, string>;
 
 export function withPageSectionLabels(sections: Page["sections"]): Page["sections"] {

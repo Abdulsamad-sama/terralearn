@@ -51,22 +51,22 @@ export const BUILT_IN_COLOUR_KEYS: readonly BuiltInColourKey[] = [
 export const DEFAULT_COLOUR_SCHEME: ColourScheme = {
   primary: {
     name: "Primary",
-    hex: "#234b38",
-    description: "Brand forest green",
+    hex: "#087d78",
+    description: "Brand teal",
   },
   secondary: {
     name: "Secondary",
-    hex: "#d5e56c",
-    description: "Brand lime",
+    hex: "#f6c94c",
+    description: "Brand warm yellow",
   },
   accent: {
     name: "Accent",
-    hex: "#d47750",
-    description: "Warm terracotta accent",
+    hex: "#ef744f",
+    description: "Warm coral accent",
   },
   background: {
     name: "Background",
-    hex: "#f7f6ef",
+    hex: "#fffdf7",
     description: "Warm paper page background",
   },
   surface: {
@@ -76,13 +76,13 @@ export const DEFAULT_COLOUR_SCHEME: ColourScheme = {
   },
   darkBackground: {
     name: "Dark Background",
-    hex: "#18392d",
+    hex: "#15353b",
     description: "Deep forest ink background",
   },
   lightBackground: {
     name: "Light Background",
-    hex: "#e9eadb",
-    description: "Soft sage tinted background",
+    hex: "#e7f5f6",
+    description: "Soft sky tinted background",
   },
   customColors: [],
 };

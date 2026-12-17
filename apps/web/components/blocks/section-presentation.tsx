@@ -59,6 +59,24 @@ export function childrenOf(value: unknown): unknown[] {
 
 export type RichTextData = unknown;
 
+const LEXICAL_TEXT_COLORS: Record<string, string> = {
+  teal: "text-teal",
+  yellow: "text-yellow",
+  orange: "text-orange",
+  ink: "text-ink",
+  paper: "text-paper",
+  muted: "text-muted",
+};
+
+const LEXICAL_TEXT_FONTS: Record<string, string> = {
+  serif: "font-serif",
+  sans: "font-sans",
+};
+
+const LEXICAL_TEXT_PRESETS: Record<string, string> = {
+  accentWords: "font-serif italic text-teal",
+};
+
 export function renderRichTextNode(value: unknown, key: string): ReactNode {
   if (!isRecord(value)) return null;
   const nodeType = text(value.type);
@@ -66,10 +84,16 @@ export function renderRichTextNode(value: unknown, key: string): ReactNode {
 
   if (nodeType === "text") {
     const format = typeof value.format === "number" ? value.format : 0;
+    const state = isRecord(value.$) ? value.$ : undefined;
+    const colorClass = state && typeof state.color === "string" ? LEXICAL_TEXT_COLORS[state.color] : undefined;
+    const fontClass = state && typeof state.font === "string" ? LEXICAL_TEXT_FONTS[state.font] : undefined;
+    const presetClass = state && typeof state.preset === "string" ? LEXICAL_TEXT_PRESETS[state.preset] : undefined;
     let node: ReactNode = text(value.text);
     if ((format & 1) !== 0) node = <strong>{node}</strong>;
     if ((format & 2) !== 0) node = <em>{node}</em>;
-    return <span key={key}>{node}</span>;
+    if ((format & 8) !== 0) node = <span className="underline underline-offset-4">{node}</span>;
+    const cls = cn(presetClass, colorClass, fontClass);
+    return <span key={key} className={cls || undefined}>{node}</span>;
   }
   if (nodeType === "heading") {
     const tag = text(value.tag);
@@ -99,6 +123,45 @@ export function renderRichTextNode(value: unknown, key: string): ReactNode {
 export function RichText({ value }: { value: RichTextData }) {
   const root = isRecord(value) ? value.root : undefined;
   return <div className="prose max-w-none">{childrenOf(root).map((node, index) => renderRichTextNode(node, `rich-${index}`))}</div>;
+}
+
+function hasLexicalText(node: unknown): boolean {
+  if (!isRecord(node)) return false;
+  if (typeof node.text === "string" && node.text.trim().length > 0) return true;
+  return childrenOf(node).some(hasLexicalText);
+}
+
+/**
+ * Renders inline Lexical content (bold, italic, underline, font, colour, Accent words preset),
+ * falling back to the plain-text string when no rich-text value is present.
+ */
+export function InlineRichText({
+  value,
+  fallback,
+}: {
+  value?: RichTextData;
+  fallback?: string | null;
+}) {
+  const root = isRecord(value) ? value.root : undefined;
+  if (!root || !hasLexicalText(root)) {
+    return <>{fallback ?? ""}</>;
+  }
+  const paragraphs = childrenOf(root);
+  return (
+    <>
+      {paragraphs.map((node, pIdx) => {
+        const inlineChildren = isRecord(node)
+          ? childrenOf(node).map((child, cIdx) => renderRichTextNode(child, `inline-${pIdx}-${cIdx}`))
+          : renderRichTextNode(node, `inline-${pIdx}`);
+        return (
+          <span key={`p-${pIdx}`}>
+            {inlineChildren}
+            {pIdx < paragraphs.length - 1 ? <br /> : null}
+          </span>
+        );
+      })}
+    </>
+  );
 }
 
 export function SafeLink({ href, label, className }: { href: string; label: string; className?: string }) {
@@ -151,7 +214,11 @@ export function MediaImage({
 export function HeroBlockView({
   eyebrow,
   heading,
+  headingRich,
   subheading,
+  subheadingRich,
+  note,
+  noteRich,
   primaryLink,
   secondaryLink,
   image,
@@ -161,7 +228,11 @@ export function HeroBlockView({
 }: {
   eyebrow?: string | null;
   heading: string;
+  headingRich?: RichTextData;
   subheading?: string | null;
+  subheadingRich?: RichTextData;
+  note?: string | null;
+  noteRich?: RichTextData;
   primaryLink?: { label: string; url: string } | null;
   secondaryLink?: { label: string; url: string } | null;
   image?: number | Media | null;
@@ -172,6 +243,7 @@ export function HeroBlockView({
   const hasImage = Boolean(populated(image)?.url || typeof image === "number");
   const isStacked = layout?.direction === "stacked";
   const imageOnLeft = !isStacked && layout?.mediaSide === "left";
+  const hasNote = Boolean(note?.trim() || (isRecord(noteRich) && hasLexicalText(noteRich.root)));
   return (
     <SectionShell
       layout={layout}
@@ -183,12 +255,12 @@ export function HeroBlockView({
     >
       <div className={cn("space-y-6", imageOnLeft ? "lg:order-2" : "")}>
         {eyebrow ? <p className="text-sm font-bold uppercase tracking-wide text-green">{eyebrow}</p> : null}
-        <h1 className={cn("max-w-3xl text-4xl font-black leading-tight text-ink md:text-6xl", resolveMaxWidthAlign(layout?.textAlign))}>
-          {heading}
+        <h1 className={cn("max-w-3xl font-serif text-4xl font-bold leading-tight text-ink md:text-6xl", resolveMaxWidthAlign(layout?.textAlign))}>
+          <InlineRichText value={headingRich} fallback={heading} />
         </h1>
-        {subheading ? (
+        {(subheading || subheadingRich) ? (
           <p className={cn("max-w-2xl text-lg leading-relaxed text-muted md:text-xl", resolveMaxWidthAlign(layout?.textAlign))}>
-            {subheading}
+            <InlineRichText value={subheadingRich} fallback={subheading} />
           </p>
         ) : null}
         <div className={cn("flex flex-wrap gap-3", resolveFlexJustify(layout?.textAlign))}>
@@ -201,6 +273,12 @@ export function HeroBlockView({
             />
           ) : null}
         </div>
+        {hasNote ? (
+          <p className="flex items-center gap-3 text-xs font-semibold text-muted pt-2">
+            <span aria-hidden="true" className="inline-block w-7 h-0.5 rounded bg-orange" />
+            <InlineRichText value={noteRich} fallback={note} />
+          </p>
+        ) : null}
       </div>
       {hasImage ? (
         <div className={cn("relative aspect-video overflow-hidden rounded-2xl bg-card", imageOnLeft ? "lg:order-1" : "")}>
@@ -511,14 +589,18 @@ export function ComingSoonBlockView({
 
 export function CtaBannerBlockView({
   heading,
+  headingRich,
   text: bannerText,
+  textRich,
   link,
   layout,
   background,
   colourScheme,
 }: {
   heading: string;
+  headingRich?: RichTextData;
   text?: string | null;
+  textRich?: RichTextData;
   link?: { label: string; url: string } | null;
   layout?: SectionLayoutConfig | null;
   background?: SectionBackgroundConfig | null;
@@ -528,10 +610,12 @@ export function CtaBannerBlockView({
     <SectionShell layout={layout} background={background} colourScheme={colourScheme} defaultPadding="standard">
       <Card className="bg-ink text-paper">
         <CardContent className="space-y-4 p-6 md:p-10">
-          <h2 className="text-3xl font-bold">{heading}</h2>
-          {bannerText ? (
+          <h2 className="font-serif text-3xl font-bold">
+            <InlineRichText value={headingRich} fallback={heading} />
+          </h2>
+          {(bannerText || textRich) ? (
             <p className={cn("max-w-2xl text-paper/80", resolveMaxWidthAlign(layout?.textAlign))}>
-              {bannerText}
+              <InlineRichText value={textRich} fallback={bannerText} />
             </p>
           ) : null}
           {link?.url ? <LinkButton link={link} /> : null}

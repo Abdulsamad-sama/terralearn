@@ -24,13 +24,13 @@ describe("colour-scheme", () => {
 
   it("returns default colour values when Site Settings has no colourScheme", () => {
     const scheme = resolveColourScheme(undefined);
-    expect(scheme.primary.hex).toBe("#234b38");
-    expect(scheme.secondary.hex).toBe("#d5e56c");
-    expect(scheme.accent.hex).toBe("#d47750");
-    expect(scheme.background.hex).toBe("#f7f6ef");
+    expect(scheme.primary.hex).toBe("#087d78");
+    expect(scheme.secondary.hex).toBe("#f6c94c");
+    expect(scheme.accent.hex).toBe("#ef744f");
+    expect(scheme.background.hex).toBe("#fffdf7");
     expect(scheme.surface.hex).toBe("#ffffff");
-    expect(scheme.darkBackground.hex).toBe("#18392d");
-    expect(scheme.lightBackground.hex).toBe("#e9eadb");
+    expect(scheme.darkBackground.hex).toBe("#15353b");
+    expect(scheme.lightBackground.hex).toBe("#e7f5f6");
     expect(scheme.customColors).toEqual([]);
   });
 
@@ -88,7 +88,7 @@ describe("colour-scheme", () => {
     ]);
 
     const vars = buildColourSchemeCssVars(scheme) as Record<string, string>;
-    expect(vars["--tl-color-primary"]).toBe("#234b38");
+    expect(vars["--tl-color-primary"]).toBe("#087d78");
     expect(vars["--tl-color-custom-sun"]).toBe("#f59e0b");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { safePageLink } from "@/components/payload/blocks/validation";
@@ -23,8 +24,8 @@ export function SectionHeader({
   layout,
   titleClassName = "text-2xl sm:text-3xl font-bold text-ink break-words",
 }: {
-  title: string;
-  description?: string | null;
+  title: ReactNode;
+  description?: ReactNode;
   cta?: SectionHeaderLink | null;
   layout?: SectionLayoutConfig | null;
   titleClassName?: string;

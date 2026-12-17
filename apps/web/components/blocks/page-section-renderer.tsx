@@ -3,7 +3,12 @@ import { getPayload } from "payload";
 import type { Where } from "payload";
 import { Container } from "@/components/ui/Container";
 import { cn } from "@/lib/cn";
-import { DEFAULT_COLOUR_SCHEME, type ColourScheme } from "@/lib/design/colour-scheme";
+import {
+  DEFAULT_COLOUR_SCHEME,
+  normalizeHexColor,
+  resolveThemeColourHex,
+  type ColourScheme,
+} from "@/lib/design/colour-scheme";
 import type { SectionBackgroundConfig } from "@/lib/design/section-background";
 import { getSiteSettings } from "@/lib/settings";
 import config from "@/payload.config";
@@ -27,6 +32,16 @@ import {
   VideoRowBlockView,
   type CarouselDisplayOptions,
 } from "@/components/blocks/section-presentation";
+import {
+  MarqueeBlockView,
+  MascotGridBlockView,
+  PathwayCardsBlockView,
+  PricingCardsBlockView,
+  StepsGridBlockView,
+  SubjectsListBlockView,
+  WithWaveDivider,
+  type DividerConfig,
+} from "@/components/blocks/redesign-sections";
 
 type PageBlock = NonNullable<Page["sections"] | Home["sections"]>[number];
 type PageBlockType = PageBlock["blockType"];
@@ -46,7 +61,11 @@ function renderHero(block: BlockOf<"hero">, colourScheme: ColourScheme) {
     <HeroBlockView
       eyebrow={block.eyebrow}
       heading={block.heading}
+      headingRich={block.headingRich}
       subheading={block.subheading}
+      subheadingRich={block.subheadingRich}
+      note={block.note}
+      noteRich={block.noteRich}
       primaryLink={block.primaryLink}
       secondaryLink={block.secondaryLink}
       image={block.image}
@@ -389,8 +408,105 @@ function renderCtaBanner(block: BlockOf<"ctaBanner">, colourScheme: ColourScheme
   return (
     <CtaBannerBlockView
       heading={block.heading}
+      headingRich={block.headingRich}
       text={block.text}
+      textRich={block.textRich}
       link={block.link}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderMarquee(block: BlockOf<"marquee">, colourScheme: ColourScheme) {
+  return (
+    <MarqueeBlockView
+      separator={block.separator}
+      items={block.items}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderStepsGrid(block: BlockOf<"stepsGrid">, colourScheme: ColourScheme) {
+  return (
+    <StepsGridBlockView
+      eyebrow={block.eyebrow}
+      heading={block.heading}
+      headingRich={block.headingRich}
+      description={block.description}
+      descriptionRich={block.descriptionRich}
+      cards={block.cards}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderSubjectsList(block: BlockOf<"subjectsList">, colourScheme: ColourScheme) {
+  return (
+    <SubjectsListBlockView
+      eyebrow={block.eyebrow}
+      heading={block.heading}
+      headingRich={block.headingRich}
+      description={block.description}
+      descriptionRich={block.descriptionRich}
+      cta={block.cta}
+      items={block.items}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderMascotGrid(block: BlockOf<"mascotGrid">, colourScheme: ColourScheme) {
+  return (
+    <MascotGridBlockView
+      eyebrow={block.eyebrow}
+      heading={block.heading}
+      headingRich={block.headingRich}
+      description={block.description}
+      descriptionRich={block.descriptionRich}
+      cards={block.cards}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderPathwayCards(block: BlockOf<"pathwayCards">, colourScheme: ColourScheme) {
+  return (
+    <PathwayCardsBlockView
+      eyebrow={block.eyebrow}
+      heading={block.heading}
+      headingRich={block.headingRich}
+      description={block.description}
+      descriptionRich={block.descriptionRich}
+      footnote={block.footnote}
+      cards={block.cards}
+      layout={block.layout}
+      background={blockBackground(block)}
+      colourScheme={colourScheme}
+    />
+  );
+}
+
+function renderPricingCards(block: BlockOf<"pricingCards">, colourScheme: ColourScheme) {
+  return (
+    <PricingCardsBlockView
+      eyebrow={block.eyebrow}
+      heading={block.heading}
+      headingRich={block.headingRich}
+      description={block.description}
+      descriptionRich={block.descriptionRich}
+      footnote={block.footnote}
+      cards={block.cards}
       layout={block.layout}
       background={blockBackground(block)}
       colourScheme={colourScheme}
@@ -414,9 +530,15 @@ const renderers = {
   contactForm: renderContact,
   comingSoon: renderComingSoon,
   ctaBanner: renderCtaBanner,
+  marquee: renderMarquee,
+  stepsGrid: renderStepsGrid,
+  subjectsList: renderSubjectsList,
+  mascotGrid: renderMascotGrid,
+  pathwayCards: renderPathwayCards,
+  pricingCards: renderPricingCards,
 } satisfies { [T in PageBlockType]: RenderBlock<T> };
 
-function renderBlock(section: PageBlock, colourScheme: ColourScheme): ReactNode | Promise<ReactNode> {
+function renderBlockContent(section: PageBlock, colourScheme: ColourScheme): ReactNode | Promise<ReactNode> {
   switch (section.blockType) {
     case "hero": return renderers.hero(section, colourScheme);
     case "richText": return renderers.richText(section, colourScheme);
@@ -433,8 +555,82 @@ function renderBlock(section: PageBlock, colourScheme: ColourScheme): ReactNode 
     case "contactForm": return renderers.contactForm(section, colourScheme);
     case "comingSoon": return renderers.comingSoon(section, colourScheme);
     case "ctaBanner": return renderers.ctaBanner(section, colourScheme);
+    case "marquee": return renderers.marquee(section, colourScheme);
+    case "stepsGrid": return renderers.stepsGrid(section, colourScheme);
+    case "subjectsList": return renderers.subjectsList(section, colourScheme);
+    case "mascotGrid": return renderers.mascotGrid(section, colourScheme);
+    case "pathwayCards": return renderers.pathwayCards(section, colourScheme);
+    case "pricingCards": return renderers.pricingCards(section, colourScheme);
     default: return null;
   }
+}
+
+function resolveSectionSurfaceHex(
+  section: PageBlock | undefined,
+  colourScheme: ColourScheme,
+): string {
+  const paperHex = colourScheme.background.hex || "#fffdf7";
+  if (!section) return paperHex;
+
+  const bg = blockBackground(section);
+  if (bg?.type === "image" || bg?.type === "video") {
+    return paperHex;
+  }
+  if (bg?.type === "theme") {
+    return resolveThemeColourHex(bg.themeColor, colourScheme) ?? paperHex;
+  }
+  if (bg?.type === "custom") {
+    return normalizeHexColor(bg.customColor) ?? paperHex;
+  }
+  if (section.blockType === "hero") return colourScheme.lightBackground.hex || "#e7f5f6";
+  if (section.blockType === "marquee") return colourScheme.secondary.hex || "#f6c94c";
+  return paperHex;
+}
+
+function resolveAutoDivider(
+  sections: readonly PageBlock[],
+  index: number,
+  divider: DividerConfig | null | undefined,
+  colourScheme: ColourScheme,
+): DividerConfig | null | undefined {
+  if (!divider || (divider.position !== "top" && divider.position !== "bottom")) {
+    return divider;
+  }
+  if (divider.colour && divider.colour !== "auto") {
+    return divider;
+  }
+
+  let resolvedHex: string;
+  if (divider.position === "bottom") {
+    resolvedHex =
+      index === sections.length - 1
+        ? colourScheme.darkBackground.hex || "#15353b"
+        : resolveSectionSurfaceHex(sections[index + 1], colourScheme);
+  } else {
+    resolvedHex =
+      index === 0
+        ? colourScheme.background.hex || "#fffdf7"
+        : resolveSectionSurfaceHex(sections[index - 1], colourScheme);
+  }
+
+  return {
+    ...divider,
+    colour: "auto",
+    resolvedHex,
+  };
+}
+
+async function renderBlock(
+  section: PageBlock,
+  sections: readonly PageBlock[],
+  index: number,
+  colourScheme: ColourScheme,
+): Promise<ReactNode> {
+  const content = await renderBlockContent(section, colourScheme);
+  if (!content) return null;
+  const rawDivider = (section as { divider?: DividerConfig | null }).divider;
+  const divider = resolveAutoDivider(sections, index, rawDivider, colourScheme);
+  return <WithWaveDivider divider={divider}>{content}</WithWaveDivider>;
 }
 
 export async function PageSectionRenderer({
@@ -461,7 +657,7 @@ export async function PageSectionRenderer({
   const output: ReactNode[] = [];
   if (!hasHero && fallbackTitle) output.push(<Container key="page-title" className="pt-12"><h1 className="text-4xl font-bold text-ink">{fallbackTitle}</h1></Container>);
   for (const [index, section] of sections.entries()) {
-    const rendered = await renderBlock(section, colourScheme);
+    const rendered = await renderBlock(section, sections, index, colourScheme);
     if (rendered) output.push(<div key={section.id ?? `${section.blockType}-${index}`} className={cn("contents")}>{rendered}</div>);
   }
   return <>{output}</>;

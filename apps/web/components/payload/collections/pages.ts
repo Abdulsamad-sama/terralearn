@@ -5,10 +5,14 @@ import { uniqueCopySlug, validatePageSlugValue, hasRenderablePageHeading } from 
 import { withPageSectionLabels } from "@/components/payload/blocks/labels";
 import { createPagePreviewToken } from "@/lib/page-preview";
 import { PageSectionsField } from "@/components/payload/blocks/page-sections";
+import { derivePlainTextSections } from "@/components/payload/blocks/inline-lexical";
 import type { Page } from "@/payload-types";
 
 export const validatePageSlug: CollectionBeforeValidateHook<Page> = async ({ data, operation, originalDoc, req }) => {
   if (!data) return data;
+  if (Array.isArray(data.sections)) {
+    data.sections = derivePlainTextSections(data.sections);
+  }
   let slug = data.slug ?? originalDoc?.slug;
   if (operation === "create" && originalDoc && originalDoc.slug && !data.slug) {
     const sourceSlug = originalDoc.slug;

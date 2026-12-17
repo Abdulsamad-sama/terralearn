@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { SiteBrandProvider } from "@/components/site/site-brand-context";
 import type { NavigationData } from "@/lib/repositories/navigation.repository";
+import type { FooterData } from "@/lib/repositories/footer.repository";
 
 export interface PageShellProps {
   children: ReactNode;
@@ -14,6 +15,7 @@ export interface PageShellProps {
     socialLinks?: { label: string; url: string }[];
   };
   navigation?: NavigationData;
+  footer?: FooterData;
   modal?: ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function PageShell({
   children,
   settings = { siteName: "TerraLearn", logoUrl: null },
   navigation,
+  footer,
   modal,
 }: PageShellProps) {
   return (
@@ -53,6 +56,7 @@ export function PageShell({
             socialLinks: settings.socialLinks ?? [],
           }}
           navigation={navigation}
+          footer={footer}
         />
       </div>
     </SiteBrandProvider>

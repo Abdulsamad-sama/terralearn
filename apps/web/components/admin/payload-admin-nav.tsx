@@ -26,47 +26,58 @@ import { Account, Logout, useConfig } from "@payloadcms/ui";
 import { useMemo, useState } from "react";
 
 type Area = "dashboard" | "content" | "media" | "settings";
-type ContentGroup = "collection" | "audience" | "single";
+type ContentGroup = "collection" | "audience" | "globals";
 type NavigationItem = {
   readonly slug: string;
   readonly label: string;
   readonly icon: LucideIcon;
-  readonly group: ContentGroup;
+  readonly group: ContentGroup | "settings";
+  readonly kind: "collection" | "global";
 };
 
 type PayloadAdminNavProps = Pick<ServerProps, "user"> & {
   visibleEntities?: VisibleEntities;
 };
 
-const NAV_ITEMS = [
-  { slug: "videos", label: "Videos", icon: Video, group: "collection" },
-  { slug: "categories", label: "Categories", icon: FolderTree, group: "collection" },
-  { slug: "pages", label: "Pages", icon: LayoutTemplate, group: "collection" },
-  { slug: "faq", label: "FAQ", icon: FileText, group: "collection" },
-  { slug: "testimonials", label: "Testimonials", icon: Users, group: "collection" },
-  { slug: "logos", label: "Logos", icon: ImageIcon, group: "collection" },
-  { slug: "announcements", label: "Announcements", icon: BookOpenText, group: "collection" },
-  { slug: "events", label: "Events", icon: GraduationCap, group: "collection" },
-  { slug: "campaigns", label: "Campaigns", icon: PanelsTopLeft, group: "collection" },
-  { slug: "courses", label: "Courses", icon: GraduationCap, group: "collection" },
-  { slug: "subscribers", label: "Subscribers", icon: Mail, group: "audience" },
-  { slug: "inquiries", label: "Inquiries", icon: FileText, group: "audience" },
-  { slug: "waitlist", label: "Waitlist", icon: Users, group: "audience" },
-  { slug: "home", label: "Home", icon: Home, group: "single" },
-  { slug: "siteSettings", label: "Site Settings", icon: Settings, group: "single" },
-] as const satisfies readonly NavigationItem[];
+const AUDIENCE_SLUGS = new Set(["subscribers", "inquiries", "waitlist"]);
+const SETTINGS_SLUGS = new Set(["users", "roles", "audit-logs"]);
 
-const SETTINGS_ITEMS = [
-  { slug: "users", label: "Users", icon: Users },
-  { slug: "roles", label: "Roles", icon: Settings },
-  { slug: "audit-logs", label: "Audit Logs", icon: Activity },
-] as const;
+const SLUG_ICONS: Record<string, LucideIcon> = {
+  videos: Video,
+  categories: FolderTree,
+  pages: LayoutTemplate,
+  faq: FileText,
+  testimonials: Users,
+  logos: ImageIcon,
+  announcements: BookOpenText,
+  events: GraduationCap,
+  campaigns: PanelsTopLeft,
+  courses: GraduationCap,
+  subscribers: Mail,
+  inquiries: FileText,
+  waitlist: Users,
+  home: Home,
+  siteSettings: Settings,
+  navigation: PanelsTopLeft,
+  footer: LayoutTemplate,
+  users: Users,
+  roles: Settings,
+  "audit-logs": Activity,
+};
 
 const GROUP_LABELS: Record<ContentGroup, string> = {
   collection: "Collection types",
   audience: "Audience",
-  single: "Single types",
+  globals: "Globals",
 };
+
+function resolveEntityLabel(raw: unknown, fallbackSlug: string): string {
+  if (typeof raw === "string" && raw.trim().length > 0) return raw.trim();
+  if (raw && typeof raw === "object" && "en" in raw && typeof (raw as { en?: unknown }).en === "string") {
+    return (raw as { en: string }).en;
+  }
+  return fallbackSlug;
+}
 
 function getArea(pathname: string, adminRoute: string): Area {
   if (pathname === adminRoute || pathname === `${adminRoute}/`) return "dashboard";
@@ -88,14 +99,13 @@ function NavigationLink({
   onNavigate,
 }: {
   adminRoute: string;
-  item: NavigationItem | (typeof SETTINGS_ITEMS)[number];
+  item: NavigationItem;
   pathname: string;
   onNavigate?: () => void;
 }) {
-  const isGlobal = item.slug === "home" || item.slug === "siteSettings";
   const href = formatAdminURL({
     adminRoute,
-    path: isGlobal ? `/globals/${item.slug}` : `/collections/${item.slug}`,
+    path: item.kind === "global" ? `/globals/${item.slug}` : `/collections/${item.slug}`,
   });
   const active = isItemActive(pathname, href);
   const Icon = item.icon;
@@ -119,24 +129,45 @@ export function PayloadAdminNav({ user, visibleEntities }: PayloadAdminNavProps)
   const pathname = usePathname();
   const {
     config: {
+      collections = [],
+      globals = [],
       routes: { admin: adminRoute },
       admin: {
         routes: { account: accountRoute },
       },
     },
   } = useConfig();
-  const availableCollections = useMemo(
-    () => new Set(visibleEntities?.collections ?? []),
-    [visibleEntities?.collections],
-  );
-  const availableGlobals = useMemo(
-    () => new Set(visibleEntities?.globals ?? []),
-    [visibleEntities?.globals],
-  );
-  const contentItems = NAV_ITEMS.filter((item) =>
-    item.group === "single" ? availableGlobals.has(item.slug) : availableCollections.has(item.slug),
-  );
-  const settingsItems = SETTINGS_ITEMS.filter((item) => availableCollections.has(item.slug));
+
+  const { contentItems, settingsItems } = useMemo(() => {
+    const visibleCollectionSet = new Set(visibleEntities?.collections ?? []);
+    const visibleGlobalSet = new Set(visibleEntities?.globals ?? []);
+
+    const builtContent: NavigationItem[] = [];
+    const builtSettings: NavigationItem[] = [];
+
+    for (const col of collections) {
+      if (!visibleCollectionSet.has(col.slug) || col.slug === "media") continue;
+      const label = resolveEntityLabel(col.labels?.plural, col.slug);
+      const icon = SLUG_ICONS[col.slug] ?? FileText;
+      if (SETTINGS_SLUGS.has(col.slug)) {
+        builtSettings.push({ slug: col.slug, label, icon, group: "settings", kind: "collection" });
+      } else if (AUDIENCE_SLUGS.has(col.slug)) {
+        builtContent.push({ slug: col.slug, label, icon, group: "audience", kind: "collection" });
+      } else {
+        builtContent.push({ slug: col.slug, label, icon, group: "collection", kind: "collection" });
+      }
+    }
+
+    for (const glb of globals) {
+      if (!visibleGlobalSet.has(glb.slug)) continue;
+      const label = resolveEntityLabel(glb.label, glb.slug);
+      const icon = SLUG_ICONS[glb.slug] ?? Settings;
+      builtContent.push({ slug: glb.slug, label, icon, group: "globals", kind: "global" });
+    }
+
+    return { contentItems: builtContent, settingsItems: builtSettings };
+  }, [collections, globals, visibleEntities?.collections, visibleEntities?.globals]);
+
   const hasSettings = settingsItems.length > 0;
   const routeArea = getArea(pathname, adminRoute);
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);

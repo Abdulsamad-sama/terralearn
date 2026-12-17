@@ -17,20 +17,19 @@ export type NavigationData = {
 
 const DEFAULT_NAV: NavigationData = {
   headerItems: [
-    { label: "Explore", url: "/explore" },
-    { label: "About", url: "/about" },
-    { label: "Impact", url: "/impact" },
-    { label: "Schools & Partners", url: "/partners" },
-    { label: "Courses", url: "/courses" },
+    { label: "How it works", url: "/about" },
+    { label: "Explore STEM", url: "/courses" },
+    { label: "Pricing", url: "/pricing" },
+    { label: "SDG stories", url: "/explore" },
+    { label: "For schools", url: "/partners" },
   ],
-  cta: { label: "Get involved", url: "/get-involved" },
+  cta: { label: "Get started", url: "/get-involved" },
   footerLinks: [
-    { label: "Explore", url: "/explore" },
-    { label: "About", url: "/about" },
-    { label: "Impact", url: "/impact" },
-    { label: "Schools & Partners", url: "/partners" },
-    { label: "Courses", url: "/courses" },
-    { label: "Get involved", url: "/get-involved" },
+    { label: "Our approach", url: "/about" },
+    { label: "STEM courses", url: "/courses" },
+    { label: "SDG stories", url: "/explore" },
+    { label: "Schools & NGOs", url: "/partners" },
+    { label: "Pricing", url: "/pricing" },
     { label: "Contact", url: "/contact" },
     { label: "Privacy Policy", url: "/privacy" },
     { label: "Terms of Service", url: "/terms" },
@@ -38,19 +37,22 @@ const DEFAULT_NAV: NavigationData = {
 };
 
 function mapNavGlobal(nav: Awaited<ReturnType<typeof fetchNavGlobal>>): NavigationData {
+  const headerItems = (nav.headerItems ?? []).map((item) => ({
+    label: item.label,
+    url: item.url,
+  }));
+  const footerLinks = (nav.footerLinks ?? []).map((item) => ({
+    label: item.label,
+    url: item.url,
+  }));
+
   return {
-    headerItems: (nav.headerItems ?? []).map((item) => ({
-      label: item.label,
-      url: item.url,
-    })),
+    headerItems: headerItems.length > 0 ? headerItems : DEFAULT_NAV.headerItems,
     cta: {
       label: nav.cta?.label || DEFAULT_NAV.cta.label,
       url: nav.cta?.url || DEFAULT_NAV.cta.url,
     },
-    footerLinks: (nav.footerLinks ?? []).map((item) => ({
-      label: item.label,
-      url: item.url,
-    })),
+    footerLinks: footerLinks.length > 0 ? footerLinks : DEFAULT_NAV.footerLinks,
   };
 }
 

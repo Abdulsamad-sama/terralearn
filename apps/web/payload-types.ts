@@ -125,11 +125,13 @@ export interface Config {
     home: Home;
     siteSettings: SiteSetting;
     navigation: Navigation;
+    footer: Footer;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    footer: FooterSelect<false> | FooterSelect<true>;
   };
   locale: null;
   widgets: {
@@ -212,6 +214,7 @@ export interface Role {
           | 'courses'
           | 'events'
           | 'faq'
+          | 'footer'
           | 'home'
           | 'inquiries'
           | 'logos'
@@ -356,8 +359,54 @@ export interface Page {
     | (
         | {
             eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             heading: string;
+            subheadingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             subheading: string;
+            noteRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            note?: string | null;
             primaryLink: {
               label: string;
               url: string;
@@ -379,6 +428,14 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -435,6 +492,14 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -502,6 +567,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -544,6 +617,14 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -609,6 +690,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -652,6 +741,14 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -725,6 +822,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -768,6 +873,14 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -819,6 +932,14 @@ export interface Page {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -876,6 +997,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -931,6 +1060,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -978,6 +1115,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -1021,6 +1166,14 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -1067,6 +1220,14 @@ export interface Page {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -1101,7 +1262,37 @@ export interface Page {
             blockType: 'comingSoon';
           }
         | {
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             heading: string;
+            textRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             text: string;
             link: {
               label: string;
@@ -1112,6 +1303,14 @@ export interface Page {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -1146,6 +1345,693 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'ctaBanner';
+          }
+        | {
+            separator?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'marquee';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cards?:
+              | {
+                  number?: string | null;
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  tone?: ('sky' | 'yellow' | 'green' | 'coral' | 'lilac') | null;
+                  link?: {
+                    label?: string | null;
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stepsGrid';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cta?: {
+              label?: string | null;
+              url?: string | null;
+            };
+            items?:
+              | {
+                  symbol?: string | null;
+                  tone?: ('paper' | 'yellow' | 'orange' | 'mint') | null;
+                  title: string;
+                  subtitle?: string | null;
+                  url?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectsList';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cards?:
+              | {
+                  nameRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  name: string;
+                  roleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  role: string;
+                  subject?: string | null;
+                  action?: string | null;
+                  tone?: ('sky' | 'yellow' | 'coral' | 'green' | 'lilac') | null;
+                  image?: (number | null) | Media;
+                  /**
+                   * Optional built-in mascot illustration if no image is uploaded.
+                   */
+                  mascotAsset?:
+                    | (
+                        | '/mascots/damy.png'
+                        | '/mascots/ayo.png'
+                        | '/mascots/keny.png'
+                        | '/mascots/nini.png'
+                        | '/mascots/taiwo.png'
+                      )
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mascotGrid';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            footnote?: string | null;
+            cards?:
+              | {
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  ctaLabel?: string | null;
+                  url: string;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pathwayCards';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading?: string | null;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            footnote?: string | null;
+            cards?:
+              | {
+                  eyebrow?: string | null;
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  priceLabel: string;
+                  priceSubtext?: string | null;
+                  features?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  ctaLabel: string;
+                  ctaUrl: string;
+                  tone?: ('paper' | 'sky' | 'yellow') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pricingCards';
           }
       )[]
     | null;
@@ -1668,8 +2554,12 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               eyebrow?: T;
+              headingRich?: T;
               heading?: T;
+              subheadingRich?: T;
               subheading?: T;
+              noteRich?: T;
+              note?: T;
               primaryLink?:
                 | T
                 | {
@@ -1694,6 +2584,13 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -1729,6 +2626,13 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -1771,6 +2675,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -1807,6 +2718,13 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -1866,6 +2784,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -1903,6 +2828,13 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -1949,6 +2881,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -1986,6 +2925,13 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -2030,6 +2976,13 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -2078,6 +3031,13 @@ export interface PagesSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -2131,6 +3091,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -2171,6 +3138,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -2209,6 +3183,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -2246,6 +3227,13 @@ export interface PagesSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -2272,7 +3260,9 @@ export interface PagesSelect<T extends boolean = true> {
         ctaBanner?:
           | T
           | {
+              headingRich?: T;
               heading?: T;
+              textRich?: T;
               text?: T;
               link?:
                 | T
@@ -2287,6 +3277,393 @@ export interface PagesSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        marquee?:
+          | T
+          | {
+              separator?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stepsGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cards?:
+                | T
+                | {
+                    number?: T;
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    tone?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                        };
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        subjectsList?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              items?:
+                | T
+                | {
+                    symbol?: T;
+                    tone?: T;
+                    title?: T;
+                    subtitle?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        mascotGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cards?:
+                | T
+                | {
+                    nameRich?: T;
+                    name?: T;
+                    roleRich?: T;
+                    role?: T;
+                    subject?: T;
+                    action?: T;
+                    tone?: T;
+                    image?: T;
+                    mascotAsset?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        pathwayCards?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              footnote?: T;
+              cards?:
+                | T
+                | {
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    ctaLabel?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        pricingCards?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              footnote?: T;
+              cards?:
+                | T
+                | {
+                    eyebrow?: T;
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    priceLabel?: T;
+                    priceSubtext?: T;
+                    features?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    ctaLabel?: T;
+                    ctaUrl?: T;
+                    tone?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -2558,8 +3935,54 @@ export interface Home {
     | (
         | {
             eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             heading: string;
+            subheadingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             subheading: string;
+            noteRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            note?: string | null;
             primaryLink: {
               label: string;
               url: string;
@@ -2581,6 +4004,14 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -2637,6 +4068,14 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -2704,6 +4143,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -2746,6 +4193,14 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -2811,6 +4266,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -2854,6 +4317,14 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -2927,6 +4398,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -2970,6 +4449,14 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -3021,6 +4508,14 @@ export interface Home {
               headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -3078,6 +4573,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -3133,6 +4636,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -3180,6 +4691,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -3223,6 +4742,14 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -3269,6 +4796,14 @@ export interface Home {
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
             };
             /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
              * Optional custom background colour, image, or video for this section.
              */
             background?: {
@@ -3303,7 +4838,37 @@ export interface Home {
             blockType: 'comingSoon';
           }
         | {
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             heading: string;
+            textRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
             text: string;
             link: {
               label: string;
@@ -3314,6 +4879,14 @@ export interface Home {
               width?: ('narrow' | 'default' | 'wide' | 'full') | null;
               paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
               paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
             };
             /**
              * Optional custom background colour, image, or video for this section.
@@ -3348,6 +4921,693 @@ export interface Home {
             id?: string | null;
             blockName?: string | null;
             blockType: 'ctaBanner';
+          }
+        | {
+            separator?: string | null;
+            items?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'marquee';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cards?:
+              | {
+                  number?: string | null;
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  tone?: ('sky' | 'yellow' | 'green' | 'coral' | 'lilac') | null;
+                  link?: {
+                    label?: string | null;
+                    url?: string | null;
+                  };
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'stepsGrid';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cta?: {
+              label?: string | null;
+              url?: string | null;
+            };
+            items?:
+              | {
+                  symbol?: string | null;
+                  tone?: ('paper' | 'yellow' | 'orange' | 'mint') | null;
+                  title: string;
+                  subtitle?: string | null;
+                  url?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              direction?: ('side-by-side' | 'stacked') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'subjectsList';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            cards?:
+              | {
+                  nameRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  name: string;
+                  roleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  role: string;
+                  subject?: string | null;
+                  action?: string | null;
+                  tone?: ('sky' | 'yellow' | 'coral' | 'green' | 'lilac') | null;
+                  image?: (number | null) | Media;
+                  /**
+                   * Optional built-in mascot illustration if no image is uploaded.
+                   */
+                  mascotAsset?:
+                    | (
+                        | '/mascots/damy.png'
+                        | '/mascots/ayo.png'
+                        | '/mascots/keny.png'
+                        | '/mascots/nini.png'
+                        | '/mascots/taiwo.png'
+                      )
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'mascotGrid';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading: string;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            footnote?: string | null;
+            cards?:
+              | {
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  ctaLabel?: string | null;
+                  url: string;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pathwayCards';
+          }
+        | {
+            eyebrow?: string | null;
+            headingRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            heading?: string | null;
+            descriptionRich?: {
+              root: {
+                type: string;
+                children: {
+                  type: any;
+                  version: number;
+                  [k: string]: unknown;
+                }[];
+                direction: ('ltr' | 'rtl') | null;
+                format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                indent: number;
+                version: number;
+              };
+              [k: string]: unknown;
+            } | null;
+            description?: string | null;
+            footnote?: string | null;
+            cards?:
+              | {
+                  eyebrow?: string | null;
+                  titleRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  title: string;
+                  descriptionRich?: {
+                    root: {
+                      type: string;
+                      children: {
+                        type: any;
+                        version: number;
+                        [k: string]: unknown;
+                      }[];
+                      direction: ('ltr' | 'rtl') | null;
+                      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                      indent: number;
+                      version: number;
+                    };
+                    [k: string]: unknown;
+                  } | null;
+                  description: string;
+                  priceLabel: string;
+                  priceSubtext?: string | null;
+                  features?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  ctaLabel: string;
+                  ctaUrl: string;
+                  tone?: ('paper' | 'sky' | 'yellow') | null;
+                  id?: string | null;
+                }[]
+              | null;
+            layout?: {
+              headerDirection?: ('column' | 'row') | null;
+              justifyContent?: ('start' | 'center' | 'end' | 'between' | 'around' | 'evenly') | null;
+              alignItems?: ('start' | 'center' | 'end' | 'stretch') | null;
+              columns?: ('1' | '2' | '3' | '4') | null;
+              width?: ('narrow' | 'default' | 'wide' | 'full') | null;
+              gap?: ('none' | 'small' | 'default' | 'large') | null;
+              headerSpacing?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingTop?: ('none' | 'small' | 'default' | 'large') | null;
+              paddingBottom?: ('none' | 'small' | 'default' | 'large') | null;
+            };
+            /**
+             * Optional fixed-shape wave divider at the top or bottom of this section.
+             */
+            divider?: {
+              position?: ('none' | 'bottom' | 'top') | null;
+              colour?: ('auto' | 'sky' | 'paper' | 'teal' | 'yellow' | 'mint' | 'ink') | null;
+              flip?: boolean | null;
+            };
+            /**
+             * Optional custom background colour, image, or video for this section.
+             */
+            background?: {
+              type?: ('none' | 'theme' | 'custom' | 'image' | 'video') | null;
+              /**
+               * Choose a colour defined in Site Settings > Appearance / Colour Scheme.
+               */
+              themeColor?: string | null;
+              customColor?: string | null;
+              image?: (number | null) | Media;
+              /**
+               * Plays muted and looped without controls. Uses the poster image if unavailable or reduced motion is enabled.
+               */
+              video?: (number | null) | Video;
+              /**
+               * Shown before playback or when the video is unavailable or reduced motion is preferred.
+               */
+              posterImage?: (number | null) | Media;
+              size?: ('cover' | 'contain' | 'auto') | null;
+              position?: ('center' | 'top' | 'bottom' | 'left' | 'right') | null;
+              repeat?: ('no-repeat' | 'repeat' | 'repeat-x' | 'repeat-y') | null;
+              attachment?: ('scroll' | 'fixed') | null;
+              overlayEnabled?: boolean | null;
+              overlayColor?: string | null;
+              overlayOpacity?: number | null;
+              gradientOverlay?: ('none' | 'top-to-bottom' | 'bottom-to-top' | 'radial') | null;
+              textTone?: ('default' | 'light' | 'dark') | null;
+              textColor?: string | null;
+            };
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'pricingCards';
           }
       )[]
     | null;
@@ -3461,6 +5721,49 @@ export interface Navigation {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer".
+ */
+export interface Footer {
+  id: number;
+  tagline?: string | null;
+  columns?:
+    | {
+        heading?: string | null;
+        links?:
+          | {
+              label: string;
+              url: string;
+              page?: (number | null) | Page;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  legalLinks?:
+    | {
+        label: string;
+        url: string;
+        page?: (number | null) | Page;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Use {year} as a placeholder for the current year.
+   */
+  copyrightText?: string | null;
+  newsletter?: {
+    enabled?: boolean | null;
+    heading?: string | null;
+    description?: string | null;
+    buttonLabel?: string | null;
+  };
+  showStaffLogin?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
@@ -3471,8 +5774,12 @@ export interface HomeSelect<T extends boolean = true> {
           | T
           | {
               eyebrow?: T;
+              headingRich?: T;
               heading?: T;
+              subheadingRich?: T;
               subheading?: T;
+              noteRich?: T;
+              note?: T;
               primaryLink?:
                 | T
                 | {
@@ -3497,6 +5804,13 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3532,6 +5846,13 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3574,6 +5895,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -3610,6 +5938,13 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3669,6 +6004,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -3706,6 +6048,13 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3752,6 +6101,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -3789,6 +6145,13 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3833,6 +6196,13 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3881,6 +6251,13 @@ export interface HomeSelect<T extends boolean = true> {
                     headerSpacing?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -3934,6 +6311,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -3974,6 +6358,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -4012,6 +6403,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -4049,6 +6447,13 @@ export interface HomeSelect<T extends boolean = true> {
                     paddingTop?: T;
                     paddingBottom?: T;
                   };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
               background?:
                 | T
                 | {
@@ -4075,7 +6480,9 @@ export interface HomeSelect<T extends boolean = true> {
         ctaBanner?:
           | T
           | {
+              headingRich?: T;
               heading?: T;
+              textRich?: T;
               text?: T;
               link?:
                 | T
@@ -4090,6 +6497,393 @@ export interface HomeSelect<T extends boolean = true> {
                     width?: T;
                     paddingTop?: T;
                     paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        marquee?:
+          | T
+          | {
+              separator?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    width?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        stepsGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cards?:
+                | T
+                | {
+                    number?: T;
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    tone?: T;
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          url?: T;
+                        };
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        subjectsList?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cta?:
+                | T
+                | {
+                    label?: T;
+                    url?: T;
+                  };
+              items?:
+                | T
+                | {
+                    symbol?: T;
+                    tone?: T;
+                    title?: T;
+                    subtitle?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    direction?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        mascotGrid?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              cards?:
+                | T
+                | {
+                    nameRich?: T;
+                    name?: T;
+                    roleRich?: T;
+                    role?: T;
+                    subject?: T;
+                    action?: T;
+                    tone?: T;
+                    image?: T;
+                    mascotAsset?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        pathwayCards?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              footnote?: T;
+              cards?:
+                | T
+                | {
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    ctaLabel?: T;
+                    url?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
+                  };
+              background?:
+                | T
+                | {
+                    type?: T;
+                    themeColor?: T;
+                    customColor?: T;
+                    image?: T;
+                    video?: T;
+                    posterImage?: T;
+                    size?: T;
+                    position?: T;
+                    repeat?: T;
+                    attachment?: T;
+                    overlayEnabled?: T;
+                    overlayColor?: T;
+                    overlayOpacity?: T;
+                    gradientOverlay?: T;
+                    textTone?: T;
+                    textColor?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        pricingCards?:
+          | T
+          | {
+              eyebrow?: T;
+              headingRich?: T;
+              heading?: T;
+              descriptionRich?: T;
+              description?: T;
+              footnote?: T;
+              cards?:
+                | T
+                | {
+                    eyebrow?: T;
+                    titleRich?: T;
+                    title?: T;
+                    descriptionRich?: T;
+                    description?: T;
+                    priceLabel?: T;
+                    priceSubtext?: T;
+                    features?:
+                      | T
+                      | {
+                          text?: T;
+                          id?: T;
+                        };
+                    ctaLabel?: T;
+                    ctaUrl?: T;
+                    tone?: T;
+                    id?: T;
+                  };
+              layout?:
+                | T
+                | {
+                    headerDirection?: T;
+                    justifyContent?: T;
+                    alignItems?: T;
+                    columns?: T;
+                    width?: T;
+                    gap?: T;
+                    headerSpacing?: T;
+                    paddingTop?: T;
+                    paddingBottom?: T;
+                  };
+              divider?:
+                | T
+                | {
+                    position?: T;
+                    colour?: T;
+                    flip?: T;
                   };
               background?:
                 | T
@@ -4238,6 +7032,48 @@ export interface NavigationSelect<T extends boolean = true> {
         page?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  tagline?: T;
+  columns?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              url?: T;
+              page?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        page?: T;
+        id?: T;
+      };
+  copyrightText?: T;
+  newsletter?:
+    | T
+    | {
+        enabled?: T;
+        heading?: T;
+        description?: T;
+        buttonLabel?: T;
+      };
+  showStaffLogin?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

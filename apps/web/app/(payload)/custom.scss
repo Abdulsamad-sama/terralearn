@@ -27,12 +27,17 @@
     --style-radius-s: 0.5rem;
     --style-radius-m: 0.75rem;
     --style-radius-l: 1rem;
-    --font-body: Ubuntu, var(--font-sans), Arial, sans-serif;
+    --font-sans: "Ubuntu", Arial, sans-serif;
+    --font-body: "Ubuntu", var(--font-sans), Arial, sans-serif;
     --font-mono: ui-monospace, monospace;
   }
 
   html {
     font-size: 16px;
+  }
+
+  body {
+    font-family: var(--font-body);
   }
 }
 

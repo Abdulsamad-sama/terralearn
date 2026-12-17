@@ -48,6 +48,16 @@ import {
   populated,
   type CarouselDisplayOptions,
 } from "@/components/blocks/section-presentation";
+import {
+  MarqueeBlockView,
+  MascotGridBlockView,
+  PathwayCardsBlockView,
+  PricingCardsBlockView,
+  StepsGridBlockView,
+  SubjectsListBlockView,
+  WithWaveDivider,
+  type DividerConfig,
+} from "@/components/blocks/redesign-sections";
 
 type Sections = Page["sections"] | Home["sections"];
 type Section = NonNullable<Sections>[number];
@@ -173,7 +183,11 @@ function PreviewBlock({
         <HeroBlockView
           eyebrow={section.eyebrow}
           heading={section.heading}
+          headingRich={section.headingRich}
           subheading={section.subheading}
+          subheadingRich={section.subheadingRich}
+          note={section.note}
+          noteRich={section.noteRich}
           primaryLink={section.primaryLink}
           secondaryLink={section.secondaryLink}
           image={resolveMediaRef(section.image, sectionData.mediaById)}
@@ -411,14 +425,116 @@ function PreviewBlock({
       );
     case "ctaBanner":
       return (
-        <CtaBannerBlockView
-          heading={section.heading}
-          text={section.text}
-          link={section.link}
-          layout={section.layout}
-          background={background}
-          colourScheme={colourScheme}
-        />
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <CtaBannerBlockView
+            heading={section.heading}
+            headingRich={section.headingRich}
+            text={section.text}
+            textRich={section.textRich}
+            link={section.link}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "marquee":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <MarqueeBlockView
+            separator={section.separator}
+            items={section.items}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "stepsGrid":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <StepsGridBlockView
+            eyebrow={section.eyebrow}
+            heading={section.heading}
+            headingRich={section.headingRich}
+            description={section.description}
+            descriptionRich={section.descriptionRich}
+            cards={section.cards}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "subjectsList":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <SubjectsListBlockView
+            eyebrow={section.eyebrow}
+            heading={section.heading}
+            headingRich={section.headingRich}
+            description={section.description}
+            descriptionRich={section.descriptionRich}
+            cta={section.cta}
+            items={section.items}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "mascotGrid":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <MascotGridBlockView
+            eyebrow={section.eyebrow}
+            heading={section.heading}
+            headingRich={section.headingRich}
+            description={section.description}
+            descriptionRich={section.descriptionRich}
+            cards={section.cards?.map((card) => ({
+              ...card,
+              image: resolveMediaRef(card.image, sectionData.mediaById),
+            }))}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "pathwayCards":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <PathwayCardsBlockView
+            eyebrow={section.eyebrow}
+            heading={section.heading}
+            headingRich={section.headingRich}
+            description={section.description}
+            descriptionRich={section.descriptionRich}
+            footnote={section.footnote}
+            cards={section.cards}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
+      );
+    case "pricingCards":
+      return (
+        <WithWaveDivider divider={(section as { divider?: DividerConfig | null }).divider}>
+          <PricingCardsBlockView
+            eyebrow={section.eyebrow}
+            heading={section.heading}
+            headingRich={section.headingRich}
+            description={section.description}
+            descriptionRich={section.descriptionRich}
+            footnote={section.footnote}
+            cards={section.cards}
+            layout={section.layout}
+            background={background}
+            colourScheme={colourScheme}
+          />
+        </WithWaveDivider>
       );
     default:
       return null;

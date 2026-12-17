@@ -32,6 +32,7 @@ const PERMISSION_RESOURCE_CATALOG = [
   { slug: "home", label: "Home", drafts: true, kind: "global" },
   { slug: "siteSettings", label: "Site Settings", drafts: false, kind: "global" },
   { slug: "navigation", label: "Navigation", drafts: false, kind: "global" },
+  { slug: "footer", label: "Footer", drafts: false, kind: "global" },
 ] as const;
 
 const NON_PERMISSION_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);

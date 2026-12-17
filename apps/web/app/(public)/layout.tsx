@@ -5,6 +5,7 @@ import { PageShell } from "@/components/site";
 
 import { getSiteSettings } from "@/lib/settings";
 import { getNavigation } from "@/lib/repositories/navigation.repository";
+import { getFooter } from "@/lib/repositories/footer.repository";
 import { buildColourSchemeCssVars } from "@/lib/design/colour-scheme";
 
 export async function generateMetadata() {
@@ -24,9 +25,10 @@ export default async function PublicLayout({
   children: React.ReactNode;
   modal: React.ReactNode;
 }) {
-  const [settings, navigation] = await Promise.all([
+  const [settings, navigation, footer] = await Promise.all([
     getSiteSettings(),
     getNavigation(),
+    getFooter(),
   ]);
 
   const organizationSchema = {
@@ -58,6 +60,7 @@ export default async function PublicLayout({
       <PageShell
         settings={settings}
         navigation={navigation}
+        footer={footer}
         modal={modal}
       >
         {children}
