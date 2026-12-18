@@ -37,7 +37,7 @@ const saved = (over: Partial<HomeDoc> = {}): HomeDoc =>
         { title: "Extra 2", text: "y", image: null },
       ],
     },
-    faq: { show: false, heading: "FAQ", maxItems: 40, helpBefore: "", helpLabel: "", helpUrl: "", helpAfter: "" },
+    faq: { show: false, heading: "FAQ", maxItems: 40, allFaqsLabel: "", allFaqsUrl: "", helpBefore: "", helpLabel: "", helpUrl: "", helpAfter: "" },
     closer: { show: true, showSteamBlocks: false, heading: "Bye", primaryLabel: "Start", primaryUrl: "/get-involved" },
     seo: { metaTitle: "", metaDescription: "" },
     ...over,
@@ -61,6 +61,7 @@ describe("home repository", () => {
     expect(result.faq.show).toBe(false);
     expect(result.faq.maxItems).toBe(12);
     expect(result.faq.helpLink).toBeNull();
+    expect(result.faq.allFaqsLink).toBeNull();
     expect(result.closer.showSteamBlocks).toBe(false);
     expect(result.closer.secondaryButton).toBeNull();
     expect(result.seo).toEqual(DEFAULT_HOME.seo);

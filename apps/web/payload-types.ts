@@ -5885,6 +5885,14 @@ export interface HomePage {
       underline?: boolean | null;
     };
     maxItems?: number | null;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    allFaqsLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    allFaqsUrl?: string | null;
     helpBefore?: string | null;
     /**
      * Leave text and link empty to hide this button.
@@ -8504,6 +8512,8 @@ export interface HomePageSelect<T extends boolean = true> {
               underline?: T;
             };
         maxItems?: T;
+        allFaqsLabel?: T;
+        allFaqsUrl?: T;
         helpBefore?: T;
         helpLabel?: T;
         helpUrl?: T;

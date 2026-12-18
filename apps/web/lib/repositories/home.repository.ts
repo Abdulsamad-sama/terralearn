@@ -89,6 +89,7 @@ export function mapHomeGlobal(doc: HomePage): HomeContent {
       heading: faq.heading.trim(),
       headingStyle: toTextStyle(faq.style),
       maxItems: Math.min(Math.max(faq.maxItems ?? DEFAULT_HOME.faq.maxItems, 1), 12),
+      allFaqsLink: link(faq.allFaqsLabel, faq.allFaqsUrl),
       helpBefore: faq.helpBefore ?? "",
       helpLink: link(faq.helpLabel, faq.helpUrl),
       helpAfter: faq.helpAfter ?? "",

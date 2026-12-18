@@ -156,6 +156,7 @@ export const HomePage: GlobalConfig = {
                 { name: "heading", label: "Heading", type: "text", required: true, maxLength: 60, defaultValue: d.faq.heading },
                 textStyleField("Heading style"),
                 { name: "maxItems", label: "How many questions to show", type: "number", min: 1, max: 12, defaultValue: d.faq.maxItems },
+                buttonFields("allFaqs", "Button under the questions", d.faq.allFaqsLink, false),
                 { name: "helpBefore", label: "Help line: text before the link", type: "text", maxLength: 80, defaultValue: d.faq.helpBefore },
                 buttonFields("help", "Help line link", d.faq.helpLink, false),
                 { name: "helpAfter", label: "Help line: text after the link", type: "text", maxLength: 80, defaultValue: d.faq.helpAfter },
