@@ -1,6 +1,7 @@
 import "server-only";
 import { getPayload } from "payload";
 import config from "@/payload.config";
+import { mediaSrc } from "@/lib/cms/media-url";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 import { ContentUnavailableError } from "@/lib/errors";
 import {
@@ -25,8 +26,11 @@ function link(label: string | null | undefined, url: string | null | undefined):
 
 /** An uploaded picture, or the designed one when nothing (usable) is uploaded. */
 function picture(upload: number | Media | null | undefined, designed: HomeImage | undefined): HomeImage {
-  if (typeof upload === "object" && upload?.url && upload.width && upload.height) {
-    return { src: upload.url, alt: upload.altText?.trim() ?? "", width: upload.width, height: upload.height };
+  const src = typeof upload === "object" ? mediaSrc(upload?.url) : null;
+  if (typeof upload === "object" && src && upload?.width && upload.height) {
+    // Same-site uploads become /api/media/file/… so the image optimiser serves
+    // them directly (an absolute www. address is refused by remotePatterns).
+    return { src, alt: upload.altText?.trim() ?? "", width: upload.width, height: upload.height };
   }
   return designed ?? { src: null, alt: "", width: 600, height: 800 };
 }

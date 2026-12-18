@@ -1,6 +1,7 @@
 import "server-only";
 import { getPayload } from "payload";
 import config from "@/payload.config";
+import { mediaSrc } from "@/lib/cms/media-url";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 import { ContentUnavailableError } from "@/lib/errors";
 import {
@@ -21,9 +22,10 @@ function mapPicture(picture: AboutPage["picture"]): AboutPicture | null {
 }
 
 function mapMedia(media: Media): AboutPicture {
-  if (!media.url || !media.width || !media.height) return DEFAULT_ABOUT_PICTURE;
+  const src = mediaSrc(media.url);
+  if (!src || !media.width || !media.height) return DEFAULT_ABOUT_PICTURE;
   return {
-    src: media.url,
+    src,
     alt: media.altText?.trim() ?? "",
     width: media.width,
     height: media.height,

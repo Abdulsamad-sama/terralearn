@@ -74,6 +74,16 @@ describe("home repository", () => {
     expect(offer.features[3]?.image.src).toBeNull();
   });
 
+  it("turns a same-site upload address into a path the image optimiser accepts", () => {
+    vi.stubEnv("NEXT_PUBLIC_SERVER_URL", "https://www.terralearn.org");
+    const doc = saved();
+    const url = "https://www.terralearn.org/api/media/file/Mr.%20Adeyemi.png";
+    const features = [{ title: "A", text: "a", image: { id: 7, url, width: 1024, height: 1536, altText: "Mr Adeyemi" } }];
+    const out = mapHomeGlobal(saved({ offer: { ...doc.offer, features } as HomeDoc["offer"] }));
+    expect(out.offer.features[0]?.image.src).toBe("/api/media/file/Mr.%20Adeyemi.png");
+    vi.unstubAllEnvs();
+  });
+
   it("hides the SDG Series card when switched off", () => {
     const doc = saved();
     const off = saved({ hero: { ...doc.hero, seriesCard: { ...doc.hero.seriesCard, show: false } } });
