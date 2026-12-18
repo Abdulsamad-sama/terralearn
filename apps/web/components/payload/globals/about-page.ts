@@ -1,22 +1,19 @@
-import type { GlobalConfig, TextFieldSingleValidation } from "payload";
+import type { GlobalConfig } from "payload";
 import { DEFAULT_ABOUT } from "@/components/pages/about/about-content";
-import { validateFooterLink } from "@/components/payload/globals/footer";
+import {
+  SITE_LINK_HELP,
+  siteLinkFieldComponent,
+  validateOptionalSiteLink,
+  validateSiteLink,
+} from "@/components/payload/globals/site-link";
 
 /**
  * About Us — what /admin → About Us edits (the page at /about).
  * Tabs follow the page from top to bottom. Every field starts with the
  * approved wording (DEFAULT_ABOUT), and Save updates the website straight
  * away. The five S-T-E-A-M tiles are part of the design, not content.
- *
- * The older "About TerraLearn" entry in Pages is kept as a backup; the
- * website no longer shows it.
+ * (The older "About TerraLearn" entry in Pages was deleted on 2026-12-18.)
  */
-
-const LINK_HELP = "Start with / for a page on this site (e.g. /contact), or https:// for another website.";
-
-/** Optional link: empty is fine, otherwise it must be a proper link. */
-const validateOptionalLink: TextFieldSingleValidation = (value, args) =>
-  (value ?? "").trim() ? validateFooterLink(value, args) : true;
 
 const d = DEFAULT_ABOUT;
 
@@ -120,7 +117,7 @@ export const AboutPage: GlobalConfig = {
                       type: "row",
                       fields: [
                         { name: "linkWords", label: "Words that link", type: "text", maxLength: 120, admin: { width: "50%", description: "Copy them exactly from the sentence." } },
-                        { name: "linkUrl", label: "Link", type: "text", validate: validateOptionalLink, admin: { width: "50%", placeholder: "https://", description: "Opens in a new tab." } },
+                        { name: "linkUrl", label: "Link", type: "text", validate: validateOptionalSiteLink, admin: { width: "50%", placeholder: "https://", description: "Opens in a new tab." } },
                       ],
                     },
                   ],
@@ -185,14 +182,14 @@ export const AboutPage: GlobalConfig = {
                   type: "row",
                   fields: [
                     { name: "primaryLabel", label: "Blue button text", type: "text", required: true, maxLength: 40, defaultValue: d.closer.primaryButton.label, admin: { width: "50%" } },
-                    { name: "primaryUrl", label: "Blue button link", type: "text", required: true, validate: validateFooterLink, defaultValue: d.closer.primaryButton.url, admin: { width: "50%", description: LINK_HELP } },
+                    { name: "primaryUrl", label: "Blue button link", type: "text", required: true, validate: validateSiteLink, defaultValue: d.closer.primaryButton.url, admin: { width: "50%", description: SITE_LINK_HELP, components: siteLinkFieldComponent } },
                   ],
                 },
                 {
                   type: "row",
                   fields: [
                     { name: "secondaryLabel", label: "Grey button text", type: "text", maxLength: 40, defaultValue: d.closer.secondaryButton?.label, admin: { width: "50%", description: "Leave empty to show only the blue button." } },
-                    { name: "secondaryUrl", label: "Grey button link", type: "text", validate: validateOptionalLink, defaultValue: d.closer.secondaryButton?.url, admin: { width: "50%" } },
+                    { name: "secondaryUrl", label: "Grey button link", type: "text", validate: validateOptionalSiteLink, defaultValue: d.closer.secondaryButton?.url, admin: { width: "50%", components: siteLinkFieldComponent } },
                   ],
                 },
               ],

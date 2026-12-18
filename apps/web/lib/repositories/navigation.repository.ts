@@ -3,6 +3,7 @@ import "server-only";
 import { getPayload } from "payload";
 import config from "@/payload.config";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
+import { normalizeSiteLink } from "@/lib/site-links";
 
 export type NavigationItem = {
   label: string;
@@ -39,18 +40,18 @@ const DEFAULT_NAV: NavigationData = {
 function mapNavGlobal(nav: Awaited<ReturnType<typeof fetchNavGlobal>>): NavigationData {
   const headerItems = (nav.headerItems ?? []).map((item) => ({
     label: item.label,
-    url: item.url,
+    url: normalizeSiteLink(item.url),
   }));
   const footerLinks = (nav.footerLinks ?? []).map((item) => ({
     label: item.label,
-    url: item.url,
+    url: normalizeSiteLink(item.url),
   }));
 
   return {
     headerItems: headerItems.length > 0 ? headerItems : DEFAULT_NAV.headerItems,
     cta: {
       label: nav.cta?.label || DEFAULT_NAV.cta.label,
-      url: nav.cta?.url || DEFAULT_NAV.cta.url,
+      url: normalizeSiteLink(nav.cta?.url || DEFAULT_NAV.cta.url),
     },
     footerLinks: footerLinks.length > 0 ? footerLinks : DEFAULT_NAV.footerLinks,
   };

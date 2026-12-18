@@ -8,8 +8,7 @@ export const revalidate = 3600;
 /**
  * About Us — approved design (Dec 2026). The words come from
  * /admin → About Us; the sections live in components/pages/about/.
- * The older "about" entry in /admin → Pages is kept as a backup and is
- * no longer shown.
+ * (The older "about" entry in /admin → Pages was deleted on 2026-12-18.)
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { seo } = await getAboutContent();

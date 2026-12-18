@@ -4,6 +4,7 @@ import { getPayload } from "payload";
 import config from "@/payload.config";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 import type { NavigationItem } from "@/lib/repositories/navigation.repository";
+import { normalizeSiteLink } from "@/lib/site-links";
 
 export type FooterColumn = {
   heading: string | null;
@@ -71,14 +72,14 @@ export function mapFooterGlobal(doc: Awaited<ReturnType<typeof fetchFooterGlobal
       heading: col.heading?.trim() || null,
       links: (col.links ?? []).map((item) => ({
         label: item.label,
-        url: item.url,
+        url: normalizeSiteLink(item.url),
       })),
     }))
     .filter((col) => col.links.length > 0);
 
   const legalLinks: NavigationItem[] = (doc.legalLinks ?? []).map((item) => ({
     label: item.label,
-    url: item.url,
+    url: normalizeSiteLink(item.url),
   }));
 
   return {

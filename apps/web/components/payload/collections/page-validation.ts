@@ -1,7 +1,8 @@
 import { isReservedSlug } from "@/lib/validations/slug";
 
+// "about" is not here: /about is the designed About Us page (/admin → About Us).
 const MIGRATABLE_STATIC_PAGES = new Set([
-  "about", "impact", "partners", "get-involved", "contact", "privacy", "terms",
+  "impact", "partners", "get-involved", "contact", "privacy", "terms",
 ]);
 
 export function validatePageSlugValue(value: unknown): true | string {

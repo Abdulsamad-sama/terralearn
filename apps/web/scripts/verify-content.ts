@@ -12,7 +12,6 @@ loadDotEnv({ path: ".env.local", override: true, quiet: true });
 import { getPayload } from "payload";
 
 const REQUIRED_PAGE_SLUGS = [
-  "about",
   "impact",
   "partners",
   "get-involved",
