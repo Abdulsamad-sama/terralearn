@@ -3,11 +3,13 @@ import { Minus, Plus } from "lucide-react";
 import { RichText } from "@/components/blocks/section-presentation";
 import type { HomeContent } from "@/components/pages/home/home-content";
 import { styledText } from "@/components/pages/site-wide/text-style";
+import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import type { Faq } from "@/payload-types";
 
 /**
  * HOMEPAGE › 4. FAQs. Questions and answers come from /admin → FAQs
- * (those tagged "General"); the heading and help line from /admin → Home.
+ * (those tagged "General"); the heading, the "See all FAQs" button (to the
+ * full FAQs page) and the help line from /admin → Home.
  * Only one answer is open at a time; the first starts open, as in Figma.
  * Hidden when switched off, or when no FAQ is published.
  */
@@ -61,6 +63,17 @@ export function FaqSection({
             </details>
           ))}
         </div>
+
+        {faq.allFaqsLink ? (
+          <div className="mt-10 flex justify-center">
+            <Link
+              href={faq.allFaqsLink.href}
+              className={tactileButton({ tone: "secondary" })}
+            >
+              {faq.allFaqsLink.label}
+            </Link>
+          </div>
+        ) : null}
 
         {faq.helpBefore || faq.helpLink || faq.helpAfter ? (
           <p className="mt-10 text-center font-rounded text-base text-tl-ink-2">

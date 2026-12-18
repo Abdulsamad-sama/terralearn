@@ -16,6 +16,7 @@ import * as migration_20261218_140252_home_page_global from './20261218_140252_h
 import * as migration_20261218_185753_schools_page_and_text_options from './20261218_185753_schools_page_and_text_options';
 import * as migration_20261218_220626_schools_organisations_button from './20261218_220626_schools_organisations_button';
 import * as migration_20261218_224523_faqs_page from './20261218_224523_faqs_page';
+import * as migration_20261218_230140_home_all_faqs_button from './20261218_230140_home_all_faqs_button';
 
 export const migrations = [
   {
@@ -106,6 +107,11 @@ export const migrations = [
   {
     up: migration_20261218_224523_faqs_page.up,
     down: migration_20261218_224523_faqs_page.down,
-    name: '20261218_224523_faqs_page'
+    name: '20261218_224523_faqs_page',
+  },
+  {
+    up: migration_20261218_230140_home_all_faqs_button.up,
+    down: migration_20261218_230140_home_all_faqs_button.down,
+    name: '20261218_230140_home_all_faqs_button'
   },
 ];

@@ -52,6 +52,7 @@ export type HomeContent = {
     heading: string;
     headingStyle: TextStyle;
     maxItems: number;
+    allFaqsLink: HomeLink | null;
     helpBefore: string;
     helpLink: HomeLink | null;
     helpAfter: string;
@@ -150,6 +151,7 @@ export const DEFAULT_HOME: HomeContent = {
     heading: "Frequently asked questions",
     headingStyle: DESIGN_STYLE,
     maxItems: 6,
+    allFaqsLink: { label: "See all FAQs", href: "/faqs" },
     helpBefore: "Can’t find what you’re looking for? ",
     helpLink: { label: "Send us a message", href: "/contact" },
     helpAfter: " and we’ll be happy to help.",

@@ -85,6 +85,13 @@ describe("HomePage (Figma design)", () => {
     expect(html.match(/<details[^>]*name="home-faq"/g)).toHaveLength(2);
   });
 
+  it("links the FAQ section to the full FAQs page, and hides the button when emptied", () => {
+    const items = [faq(1, "Who is TerraLearn designed for?", "Children.")];
+    expect(page(items)).toMatch(/<a[^>]*href="\/faqs"[^>]*>See all FAQs<\/a>/);
+    const noButton = { ...DEFAULT_HOME, faq: { ...DEFAULT_HOME.faq, allFaqsLink: null } };
+    expect(page(items, noButton)).not.toContain("See all FAQs");
+  });
+
   it("draws the leaf in place of the first o of the leaf word, and keeps the sentence for screen readers", () => {
     expect(findLeafLetter("Learning that goes beyond the classroom.", "beyond")).toBe(22);
     expect(findLeafLetter("Learning that goes beyond.", "nothing")).toBeNull();
