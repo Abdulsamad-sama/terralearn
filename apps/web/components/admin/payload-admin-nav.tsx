@@ -58,6 +58,7 @@ const SLUG_ICONS: Record<string, LucideIcon> = {
   inquiries: FileText,
   waitlist: Users,
   home: Home,
+  homePage: Home,
   aboutPage: Info,
   siteSettings: Settings,
   navigation: PanelsTopLeft,

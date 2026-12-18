@@ -123,6 +123,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     home: Home;
+    homePage: HomePage;
     aboutPage: AboutPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
@@ -130,6 +131,7 @@ export interface Config {
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
+    homePage: HomePageSelect<false> | HomePageSelect<true>;
     aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
@@ -218,6 +220,7 @@ export interface Role {
           | 'events'
           | 'faq'
           | 'footer'
+          | 'homePage'
           | 'home'
           | 'inquiries'
           | 'logos'
@@ -5624,6 +5627,176 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
+ * The homepage (/). The tabs follow the page from top to bottom. Click Save and the website updates within a few seconds.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage".
+ */
+export interface HomePage {
+  id: number;
+  hero: {
+    headline: string;
+    /**
+     * The first “o” of this word is drawn as the TerraLearn leaf. Copy the word exactly as it is in the headline. Leave empty for no leaf.
+     */
+    leafWord?: string | null;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    style?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+    primaryLabel: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    primaryUrl: string;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    secondaryLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    secondaryUrl?: string | null;
+    /**
+     * Leave empty to keep the designed picture. To replace it, upload a new one (a cut-out with a see-through background looks best) and write its description for people who can't see it in Media.
+     */
+    image?: (number | null) | Media;
+    seriesCard?: {
+      show?: boolean | null;
+      status?: string | null;
+      title?: string | null;
+      /**
+       * Leave text and link empty to hide this button.
+       */
+      buttonLabel?: string | null;
+      /**
+       * Choose a page from the list, or type https:// for another website.
+       */
+      buttonUrl?: string | null;
+    };
+  };
+  ticker?: {
+    show?: boolean | null;
+    /**
+     * Shown in this order, then repeated. Drag the ⠿ handle to reorder.
+     */
+    words?:
+      | {
+          word: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    style?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+  };
+  offer: {
+    show?: boolean | null;
+    /**
+     * Leave empty to show none.
+     */
+    eyebrow?: string | null;
+    heading: string;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    style?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+    /**
+     * Pictures alternate left and right. Drag the ⠿ handle to reorder.
+     */
+    features?:
+      | {
+          title: string;
+          text: string;
+          /**
+           * Leave empty to keep the designed picture. To replace it, upload a new one (a cut-out with a see-through background looks best) and write its description for people who can't see it in Media.
+           */
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    featureTitleStyle?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+  };
+  faq: {
+    show?: boolean | null;
+    heading: string;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    style?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+    maxItems?: number | null;
+    helpBefore?: string | null;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    helpLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    helpUrl?: string | null;
+    helpAfter?: string | null;
+  };
+  closer: {
+    show?: boolean | null;
+    showSteamBlocks?: boolean | null;
+    heading: string;
+    /**
+     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     */
+    style?: {
+      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
+      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
+      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+    };
+    primaryLabel: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    primaryUrl: string;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    secondaryLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    secondaryUrl?: string | null;
+  };
+  seo?: {
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * The About Us page (/about). The tabs follow the page from top to bottom. Click Save and the website updates straight away.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5705,7 +5878,7 @@ export interface AboutPage {
     text?: string | null;
     primaryLabel: string;
     /**
-     * Start with / for a page on this site (e.g. /contact), or https:// for another website.
+     * Choose a page from the list, or type https:// for another website.
      */
     primaryUrl: string;
     /**
@@ -5814,17 +5987,26 @@ export interface Navigation {
   id: number;
   headerItems: {
     label: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
     url: string;
     page?: (number | null) | Page;
     id?: string | null;
   }[];
   cta: {
     label: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
     url: string;
     page?: (number | null) | Page;
   };
   footerLinks: {
     label: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
     url: string;
     page?: (number | null) | Page;
     id?: string | null;
@@ -5854,7 +6036,7 @@ export interface Footer {
           | {
               label: string;
               /**
-               * Start with / for a page on this site (e.g. /about), or https:// for another website.
+               * Choose a page from the list, or type https:// for another website.
                */
               url: string;
               page?: (number | null) | Page;
@@ -5871,7 +6053,7 @@ export interface Footer {
     | {
         label: string;
         /**
-         * Start with / for a page on this site (e.g. /about), or https:// for another website.
+         * Choose a page from the list, or type https:// for another website.
          */
         url: string;
         page?: (number | null) | Page;
@@ -7053,6 +7235,131 @@ export interface HomeSelect<T extends boolean = true> {
         shareImage?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "homePage_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        headline?: T;
+        leafWord?: T;
+        style?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+        primaryLabel?: T;
+        primaryUrl?: T;
+        secondaryLabel?: T;
+        secondaryUrl?: T;
+        image?: T;
+        seriesCard?:
+          | T
+          | {
+              show?: T;
+              status?: T;
+              title?: T;
+              buttonLabel?: T;
+              buttonUrl?: T;
+            };
+      };
+  ticker?:
+    | T
+    | {
+        show?: T;
+        words?:
+          | T
+          | {
+              word?: T;
+              id?: T;
+            };
+        style?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+      };
+  offer?:
+    | T
+    | {
+        show?: T;
+        eyebrow?: T;
+        heading?: T;
+        style?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+        features?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              image?: T;
+              id?: T;
+            };
+        featureTitleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+      };
+  faq?:
+    | T
+    | {
+        show?: T;
+        heading?: T;
+        style?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+        maxItems?: T;
+        helpBefore?: T;
+        helpLabel?: T;
+        helpUrl?: T;
+        helpAfter?: T;
+      };
+  closer?:
+    | T
+    | {
+        show?: T;
+        showSteamBlocks?: T;
+        heading?: T;
+        style?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              colour?: T;
+            };
+        primaryLabel?: T;
+        primaryUrl?: T;
+        secondaryLabel?: T;
+        secondaryUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -25,11 +25,14 @@ const requireHomeHeading: GlobalBeforeChangeHook = ({ data, originalDoc }) => {
 
 export const Home: GlobalConfig = {
   slug: "home",
-  label: "Home",
+  label: "Home (old sections, hidden)",
   versions: { drafts: { autosave: false } },
   hooks: { beforeValidate: [deriveHomePlainText], beforeChange: [requireHomeHeading] },
   admin: {
     group: "Content Manager",
+    // Replaced by the new Home screen (globals/home-page.ts, slug "homePage").
+    // Hidden, not deleted: its saved sections stay in the database.
+    hidden: true,
     preview: (_data, { req }) => {
       const userId = req.user?.id;
       if (typeof userId !== "number") return null;

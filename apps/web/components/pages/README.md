@@ -4,16 +4,16 @@ Each page of the new design has its own folder here, so it is easy to find.
 
 | Folder | What's inside |
 |---|---|
-| `home/` | The homepage, one file per section (see below). |
+| `home/` | The homepage, one file per section (see below). Edited in /admin → **Home**. |
 | `about/` | The About Us page. The words are edited in /admin → **About Us**; `about-content.ts` holds the approved wording it starts with. Sections are in `about-page.tsx`. Shown at /about by `app/(public)/about/page.tsx`. |
-| `site-wide/` | Pieces used on every page: the header, the footer and the button styles. |
+| `site-wide/` | Pieces used on every page: the header, the footer, the button styles and `text-style.ts` (the Font / Size / Colour choices offered in /admin). |
 
 ## Homepage (`home/`)
 
 | File | Section on the page |
 |---|---|
-| `home-content.ts` | **All the homepage words, links and image paths, in one place.** Change copy here. |
-| `hero-section.tsx` | 1. Hero: headline, buttons, illustration, SDG Series card |
+| `home-content.ts` | The shape of the homepage content and the designed wording it starts with. **Edit the words in /admin → Home**, not here. |
+| `hero-section.tsx` | 1. Hero: headline (with the green leaf as the “o” of one word), buttons, illustration, SDG Series card |
 | `word-ticker.tsx` | 2. Moving word strip (Watch · Explore · Apply …) |
 | `what-we-offer-section.tsx` | 3. What we offer: three features |
 | `faq-section.tsx` | 4. FAQs (questions come from /admin → FAQs tagged "General") |
@@ -35,9 +35,20 @@ The route that shows it is `app/(public)/page.tsx`.
 - Menu, footer and About Us button links: each has a "Choose a page" list
   (designed pages plus every entry in Pages). Save refuses an on-site link
   to a page that does not exist. See `lib/site-links.ts`.
+- Every homepage word, link, picture and heading style: **Home** (globals/home-page.ts).
+  Pictures left empty there keep the designed ones in public/pages/home/.
 
-The homepage no longer reads the **Home** sections in /admin. That older
-homepage is kept as a backup: see `app/(public)/_backup/README.md`.
+The older **Home** screen (CMS sections) is hidden in /admin; its data is
+kept in the database. The older homepage code is kept as a backup: see
+`app/(public)/_backup/README.md`.
+
+## Fonts
+
+- Cabinet Grotesk (700, 800): homepage headline, moving words and section
+  heading. From Fontshare (ITF Free Font License), served from
+  `app/fonts/`. Replaced Bricolage Grotesque on 2026-12-18.
+- Sora ExtraBold: inner-page titles (About Us).
+- Nunito: everything rounded (buttons, cards, body text).
 
 ## Backups
 

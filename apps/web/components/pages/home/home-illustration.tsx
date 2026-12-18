@@ -30,7 +30,9 @@ export function HomeIllustration({
         )}
       >
         <span className="text-tl-eyebrow text-tl-ink-3">Image placeholder</span>
-        <span className="text-sm font-bold text-tl-ink-2">Export from Figma: “{image.figmaLayer}”</span>
+        <span className="text-sm font-bold text-tl-ink-2">
+          {image.figmaLayer ? `Export from Figma: “${image.figmaLayer}”` : "Upload it in /admin → Home"}
+        </span>
       </div>
     );
   }

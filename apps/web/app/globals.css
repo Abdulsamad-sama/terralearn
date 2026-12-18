@@ -48,7 +48,7 @@
   /* ── Figma homepage design (Dec 2026) ─────────────────────────────
      Brand tokens used by components/pages/*. Older tokens above are
      kept as-is so existing pages keep their look. */
-  --font-display: var(--font-bricolage), "Bricolage Grotesque", Arial, sans-serif;
+  --font-display: var(--font-cabinet), "Cabinet Grotesk", Arial, sans-serif;
   --font-rounded: var(--font-nunito), "Nunito", Arial, sans-serif;
   --font-title: var(--font-sora), "Sora", Arial, sans-serif;
 
@@ -336,52 +336,106 @@
               linear-gradient(15deg, #527e78 0 35%, #8eab92 35.5% 49%, #c7ceac 49.5%);
 }
 
-/* Figma homepage design: type scale and motion */
+/* Style choices from /admin (components/pages/site-wide/text-style.ts).
+   The type styles below use --tl-font / --tl-size when an editor picks a
+   font or size, and keep their designed values otherwise. Not inherited,
+   so a choice on one heading never leaks into another. */
+@property --tl-font {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tl-size {
+  syntax: "*";
+  inherits: false;
+}
+
+@utility tl-font-cabinet {
+  --tl-font: var(--font-display);
+}
+
+@utility tl-font-sora {
+  --tl-font: var(--font-title);
+}
+
+@utility tl-font-nunito {
+  --tl-font: var(--font-rounded);
+}
+
+@utility tl-size-s {
+  --tl-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+@utility tl-size-m {
+  --tl-size: clamp(2rem, 3.4vw, 2.75rem);
+}
+
+@utility tl-size-l {
+  --tl-size: clamp(2.5rem, 4.6vw, 3.75rem);
+}
+
+@utility tl-size-xl {
+  --tl-size: clamp(3rem, 5.8vw, 5rem);
+}
+
+/* Figma homepage design: type scale and motion.
+   Letter spacing eased slightly on 2026-12-18 for Cabinet Grotesk (it was
+   tuned for Bricolage Grotesque; at the old spacing letters touched). */
 @utility text-tl-hero {
-  font-family: var(--font-display);
+  font-family: var(--tl-font, var(--font-display));
   font-weight: 800;
-  font-size: clamp(3rem, 5.8vw, 5rem);
+  font-size: var(--tl-size, clamp(3rem, 5.8vw, 5rem));
   line-height: 0.98;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.03em;
+}
+
+/* The TerraLearn leaf drawn in place of an "o" in the homepage headline:
+   about the height of a lower-case letter, sitting on the baseline. */
+@utility tl-leaf-letter {
+  display: inline-block;
+  height: 0.55em;
+  width: auto;
+  margin-inline: 0.03em;
+  vertical-align: baseline;
 }
 
 /* Inner-page titles (About Us): Sora ExtraBold. */
 @utility text-tl-page-title {
-  font-family: var(--font-title);
+  font-family: var(--tl-font, var(--font-title));
   font-weight: 800;
-  font-size: clamp(2.75rem, 5.2vw, 4.5rem);
+  font-size: var(--tl-size, clamp(2.75rem, 5.2vw, 4.5rem));
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
 @utility text-tl-ticker {
-  font-family: var(--font-display);
+  font-family: var(--tl-font, var(--font-display));
   font-weight: 700;
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-size: var(--tl-size, clamp(2.25rem, 4vw, 3.5rem));
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 @utility text-tl-section {
-  font-family: var(--font-display);
+  font-family: var(--tl-font, var(--font-display));
   font-weight: 700;
-  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  font-size: var(--tl-size, clamp(2.25rem, 4.2vw, 3.75rem));
   line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 @utility text-tl-heading {
-  font-family: var(--font-rounded);
+  font-family: var(--tl-font, var(--font-rounded));
   font-weight: 900;
-  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  font-size: var(--tl-size, clamp(2.25rem, 3.6vw, 3.25rem));
   line-height: 1.1;
   letter-spacing: -0.01em;
 }
 
 @utility text-tl-feature {
-  font-family: var(--font-rounded);
+  font-family: var(--tl-font, var(--font-rounded));
   font-weight: 900;
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: var(--tl-size, clamp(2rem, 3.4vw, 3rem));
   line-height: 1.15;
   letter-spacing: -0.005em;
 }

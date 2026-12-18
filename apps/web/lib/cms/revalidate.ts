@@ -26,7 +26,7 @@ export const PAGE_DEPENDENCY_TAGS: readonly string[] = PAGE_SECTION_COLLECTIONS.
   (collection) => CACHE_TAGS.collection(collection),
 );
 
-const GLOBAL_SLUGS = new Set(["home", "aboutPage", "siteSettings", "navigation", "footer"]);
+const GLOBAL_SLUGS = new Set(["home", "homePage", "aboutPage", "siteSettings", "navigation", "footer"]);
 
 export function revalidateResource(resourceSlug: string, docSlug?: string): void {
   const tags: string[] = [];
