@@ -1,43 +1,29 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
+import { SchoolsPage } from "@/components/pages/schools/schools-page";
+import { getSchoolsContent } from "@/lib/repositories/schools.repository";
 import { constructMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
-import { getPublishedPageBySlug } from "@/lib/repositories/payload-page.repository";
 
 export const revalidate = 3600;
 
+/**
+ * Schools & Organisations — design of Dec 2026. The words come from
+ * /admin → Schools & Organisations; the sections live in
+ * components/pages/schools/. The page it replaced (built from the
+ * "partners" entry in /admin → Pages) is kept in
+ * app/(public)/_backup/partners-before-schools-design-2026-12-18/.
+ */
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getPublishedPageBySlug("partners");
-  if (!page) {
-    return constructMetadata({
-      title: "Schools & Partners | TerraLearn",
-      description:
-        "Collaborate with TerraLearn as a school, NGO, or partner organization. Bring engaging environmental education to your community.",
-    });
-  }
-  const title = page.seo?.metaTitle ?? page.title;
-  const description = page.seo?.metaDescription ?? undefined;
-  const shareImage = page.seo?.shareImage;
-  const image =
-    typeof shareImage === "object" && shareImage !== null
-      ? (shareImage.url ?? undefined)
-      : undefined;
+  const { seo } = await getSchoolsContent();
   return {
-    ...constructMetadata({ title, description, image }),
-    alternates: {
-      canonical: new URL("/partners", env.NEXT_PUBLIC_SERVER_URL).toString(),
-    },
+    ...constructMetadata({ description: seo.metaDescription }),
+    // Plain title: the site layout adds " | TerraLearn" itself.
+    title: seo.metaTitle,
+    alternates: { canonical: new URL("/partners", env.NEXT_PUBLIC_SERVER_URL).toString() },
   };
 }
 
-export default async function PartnersPage() {
-  const page = await getPublishedPageBySlug("partners");
-  if (!page) notFound();
-  return (
-    <PageSectionRenderer
-      sections={page.sections}
-      fallbackTitle={page.title}
-    />
-  );
+export default async function Partners() {
+  const content = await getSchoolsContent();
+  return <SchoolsPage content={content} />;
 }

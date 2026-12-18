@@ -75,7 +75,7 @@ Code is organized strictly into five layers (see `docs/ARCHITECTURE.md`):
      - `actions.ts`: Server Actions parsing input, enforcing rate limits, invoking services, and returning `ActionResult<T>`.
 4. **`cms/` & `components/payload/` (CMS Platform)**:
    - Collections: `pages`, `videos`, `categories`, `programs`, `media`, `users`, `roles`, `audit-logs`, `audience` (`subscribers`, `inquiries`, `waitlist`), `faq`, `testimonials`, `logos`.
-   - Globals: `homePage` (the homepage), `aboutPage`, `siteSettings`, `navigation`, `footer`; `home` (old CMS-sections homepage) is hidden and kept.
+   - Globals: `homePage` (the homepage), `aboutPage`, `schoolsPage` (Schools & Organisations, /partners), `siteSettings`, `navigation`, `footer`; `home` (old CMS-sections homepage) is hidden and kept.
    - Blocks: `page-sections.ts` catalog.
    - Access control: `components/payload/access/` with granular permissions (`can`, `publishGate`, `isSystemAdminRequest`).
 5. **`lib/` (Infrastructure & Cross-Cutting Utilities)**:

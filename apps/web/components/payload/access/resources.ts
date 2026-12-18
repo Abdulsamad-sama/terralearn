@@ -32,6 +32,7 @@ const PERMISSION_RESOURCE_CATALOG = [
   { slug: "home", label: "Home (old sections)", drafts: true, kind: "global" },
   { slug: "homePage", label: "Home", drafts: false, kind: "global" },
   { slug: "aboutPage", label: "About Us", drafts: false, kind: "global" },
+  { slug: "schoolsPage", label: "Schools & Organisations", drafts: false, kind: "global" },
   { slug: "siteSettings", label: "Site Settings", drafts: false, kind: "global" },
   { slug: "navigation", label: "Navigation", drafts: false, kind: "global" },
   { slug: "footer", label: "Footer", drafts: false, kind: "global" },
@@ -152,7 +153,7 @@ export const EDITOR_CAN_PUBLISH = true;
 export const EDITOR_CONTENT_RESOURCES = new Set([
   "videos", "categories", "pages", "faq", "testimonials", "logos",
   "announcements", "events", "campaigns", "courses", "media",
-  "home", "homePage", "aboutPage",
+  "home", "homePage", "aboutPage", "schoolsPage",
 ]);
 
 export function createDefaultPermissions(

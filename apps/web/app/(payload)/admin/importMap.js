@@ -23,6 +23,9 @@ import { BenefitRowLabel as BenefitRowLabel_707e6a79d4240b57a75b31e4b2fd776f } f
 import { PageSEOPreview as PageSEOPreview_4dcb886f94d6c8100019ee86a7c68628 } from '@/components/admin/page-seo-preview'
 import { PageSEOHealth as PageSEOHealth_152864eb952dbee1d2d84b970be10fa2 } from '@/components/admin/page-seo-health'
 import { SiteLinkField as SiteLinkField_a93f4ded30f925eb0d28fe986733e52f } from '@/components/admin/site-link-field'
+import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { PayloadAdminNav as PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4 } from '@/components/admin/payload-admin-nav'
 import { TerraLearnAdminIcon as TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
 import { TerraLearnAdminLogo as TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
@@ -62,6 +65,9 @@ export const importMap = {
   "@/components/admin/page-seo-preview#PageSEOPreview": PageSEOPreview_4dcb886f94d6c8100019ee86a7c68628,
   "@/components/admin/page-seo-health#PageSEOHealth": PageSEOHealth_152864eb952dbee1d2d84b970be10fa2,
   "@/components/admin/site-link-field#SiteLinkField": SiteLinkField_a93f4ded30f925eb0d28fe986733e52f,
+  "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#StrikethroughFeatureClient": StrikethroughFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/payload-admin-nav#PayloadAdminNav": PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminIcon": TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminLogo": TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060,

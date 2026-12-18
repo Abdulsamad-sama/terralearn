@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import { getHomeContent, mapHomeGlobal } from "@/lib/repositories/home.repository";
 import { DEFAULT_FEATURE_IMAGES, DEFAULT_HERO_IMAGE, DEFAULT_HOME } from "@/components/pages/home/home-content";
 import { ContentUnavailableError } from "@/lib/errors";
+import { DESIGN_STYLE } from "@/components/pages/site-wide/text-style";
 
 vi.mock("payload", () => ({ getPayload: vi.fn() }));
 vi.mock("@/payload.config", () => ({ default: {} }));
@@ -53,7 +54,7 @@ describe("home repository", () => {
     const result = mapHomeGlobal(saved());
     expect(result.hero.headline).toBe("New headline");
     expect(result.hero.leafWord).toBeNull();
-    expect(result.hero.headlineStyle).toEqual({ font: "sora", size: "xl", colour: "design" });
+    expect(result.hero.headlineStyle).toEqual({ ...DESIGN_STYLE, font: "sora", size: "xl" });
     expect(result.hero.secondaryButton).toBeNull();
     expect(result.hero.seriesCard?.button).toEqual({ label: "Watch", href: "/explore" });
     expect(result.ticker.words).toEqual(["One"]);

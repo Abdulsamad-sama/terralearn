@@ -11,6 +11,7 @@ import { DEFAULT_HOME, type HomeContent } from "@/components/pages/home/home-con
 import { findLeafLetter } from "@/components/pages/home/hero-section";
 import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import type { Faq } from "@/payload-types";
+import { DESIGN_STYLE } from "@/components/pages/site-wide/text-style";
 
 function faq(id: number, question: string, answer: string): Faq {
   return {
@@ -97,13 +98,13 @@ describe("HomePage (Figma design)", () => {
   it("applies style choices from the CMS and hides switched-off sections", () => {
     const content: HomeContent = {
       ...DEFAULT_HOME,
-      hero: { ...DEFAULT_HOME.hero, leafWord: null, headlineStyle: { font: "sora", size: "l", colour: "clay" } },
+      hero: { ...DEFAULT_HOME.hero, leafWord: null, headlineStyle: { ...DESIGN_STYLE, font: "sora", size: "l", colour: "clay", weight: "black", italic: true } },
       ticker: { ...DEFAULT_HOME.ticker, show: false },
       offer: { ...DEFAULT_HOME.offer, show: false },
       closer: { ...DEFAULT_HOME.closer, secondaryButton: null },
     };
     const html = page([], content);
-    expect(html).toMatch(/<h1[^>]*class="text-tl-hero text-tl-clay tl-font-sora tl-size-l"/);
+    expect(html).toMatch(/<h1[^>]*class="text-tl-hero text-tl-clay tl-font-sora tl-size-l tl-weight-900 italic"/);
     expect(html).not.toContain("leaf-mark.webp");
     expect(html).not.toContain("What children do with TerraLearn");
     expect(html).not.toContain(homeOffer.heading);

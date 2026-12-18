@@ -1012,3 +1012,9 @@ html[data-theme="light"] .terralearn-dashboard-panel {
     width: 100%;
   }
 }
+
+// Text boxes with a toolbar (styled-text fields): write in the website's
+// body font, so what you see is close to the page.
+.rich-text-lexical .ContentEditable__root {
+  font-family: var(--font-nunito), "Nunito", sans-serif;
+}

@@ -6,6 +6,7 @@ be brought back.
 
 | Folder | What it is | How to restore |
 |---|---|---|
+| `partners-before-schools-design-2026-12-18/` | The /partners page as it was before the Schools & Organisations design: it drew its sections from the **partners** entry in **/admin → Pages** (that entry is still there). | Copy its `page.tsx` back over `app/(public)/partners/page.tsx`. |
 | `homepage-before-figma-design-2026-12-18/` | The homepage as it was before the Figma design: it drew every section from **/admin → Home**. | Copy its `page.tsx` back over `app/(public)/page.tsx`. |
 
 The old site header and footer were not moved: they are still in
