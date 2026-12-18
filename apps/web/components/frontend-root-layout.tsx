@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Gelasio, Geist, Nunito } from "next/font/google";
+import { Bricolage_Grotesque, Gelasio, Geist, Nunito, Sora } from "next/font/google";
 import "@/app/globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,6 +24,12 @@ const bricolage = Bricolage_Grotesque({
   display: "swap",
   variable: "--font-bricolage",
 });
+// Page titles on inner pages (e.g. About Us), Sora ExtraBold.
+const sora = Sora({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sora",
+});
 
 type Props = Readonly<{
   children: React.ReactNode;
@@ -45,6 +51,7 @@ export function FrontendRootLayout({ children, style }: Props) {
         gelasio.variable,
         nunito.variable,
         bricolage.variable,
+        sora.variable,
       )}
     >
       <body className="min-h-full font-sans">

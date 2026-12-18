@@ -5,6 +5,7 @@ Each page of the new design has its own folder here, so it is easy to find.
 | Folder | What's inside |
 |---|---|
 | `home/` | The homepage, one file per section (see below). |
+| `about/` | The About Us page. The words are edited in /admin → **About Us**; `about-content.ts` holds the approved wording it starts with. Sections are in `about-page.tsx`. Shown at /about by `app/(public)/about/page.tsx`. |
 | `site-wide/` | Pieces used on every page: the header, the footer and the button styles. |
 
 ## Homepage (`home/`)
@@ -28,6 +29,9 @@ The route that shows it is `app/(public)/page.tsx`.
 - Footer tagline, link columns, legal links, copyright: **Footer**
 - Footer "Follow" column: social links in **Site Settings**
 - Homepage FAQs: **FAQs** tagged *General*, in sort order
+- Every word, link and the picture on /about: **About Us** (next to Home).
+  The S T E A M tiles are part of the design and are not edited there.
+  The older Pages → "about" entry is kept as a backup and no longer shows at /about.
 
 The homepage no longer reads the **Home** sections in /admin. That older
 homepage is kept as a backup: see `app/(public)/_backup/README.md`.

@@ -11,6 +11,7 @@ import * as migration_20261126_082953_flexible_sections from './20261126_082953_
 import * as migration_20261126_095530_colour_scheme_and_section_backgrounds from './20261126_095530_colour_scheme_and_section_backgrounds';
 import * as migration_20261215_210512_redesign_sections_and_dividers from './20261215_210512_redesign_sections_and_dividers';
 import * as migration_20261216_100620_footer_global_and_inline_lexical from './20261216_100620_footer_global_and_inline_lexical';
+import * as migration_20261218_124228_about_page_global from './20261218_124228_about_page_global';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261216_100620_footer_global_and_inline_lexical.up,
     down: migration_20261216_100620_footer_global_and_inline_lexical.down,
-    name: '20261216_100620_footer_global_and_inline_lexical'
+    name: '20261216_100620_footer_global_and_inline_lexical',
+  },
+  {
+    up: migration_20261218_124228_about_page_global.up,
+    down: migration_20261218_124228_about_page_global.down,
+    name: '20261218_124228_about_page_global'
   },
 ];
