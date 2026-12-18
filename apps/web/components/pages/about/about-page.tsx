@@ -26,6 +26,7 @@ export function AboutPage() {
   return (
     <div className="bg-white font-rounded text-tl-ink">
       <AboutHero />
+      <SteamTiles />
       <SectionPicture image={aboutImages.afterIntro} />
       <WhyWeExist />
       <OurApproach />
@@ -62,6 +63,35 @@ function AboutHero() {
         <strong className="font-extrabold text-tl-ink">{aboutIntro.steam}</strong>
         {aboutIntro.after}
       </p>
+    </section>
+  );
+}
+
+const TILE_TONES: Record<(typeof steamBlocks)[number]["tone"], string> = {
+  sea: "bg-tl-sea text-white",
+  blue: "bg-tl-blue text-white",
+  rust: "bg-tl-rust text-white",
+  orange: "bg-tl-orange text-tl-ink",
+  beige: "bg-tl-beige text-tl-ink",
+};
+
+/** ABOUT › 1b. The five STEAM subject tiles (3 on top, 2 below), from Figma. */
+function SteamTiles() {
+  return (
+    <section aria-label="The STEAM subjects" className="px-6 py-10">
+      <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-4 md:gap-6">
+        {steamBlocks.map((block) => (
+          <li
+            key={block.letter}
+            className={`flex size-36 flex-col justify-between rounded-3xl border-b-8 border-black/15 p-5 transition-transform duration-200 ease-out hover:-translate-y-1 sm:size-44 md:size-64 md:p-7 ${TILE_TONES[block.tone]}`}
+          >
+            <span aria-hidden="true" className="font-rounded text-6xl leading-none font-black md:text-8xl">
+              {block.letter}
+            </span>
+            <span className="font-rounded text-base font-extrabold md:text-xl">{block.subject}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
