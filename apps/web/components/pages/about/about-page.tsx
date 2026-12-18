@@ -18,7 +18,7 @@ import { tactileButton } from "@/components/pages/site-wide/button-styles";
 /**
  * ABOUT US PAGE — version 2 (Dec 2026).
  * All white, black text in one centred column, pictures between sections.
- * Fonts follow the homepage: the big title uses the hero font; every
+ * Fonts: the big title is Sora ExtraBold (800); every
  * section title uses the blue "Animated learning series" style.
  * The site-wide header and footer are added around this by the layout.
  */
@@ -45,7 +45,7 @@ function AboutHero() {
     <section aria-labelledby="about-title" className="px-6 pt-16 pb-12 lg:pt-24">
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-tl-eyebrow text-tl-ink-3">{aboutHero.eyebrow}</p>
-        <h1 id="about-title" className="mt-5 text-tl-hero text-tl-ink">
+        <h1 id="about-title" className="mt-5 text-tl-page-title text-tl-ink">
           {aboutHero.title}
         </h1>
         <blockquote className="mx-auto mt-10 max-w-2xl text-xl leading-relaxed font-semibold text-tl-ink italic md:text-2xl md:leading-relaxed">

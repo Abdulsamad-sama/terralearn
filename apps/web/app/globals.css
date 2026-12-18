@@ -50,6 +50,7 @@
      kept as-is so existing pages keep their look. */
   --font-display: var(--font-bricolage), "Bricolage Grotesque", Arial, sans-serif;
   --font-rounded: var(--font-nunito), "Nunito", Arial, sans-serif;
+  --font-title: var(--font-sora), "Sora", Arial, sans-serif;
 
   --color-tl-blue: #4677b7;
   --color-tl-blue-dark: #2f5689;
@@ -342,6 +343,15 @@
   font-size: clamp(3rem, 5.8vw, 5rem);
   line-height: 0.98;
   letter-spacing: -0.05em;
+}
+
+/* Inner-page titles (About Us): Sora ExtraBold. */
+@utility text-tl-page-title {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(2.75rem, 5.2vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 
 @utility text-tl-ticker {
