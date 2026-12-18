@@ -182,20 +182,6 @@ const pages: SeedPage[] = [
     ],
   },
   {
-    title: "Schools & Partners",
-    slug: "partners",
-    metaTitle: "Schools & Partners",
-    metaDescription: "Collaborate with TerraLearn as a school or partner organization.",
-    sections: [
-      { blockType: "hero", heading: "Bring TerraLearn into your community.", subheading: "We are actively looking for schools, libraries, NGOs, and public institutions to partner with us as we expand our educational programs.", primaryLink: { label: "Start a conversation", url: "/contact" }, secondaryLink: { label: "Explore stories", url: "/explore" } },
-      { blockType: "schoolsPartners", heading: "Partnership Opportunities", description: "There are several ways organizations can collaborate with TerraLearn.", benefits: [
-        { title: "Schools & Educators", text: "Integrate our visual stories and upcoming courses into your curriculum. We provide content that aligns with both local realities and global themes." },
-        { title: "NGOs & Foundations", text: "Partner with us to co-create content, fund specific educational initiatives, or distribute TerraLearn's resources to underserved communities." },
-      ], link: { label: "Contact our partnerships team", url: "/contact" } },
-      { blockType: "ctaBanner", heading: "Ready to collaborate?", text: "Whether you want to use our content, help us create new stories, or support our mission, we'd love to hear from you.", link: { label: "Contact us", url: "/contact" } },
-    ],
-  },
-  {
     title: "Get Involved",
     slug: "get-involved",
     metaTitle: "Get Involved with TerraLearn",

@@ -39,6 +39,7 @@ The route that shows it is `app/(public)/page.tsx`.
 - Every homepage word, link, picture and heading style: **Home** (globals/home-page.ts).
   Pictures left empty there keep the designed ones in public/pages/home/.
 - Every word, point, picture and button on /partners: **Schools & Organisations**.
+  (The older Pages → "partners" entry was deleted on 2026-12-18.)
   Its text boxes have a toolbar: select words, then make them bold, italic,
   underlined, struck through, or change their colour, font or size
   (`components/payload/fields/styled-text.ts`, drawn by `site-wide/styled-text.tsx`).
