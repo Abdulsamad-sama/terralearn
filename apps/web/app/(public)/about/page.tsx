@@ -8,10 +8,11 @@ import { constructMetadata } from "@/lib/seo";
  * components/pages/about/. Any "about" page in /admin → Pages is left
  * untouched in the CMS as a backup; this route now shows the new design.
  */
-export const metadata: Metadata = constructMetadata({
+export const metadata: Metadata = {
+  ...constructMetadata({ description: aboutMission.text }),
+  // Plain title: the site layout adds " | TerraLearn" itself.
   title: "About Us",
-  description: aboutMission.text,
-});
+};
 
 export default function About() {
   return <AboutPage />;
