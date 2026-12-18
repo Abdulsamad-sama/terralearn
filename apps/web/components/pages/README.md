@@ -5,6 +5,7 @@ Each page of the new design has its own folder here, so it is easy to find.
 | Folder | What's inside |
 |---|---|
 | `home/` | The homepage, one file per section (see below). |
+| `about/` | The About Us page. Words and links are in `about-content.ts`; sections in `about-page.tsx`. Shown at /about by `app/(public)/about/page.tsx`. |
 | `site-wide/` | Pieces used on every page: the header, the footer and the button styles. |
 
 ## Homepage (`home/`)

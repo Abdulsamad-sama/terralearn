@@ -7,6 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * treated as Payload CMS page slugs.
  */
 const nonCmsRootPaths = new Set([
+  "about",
   "admin",
   "api",
   "auth-error",
