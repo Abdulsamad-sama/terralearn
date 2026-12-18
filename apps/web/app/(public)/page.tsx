@@ -1,17 +1,15 @@
-import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
-import { getPublishedHome } from "@/lib/repositories/payload-page.repository";
-import { getSiteSettings } from "@/lib/settings";
+import { HomePage } from "@/components/pages/home/home-page";
+import { homeFaq } from "@/components/pages/home/home-content";
+import { getPublishedFaqs } from "@/lib/repositories/faq.repository";
 
 export const revalidate = 3600;
 
+/**
+ * Homepage — Figma design (Dec 2026). The sections live in
+ * components/pages/home/. The previous CMS-section homepage is kept in
+ * app/(public)/_backup/homepage-before-figma-design-2026-12-18/.
+ */
 export default async function Home() {
-  const home = await getPublishedHome();
-  if (home?.sections?.length) {
-    return <PageSectionRenderer sections={home.sections} fallbackTitle="TerraLearn" />;
-  }
-
-  const settings = await getSiteSettings();
-  const fallbackTitle = settings.siteName || "TerraLearn";
-  console.warn("Home global has no sections. Rendering fallback title only.");
-  return <PageSectionRenderer sections={[]} fallbackTitle={fallbackTitle} />;
+  const faqs = await getPublishedFaqs(homeFaq.placement, homeFaq.maxItems);
+  return <HomePage faqs={faqs} />;
 }

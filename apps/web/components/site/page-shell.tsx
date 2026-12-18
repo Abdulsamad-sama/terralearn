@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+// Figma design (Dec 2026). The previous header and footer are kept unchanged
+// in components/Header.tsx and components/Footer.tsx as backups.
+import { SiteHeader } from "@/components/pages/site-wide/site-header";
+import { SiteFooter } from "@/components/pages/site-wide/site-footer";
 import { SiteBrandProvider } from "@/components/site/site-brand-context";
 import type { NavigationData } from "@/lib/repositories/navigation.repository";
 import type { FooterData } from "@/lib/repositories/footer.repository";
@@ -23,7 +25,8 @@ export interface PageShellProps {
  * PageShell primitive:
  * Standard wrapper providing skip-to-content accessibility link,
  * sticky site Header, main content container with #main-content anchor,
- * and dark band Footer.
+ * and site Footer. Header and footer render when their CMS data is passed
+ * (the public layout always passes both).
  */
 export function PageShell({
   children,
@@ -42,22 +45,21 @@ export function PageShell({
           Skip to content
         </a>
 
-        <Header settings={settings} navigation={navigation} />
+        {navigation && <SiteHeader settings={settings} navigation={navigation} />}
         <main id="main-content" className="flex-1">
           {children}
         </main>
         {modal}
-        <Footer
-          settings={{
-            siteName: settings.siteName,
-            supportEmail: settings.supportEmail ?? null,
-            footerText: settings.footerText ?? null,
-            logoUrl: settings.logoUrl ?? null,
-            socialLinks: settings.socialLinks ?? [],
-          }}
-          navigation={navigation}
-          footer={footer}
-        />
+        {footer && (
+          <SiteFooter
+            settings={{
+              siteName: settings.siteName,
+              logoUrl: settings.logoUrl ?? null,
+              socialLinks: settings.socialLinks ?? [],
+            }}
+            footer={footer}
+          />
+        )}
       </div>
     </SiteBrandProvider>
   );
