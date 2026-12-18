@@ -1,3 +1,5 @@
+import type { HomeImage } from "@/components/pages/home/home-content";
+
 /**
  * ABOUT US PAGE WORDS AND LINKS — from the About Us Word document
  * (Dec 2026). Everything the About page says lives in this one file.
@@ -116,3 +118,24 @@ export const aboutCloser = {
   primaryCta: AboutLink;
   secondaryCta: AboutLink;
 };
+
+/**
+ * Pictures shown between sections. For now these reuse two homepage
+ * illustrations (public/pages/home/); swap in About-page artwork here.
+ */
+export const aboutImages = {
+  afterIntro: {
+    src: "/pages/home/offer-storyteller.webp",
+    alt: "A smiling storyteller sitting on a stool, reading from a physics book",
+    width: 623,
+    height: 1000,
+    figmaLayer: "About › picture after the introduction",
+  },
+  afterApproach: {
+    src: "/pages/home/offer-young-scientist.webp",
+    alt: "A young scientist in a lab coat and safety goggles pouring a liquid into a flask",
+    width: 371,
+    height: 997,
+    figmaLayer: "About › picture after the approach",
+  },
+} satisfies Record<string, HomeImage>;
