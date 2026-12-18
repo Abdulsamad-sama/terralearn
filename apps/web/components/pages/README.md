@@ -6,6 +6,7 @@ Each page of the new design has its own folder here, so it is easy to find.
 |---|---|
 | `home/` | The homepage, one file per section (see below). Edited in /admin → **Home**. |
 | `schools/` | The Schools & Organisations page at /partners. Edited in /admin → **Schools & Organisations**; `schools-content.ts` holds the wording from the approved Word doc. Shown by `app/(public)/partners/page.tsx`. |
+| `faqs/` | The FAQs page at /faqs. Edited in /admin → **FAQs page** (not the FAQs list, which feeds the homepage's FAQ section); `faqs-content.ts` holds the wording from the approved FAQ doc. Shown by `app/(public)/faqs/page.tsx`. |
 | `about/` | The About Us page. The words are edited in /admin → **About Us**; `about-content.ts` holds the approved wording it starts with. Sections are in `about-page.tsx`. Shown at /about by `app/(public)/about/page.tsx`. |
 | `site-wide/` | Pieces used on every page: the header, the footer, the button styles and `text-style.ts` (the Font / Size / Colour choices offered in /admin). |
 
@@ -43,6 +44,10 @@ The route that shows it is `app/(public)/page.tsx`.
   Its text boxes have a toolbar: select words, then make them bold, italic,
   underlined, struck through, or change their colour, font or size
   (`components/payload/fields/styled-text.ts`, drawn by `site-wide/styled-text.tsx`).
+- Every title, group, question and answer on /faqs: **FAQs page**. Answers
+  also have a link button (🔗): a page on this site (/privacy), an https://
+  address or mailto:. Unsafe links are refused on save and dropped on the
+  website (`safeHref` in `site-wide/styled-text-data.ts`).
 - Heading "Style" rows (Home and Schools & Organisations): font, size, weight,
   colour, alignment, italic and underline for the whole heading.
 

@@ -25,6 +25,7 @@ import {
 import { cn } from "@/lib/cn";
 import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
+import { ClosingBox } from "@/components/pages/site-wide/closing-box";
 import { StyledLine, StyledParagraphs } from "@/components/pages/site-wide/styled-text";
 import { styledText } from "@/components/pages/site-wide/text-style";
 import {
@@ -82,7 +83,7 @@ const ICONS: Record<PointIcon, LucideIcon> = {
   star: Star,
 };
 
-function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" | "orange" }) {
+function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" }) {
   return (
     <Link href={link.url} className={tactileButton({ tone })}>
       {link.label}
@@ -226,23 +227,15 @@ function Spotlight({ section, titleId, pictureSide }: { section: AudienceSection
   );
 }
 
-/** SCHOOLS › 4. Closing: a light blue box in the middle of the page with the heading, text and an orange button. */
+/** SCHOOLS › 4. Closing: the light blue box (site-wide/closing-box.tsx). */
 function SchoolsCloser({ closer }: { closer: SchoolsContent["closer"] }) {
   return (
-    <section aria-labelledby="schools-closer-title" className="px-6 pt-8 pb-24 lg:pt-12">
-      <div className="mx-auto max-w-4xl rounded-3xl bg-tl-blue-tint px-6 py-14 text-center md:px-16 lg:py-16">
-        <h2 id="schools-closer-title" className={styledText("text-tl-feature", "text-tl-blue-dark", closer.headingStyle)}>
-          <StyledLine text={closer.heading} />
-        </h2>
-        {closer.text.length > 0 ? (
-          <div className="mx-auto mt-6 max-w-2xl space-y-4 text-tl-body text-tl-ink-2">
-            <StyledParagraphs text={closer.text} />
-          </div>
-        ) : null}
-        <div className="mt-10">
-          <ButtonLink link={closer.button} tone="orange" />
-        </div>
-      </div>
-    </section>
+    <ClosingBox
+      id="schools-closer-title"
+      heading={closer.heading}
+      headingStyle={closer.headingStyle}
+      text={closer.text}
+      button={closer.button}
+    />
   );
 }

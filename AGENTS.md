@@ -59,7 +59,7 @@ The approved V1 stack:
 Code is organized strictly into five layers (see `docs/ARCHITECTURE.md`):
 
 1. **`app/` (Next.js App Router)**:
-   - `app/(public)/`: Public website routes (`/`, `/explore`, `/explore/[slug]`, `/about`, `/impact`, `/partners`, `/get-involved`, `/contact`, `/courses`, `/privacy`, `/terms`).
+   - `app/(public)/`: Public website routes (`/`, `/explore`, `/explore/[slug]`, `/about`, `/impact`, `/partners`, `/faqs`, `/get-involved`, `/contact`, `/courses`, `/privacy`, `/terms`).
    - `app/(admin)/admin/`: Payload CMS administration portal.
    - `app/api/`: API handlers (Google OAuth callback `/api/auth/google/callback`, preview `/api/preview`, webhooks).
    - Error boundaries: `app/(public)/error.tsx` and `app/global-error.tsx`. Pages allow `ContentUnavailableError` to bubble to the boundary.
@@ -75,7 +75,7 @@ Code is organized strictly into five layers (see `docs/ARCHITECTURE.md`):
      - `actions.ts`: Server Actions parsing input, enforcing rate limits, invoking services, and returning `ActionResult<T>`.
 4. **`cms/` & `components/payload/` (CMS Platform)**:
    - Collections: `pages`, `videos`, `categories`, `programs`, `media`, `users`, `roles`, `audit-logs`, `audience` (`subscribers`, `inquiries`, `waitlist`), `faq`, `testimonials`, `logos`.
-   - Globals: `homePage` (the homepage), `aboutPage`, `schoolsPage` (Schools & Organisations, /partners), `siteSettings`, `navigation`, `footer`; `home` (old CMS-sections homepage) is hidden and kept.
+   - Globals: `homePage` (the homepage), `aboutPage`, `schoolsPage` (Schools & Organisations, /partners), `faqsPage` (/faqs), `siteSettings`, `navigation`, `footer`; `home` (old CMS-sections homepage) is hidden and kept.
    - Blocks: `page-sections.ts` catalog.
    - Access control: `components/payload/access/` with granular permissions (`can`, `publishGate`, `isSystemAdminRequest`).
 5. **`lib/` (Infrastructure & Cross-Cutting Utilities)**:

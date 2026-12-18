@@ -126,6 +126,7 @@ export interface Config {
     homePage: HomePage;
     aboutPage: AboutPage;
     schoolsPage: SchoolsPage;
+    faqsPage: FaqsPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -135,6 +136,7 @@ export interface Config {
     homePage: HomePageSelect<false> | HomePageSelect<true>;
     aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
     schoolsPage: SchoolsPageSelect<false> | SchoolsPageSelect<true>;
+    faqsPage: FaqsPageSelect<false> | FaqsPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -221,6 +223,7 @@ export interface Role {
           | 'courses'
           | 'events'
           | 'faq'
+          | 'faqsPage'
           | 'footer'
           | 'homePage'
           | 'home'
@@ -6608,6 +6611,449 @@ export interface SchoolsPage {
   createdAt?: string | null;
 }
 /**
+ * The FAQs page (/faqs). The tabs follow the page from top to bottom. Click Save and the website updates within a few seconds.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqsPage".
+ */
+export interface FaqsPage {
+  id: number;
+  hero: {
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    title: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  general?: {
+    show?: boolean | null;
+    /**
+     * Also used for the topic links under the page title.
+     */
+    title?: string | null;
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Drag the ⠿ handle to reorder. Click a question to open or close it.
+     */
+    questions?:
+      | {
+          question: string;
+          /**
+           * Press Enter for a new paragraph. To link words, select them and click the link button (🔗) in the toolbar, e.g. /privacy for the Privacy Policy.
+           */
+          answer: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  parents?: {
+    show?: boolean | null;
+    /**
+     * Also used for the topic links under the page title.
+     */
+    title?: string | null;
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Drag the ⠿ handle to reorder. Click a question to open or close it.
+     */
+    questions?:
+      | {
+          question: string;
+          /**
+           * Press Enter for a new paragraph. To link words, select them and click the link button (🔗) in the toolbar, e.g. /privacy for the Privacy Policy.
+           */
+          answer: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  schools?: {
+    show?: boolean | null;
+    /**
+     * Also used for the topic links under the page title.
+     */
+    title?: string | null;
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Drag the ⠿ handle to reorder. Click a question to open or close it.
+     */
+    questions?:
+      | {
+          question: string;
+          /**
+           * Press Enter for a new paragraph. To link words, select them and click the link button (🔗) in the toolbar, e.g. /privacy for the Privacy Policy.
+           */
+          answer: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  gettingStarted?: {
+    show?: boolean | null;
+    /**
+     * Also used for the topic links under the page title.
+     */
+    title?: string | null;
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Drag the ⠿ handle to reorder. Click a question to open or close it.
+     */
+    questions?:
+      | {
+          question: string;
+          /**
+           * Press Enter for a new paragraph. To link words, select them and click the link button (🔗) in the toolbar, e.g. /privacy for the Privacy Policy.
+           */
+          answer: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  closer: {
+    show?: boolean | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    headingStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    buttonLabel: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    buttonUrl: string;
+  };
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -8290,6 +8736,154 @@ export interface SchoolsPageSelect<T extends boolean = true> {
         buttonUrl?: T;
         showPicture?: T;
         picture?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqsPage_select".
+ */
+export interface FaqsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        intro?: T;
+      };
+  general?:
+    | T
+    | {
+        show?: T;
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  parents?:
+    | T
+    | {
+        show?: T;
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  schools?:
+    | T
+    | {
+        show?: T;
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  gettingStarted?:
+    | T
+    | {
+        show?: T;
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  closer?:
+    | T
+    | {
+        show?: T;
+        heading?: T;
+        headingStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        text?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
       };
   seo?:
     | T
