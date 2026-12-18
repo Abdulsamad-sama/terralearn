@@ -1,4 +1,5 @@
-import { Bricolage_Grotesque, Gelasio, Geist, Nunito, Sora } from "next/font/google";
+import localFont from "next/font/local";
+import { Gelasio, Geist, Nunito, Sora } from "next/font/google";
 import "@/app/globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
@@ -19,10 +20,16 @@ const nunito = Nunito({
   weight: ["400", "600", "700", "800", "900"],
   variable: "--font-nunito",
 });
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
+// Homepage headline, moving words and section heading: Cabinet Grotesk
+// (Fontshare, ITF Free Font License), served from this site. It replaced
+// Bricolage Grotesque on 2026-12-18.
+const cabinet = localFont({
+  src: [
+    { path: "../app/fonts/CabinetGrotesk-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../app/fonts/CabinetGrotesk-Extrabold.woff2", weight: "800", style: "normal" },
+  ],
   display: "swap",
-  variable: "--font-bricolage",
+  variable: "--font-cabinet",
 });
 // Page titles on inner pages (e.g. About Us), Sora ExtraBold.
 const sora = Sora({
@@ -50,7 +57,7 @@ export function FrontendRootLayout({ children, style }: Props) {
         geist.variable,
         gelasio.variable,
         nunito.variable,
-        bricolage.variable,
+        cabinet.variable,
         sora.variable,
       )}
     >
