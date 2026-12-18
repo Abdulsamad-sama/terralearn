@@ -30,6 +30,7 @@ import { Videos } from "@/components/payload/collections/videos";
 import { CollectionDefinitions } from "@/components/payload/collections/programs";
 import { AudienceCollections } from "@/components/payload/collections/audience";
 import { Home } from "@/components/payload/globals/home";
+import { AboutPage } from "@/components/payload/globals/about-page";
 import { SiteSettings } from "@/components/payload/globals/site-settings";
 import { Navigation } from "@/components/payload/globals/navigation";
 import { Footer } from "@/components/payload/globals/footer";
@@ -39,7 +40,7 @@ const phaseFourCollections = [
   Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
   ...CollectionDefinitions, ...AudienceCollections,
 ];
-const phaseFourGlobals = [Home, SiteSettings, Navigation, Footer];
+const phaseFourGlobals = [Home, AboutPage, SiteSettings, Navigation, Footer];
 const permissionResources = buildPermissionResources(phaseFourCollections, phaseFourGlobals);
 const Roles = createRolesCollection(permissionResources);
 

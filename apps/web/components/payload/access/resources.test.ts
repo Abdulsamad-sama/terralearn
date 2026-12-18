@@ -7,7 +7,7 @@ const resources = buildPermissionResources([], []);
 const audienceSlugs = new Set(["subscribers", "inquiries", "waitlist"]);
 const editorContentSlugs = new Set([
   "videos", "categories", "pages", "faq", "testimonials", "logos",
-  "announcements", "events", "campaigns", "courses", "media", "home",
+  "announcements", "events", "campaigns", "courses", "media", "home", "aboutPage",
 ]);
 
 describe("generated role permission matrix", () => {

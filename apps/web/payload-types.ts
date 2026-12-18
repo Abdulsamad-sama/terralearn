@@ -123,12 +123,14 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     home: Home;
+    aboutPage: AboutPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
+    aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -208,6 +210,7 @@ export interface Role {
   permissions?:
     | {
         resource:
+          | 'aboutPage'
           | 'announcements'
           | 'campaigns'
           | 'categories'
@@ -5621,6 +5624,110 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
+ * The About Us page (/about). The tabs follow the page from top to bottom. Click Save and the website updates straight away.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aboutPage".
+ */
+export interface AboutPage {
+  id: number;
+  hero: {
+    /**
+     * Leave empty to show none.
+     */
+    eyebrow?: string | null;
+    title: string;
+    /**
+     * Leave empty to show none.
+     */
+    quote?: string | null;
+    intro: string;
+    /**
+     * Copy the words exactly as they appear in the introduction. Leave empty for no bold.
+     */
+    introBold?: string | null;
+  };
+  why: {
+    heading: string;
+    /**
+     * Shown in this order. Drag the ⠿ handle to reorder.
+     */
+    paragraphs?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Shown in bold, in the logo's brown, wherever it appears above (e.g. “Gold.”). Leave empty for none.
+     */
+    highlight?: string | null;
+  };
+  approach: {
+    heading: string;
+    intro?: string | null;
+    /**
+     * Each point has a bold title and a sentence. Some words in the sentence can link to the research.
+     */
+    points?:
+      | {
+          title: string;
+          text: string;
+          /**
+           * Copy them exactly from the sentence.
+           */
+          linkWords?: string | null;
+          /**
+           * Opens in a new tab.
+           */
+          linkUrl?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  picture?: {
+    show?: boolean | null;
+    /**
+     * Leave empty to use the young scientist illustration.
+     */
+    image?: (number | null) | Media;
+  };
+  mission: {
+    heading: string;
+    text: string;
+  };
+  vision: {
+    heading: string;
+    text: string;
+  };
+  closer: {
+    heading: string;
+    text?: string | null;
+    primaryLabel: string;
+    /**
+     * Start with / for a page on this site (e.g. /contact), or https:// for another website.
+     */
+    primaryUrl: string;
+    /**
+     * Leave empty to show only the blue button.
+     */
+    secondaryLabel?: string | null;
+    secondaryUrl?: string | null;
+  };
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -6946,6 +7053,85 @@ export interface HomeSelect<T extends boolean = true> {
         shareImage?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aboutPage_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        quote?: T;
+        intro?: T;
+        introBold?: T;
+      };
+  why?:
+    | T
+    | {
+        heading?: T;
+        paragraphs?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        highlight?: T;
+      };
+  approach?:
+    | T
+    | {
+        heading?: T;
+        intro?: T;
+        points?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              linkWords?: T;
+              linkUrl?: T;
+              id?: T;
+            };
+      };
+  picture?:
+    | T
+    | {
+        show?: T;
+        image?: T;
+      };
+  mission?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+      };
+  vision?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+      };
+  closer?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        primaryLabel?: T;
+        primaryUrl?: T;
+        secondaryLabel?: T;
+        secondaryUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
