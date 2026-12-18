@@ -49210,14 +49210,14 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'Explore Partnership Opportunities'"
+          "default": "'Bring TerraLearn to Your Organisation'"
         },
         "organisations_button_url": {
           "name": "organisations_button_url",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false,
-          "default": "'/get-involved'"
+          "default": "'/contact'"
         },
         "closer_show": {
           "name": "closer_show",
