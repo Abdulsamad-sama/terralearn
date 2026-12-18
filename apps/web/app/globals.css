@@ -352,11 +352,6 @@
   font-size: clamp(2.75rem, 5.2vw, 4.5rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
-
-  /* Small phones: a little smaller, so the title breaks into two even lines. */
-  @media (width < 40rem) {
-    font-size: 2.25rem;
-  }
 }
 
 @utility text-tl-ticker {
