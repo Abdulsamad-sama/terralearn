@@ -11,3 +11,6 @@ allowBuilds:
   prisma: false
   unrs-resolver: true
   workerd: false
+
+patchedDependencies:
+  '@payloadcms/richtext-lexical@3.90.2': patches/@payloadcms__richtext-lexical@3.90.2.patch

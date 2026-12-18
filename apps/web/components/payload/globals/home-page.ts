@@ -1,12 +1,7 @@
 import type { Field, GlobalConfig } from "payload";
 import { DEFAULT_HOME } from "@/components/pages/home/home-content";
+import { buttonFields, imageField, showField } from "@/components/payload/fields/page-fields";
 import { textStyleField } from "@/components/payload/fields/text-style";
-import {
-  SITE_LINK_HELP,
-  siteLinkFieldComponent,
-  validateOptionalSiteLink,
-  validateSiteLink,
-} from "@/components/payload/globals/site-link";
 
 /**
  * Home — what /admin → Home edits (the homepage, /).
@@ -18,50 +13,6 @@ import {
  */
 
 const d = DEFAULT_HOME;
-
-/** A button: "Text shown" and "Link" side by side. */
-function buttonFields(prefix: string, label: string, defaults: { label: string; href: string } | null, required: boolean): Field {
-  return {
-    type: "row",
-    fields: [
-      {
-        name: `${prefix}Label`,
-        label: `${label}: text shown`,
-        type: "text",
-        required,
-        maxLength: 40,
-        defaultValue: defaults?.label,
-        admin: { width: "50%", description: required ? undefined : "Leave text and link empty to hide this button." },
-      },
-      {
-        name: `${prefix}Url`,
-        label: `${label}: link`,
-        type: "text",
-        required,
-        validate: required ? validateSiteLink : validateOptionalSiteLink,
-        defaultValue: defaults?.href,
-        admin: { width: "50%", description: SITE_LINK_HELP, components: siteLinkFieldComponent },
-      },
-    ],
-  };
-}
-
-const showField = (label: string): Field => ({
-  name: "show",
-  label,
-  type: "checkbox",
-  defaultValue: true,
-});
-
-function imageField(name: string, label: string, description: string): Field {
-  return {
-    name,
-    label,
-    type: "upload",
-    relationTo: "media",
-    admin: { description },
-  };
-}
 
 const IMAGE_HELP =
   "Leave empty to keep the designed picture. To replace it, upload a new one (a cut-out with a see-through background looks best) and write its description for people who can't see it in Media.";

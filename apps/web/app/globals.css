@@ -51,6 +51,21 @@
   --font-display: var(--font-cabinet), "Cabinet Grotesk", Arial, sans-serif;
   --font-rounded: var(--font-nunito), "Nunito", Arial, sans-serif;
   --font-title: var(--font-sora), "Sora", Arial, sans-serif;
+  /* Extra fonts editors can choose in /admin (app/fonts/site-fonts.ts).
+     A visitor downloads one only when a page uses it. */
+  --font-bricolage: var(--font-face-bricolage), "Bricolage Grotesque", Arial, sans-serif;
+  --font-fredoka: var(--font-face-fredoka), "Fredoka", Arial, sans-serif;
+  --font-baloo: var(--font-face-baloo), "Baloo 2", Arial, sans-serif;
+  --font-quicksand: var(--font-face-quicksand), "Quicksand", Arial, sans-serif;
+  --font-poppins: var(--font-face-poppins), "Poppins", Arial, sans-serif;
+  --font-montserrat: var(--font-face-montserrat), "Montserrat", Arial, sans-serif;
+  --font-inter: var(--font-face-inter), "Inter", Arial, sans-serif;
+  --font-space-grotesk: var(--font-face-space-grotesk), "Space Grotesk", Arial, sans-serif;
+  --font-playfair: var(--font-face-playfair), "Playfair Display", Georgia, serif;
+  --font-lora: var(--font-face-lora), "Lora", Georgia, serif;
+  --font-dm-serif: var(--font-face-dm-serif), "DM Serif Display", Georgia, serif;
+  --font-caveat: var(--font-face-caveat), "Caveat", cursive;
+  --font-patrick-hand: var(--font-face-patrick-hand), "Patrick Hand", cursive;
 
   --color-tl-blue: #4677b7;
   --color-tl-blue-dark: #2f5689;
@@ -350,6 +365,11 @@
   inherits: false;
 }
 
+@property --tl-weight {
+  syntax: "*";
+  inherits: false;
+}
+
 @utility tl-font-cabinet {
   --tl-font: var(--font-display);
 }
@@ -360,6 +380,70 @@
 
 @utility tl-font-nunito {
   --tl-font: var(--font-rounded);
+}
+
+@utility tl-font-bricolage {
+  --tl-font: var(--font-bricolage);
+}
+
+@utility tl-font-fredoka {
+  --tl-font: var(--font-fredoka);
+}
+
+@utility tl-font-baloo {
+  --tl-font: var(--font-baloo);
+}
+
+@utility tl-font-quicksand {
+  --tl-font: var(--font-quicksand);
+}
+
+@utility tl-font-poppins {
+  --tl-font: var(--font-poppins);
+}
+
+@utility tl-font-montserrat {
+  --tl-font: var(--font-montserrat);
+}
+
+@utility tl-font-inter {
+  --tl-font: var(--font-inter);
+}
+
+@utility tl-font-space-grotesk {
+  --tl-font: var(--font-space-grotesk);
+}
+
+@utility tl-font-geist {
+  --tl-font: var(--font-sans);
+}
+
+@utility tl-font-gelasio {
+  --tl-font: var(--font-serif);
+}
+
+@utility tl-font-playfair {
+  --tl-font: var(--font-playfair);
+}
+
+@utility tl-font-lora {
+  --tl-font: var(--font-lora);
+}
+
+@utility tl-font-dm-serif {
+  --tl-font: var(--font-dm-serif);
+}
+
+@utility tl-font-caveat {
+  --tl-font: var(--font-caveat);
+}
+
+@utility tl-font-patrick-hand {
+  --tl-font: var(--font-patrick-hand);
+}
+
+@utility tl-size-xs {
+  --tl-size: clamp(1.25rem, 1.8vw, 1.5rem);
 }
 
 @utility tl-size-s {
@@ -378,12 +462,72 @@
   --tl-size: clamp(3rem, 5.8vw, 5rem);
 }
 
+@utility tl-size-xxl {
+  --tl-size: clamp(3.5rem, 7vw, 6.5rem);
+}
+
+@utility tl-weight-400 {
+  --tl-weight: 400;
+}
+
+@utility tl-weight-500 {
+  --tl-weight: 500;
+}
+
+@utility tl-weight-600 {
+  --tl-weight: 600;
+}
+
+@utility tl-weight-700 {
+  --tl-weight: 700;
+}
+
+@utility tl-weight-800 {
+  --tl-weight: 800;
+}
+
+@utility tl-weight-900 {
+  --tl-weight: 900;
+}
+
+/* Alignment chosen in /admin wins over the designed alignment. */
+@utility tl-align-left {
+  text-align: left !important;
+}
+
+@utility tl-align-center {
+  text-align: center !important;
+}
+
+@utility tl-align-right {
+  text-align: right !important;
+}
+
+@utility tl-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+/* Word sizes from the /admin text editor, relative to the text around them. */
+@utility tl-word-smaller {
+  font-size: 0.8em;
+}
+
+@utility tl-word-bigger {
+  font-size: 1.25em;
+}
+
+@utility tl-word-biggest {
+  font-size: 1.6em;
+}
+
 /* Figma homepage design: type scale and motion.
    Letter spacing eased slightly on 2026-12-18 for Cabinet Grotesk (it was
    tuned for Bricolage Grotesque; at the old spacing letters touched). */
 @utility text-tl-hero {
   font-family: var(--tl-font, var(--font-display));
-  font-weight: 800;
+  font-weight: var(--tl-weight, 800);
   font-size: var(--tl-size, clamp(3rem, 5.8vw, 5rem));
   line-height: 0.98;
   letter-spacing: -0.03em;
@@ -402,7 +546,7 @@
 /* Inner-page titles (About Us): Sora ExtraBold. */
 @utility text-tl-page-title {
   font-family: var(--tl-font, var(--font-title));
-  font-weight: 800;
+  font-weight: var(--tl-weight, 800);
   font-size: var(--tl-size, clamp(2.75rem, 5.2vw, 4.5rem));
   line-height: 1.08;
   letter-spacing: -0.02em;
@@ -410,7 +554,7 @@
 
 @utility text-tl-ticker {
   font-family: var(--tl-font, var(--font-display));
-  font-weight: 700;
+  font-weight: var(--tl-weight, 700);
   font-size: var(--tl-size, clamp(2.25rem, 4vw, 3.5rem));
   line-height: 1;
   letter-spacing: -0.02em;
@@ -418,7 +562,7 @@
 
 @utility text-tl-section {
   font-family: var(--tl-font, var(--font-display));
-  font-weight: 700;
+  font-weight: var(--tl-weight, 700);
   font-size: var(--tl-size, clamp(2.25rem, 4.2vw, 3.75rem));
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -426,7 +570,7 @@
 
 @utility text-tl-heading {
   font-family: var(--tl-font, var(--font-rounded));
-  font-weight: 900;
+  font-weight: var(--tl-weight, 900);
   font-size: var(--tl-size, clamp(2.25rem, 3.6vw, 3.25rem));
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -434,7 +578,7 @@
 
 @utility text-tl-feature {
   font-family: var(--tl-font, var(--font-rounded));
-  font-weight: 900;
+  font-weight: var(--tl-weight, 900);
   font-size: var(--tl-size, clamp(2rem, 3.4vw, 3rem));
   line-height: 1.15;
   letter-spacing: -0.005em;

@@ -125,6 +125,7 @@ export interface Config {
     home: Home;
     homePage: HomePage;
     aboutPage: AboutPage;
+    schoolsPage: SchoolsPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -133,6 +134,7 @@ export interface Config {
     home: HomeSelect<false> | HomeSelect<true>;
     homePage: HomePageSelect<false> | HomePageSelect<true>;
     aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
+    schoolsPage: SchoolsPageSelect<false> | SchoolsPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -227,6 +229,7 @@ export interface Role {
           | 'media'
           | 'navigation'
           | 'pages'
+          | 'schoolsPage'
           | 'siteSettings'
           | 'subscribers'
           | 'testimonials'
@@ -5641,12 +5644,38 @@ export interface HomePage {
      */
     leafWord?: string | null;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     style?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
     primaryLabel: string;
     /**
@@ -5691,12 +5720,38 @@ export interface HomePage {
         }[]
       | null;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     style?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
   };
   offer: {
@@ -5707,12 +5762,38 @@ export interface HomePage {
     eyebrow?: string | null;
     heading: string;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     style?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
     /**
      * Pictures alternate left and right. Drag the ⠿ handle to reorder.
@@ -5729,24 +5810,76 @@ export interface HomePage {
         }[]
       | null;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     featureTitleStyle?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
   };
   faq: {
     show?: boolean | null;
     heading: string;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     style?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
     maxItems?: number | null;
     helpBefore?: string | null;
@@ -5765,12 +5898,38 @@ export interface HomePage {
     showSteamBlocks?: boolean | null;
     heading: string;
     /**
-     * Leave on “As designed” to keep the design. Every choice adjusts itself for phones.
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     style?: {
-      font?: ('design' | 'cabinet' | 'sora' | 'nunito') | null;
-      size?: ('design' | 's' | 'm' | 'l' | 'xl') | null;
-      colour?: ('design' | 'ink' | 'blue' | 'clay' | 'sea' | 'rust' | 'orange') | null;
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
     };
     primaryLabel: string;
     /**
@@ -5886,6 +6045,557 @@ export interface AboutPage {
      */
     secondaryLabel?: string | null;
     secondaryUrl?: string | null;
+  };
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The Schools & Organisations page (/partners). The tabs follow the page from top to bottom. Click Save and the website updates within a few seconds.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schoolsPage".
+ */
+export interface SchoolsPage {
+  id: number;
+  hero: {
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    title: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    lead?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    primaryLabel: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    primaryUrl: string;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    secondaryLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    secondaryUrl?: string | null;
+  };
+  schools: {
+    show?: boolean | null;
+    label?: string | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    headingStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Shown beside the heading on laptops. Press Enter for a new paragraph.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Drag the ⠿ handle to reorder. Four looks best.
+     */
+    points?:
+      | {
+          icon:
+            | 'book'
+            | 'flask'
+            | 'bulb'
+            | 'chart'
+            | 'globe'
+            | 'people'
+            | 'film'
+            | 'layers'
+            | 'school'
+            | 'graduation'
+            | 'heart'
+            | 'sprout'
+            | 'puzzle'
+            | 'palette'
+            | 'calculator'
+            | 'atom'
+            | 'laptop'
+            | 'megaphone'
+            | 'recycle'
+            | 'star';
+          colour: 'blue' | 'green' | 'orange' | 'clay' | 'rust';
+          title: string;
+          /**
+           * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+           */
+          text: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    extraHeading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Without a heading or text here, the picture is centred with the button below it.
+     */
+    extraText?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    showPicture?: boolean | null;
+    /**
+     * Leave empty to keep the designed picture. To replace it, upload a new one and write its description for people who can't see it in Media.
+     */
+    picture?: (number | null) | Media;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    buttonLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    buttonUrl?: string | null;
+  };
+  organisations: {
+    show?: boolean | null;
+    label?: string | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    headingStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Shown beside the heading on laptops. Press Enter for a new paragraph.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Drag the ⠿ handle to reorder. Four looks best.
+     */
+    points?:
+      | {
+          icon:
+            | 'book'
+            | 'flask'
+            | 'bulb'
+            | 'chart'
+            | 'globe'
+            | 'people'
+            | 'film'
+            | 'layers'
+            | 'school'
+            | 'graduation'
+            | 'heart'
+            | 'sprout'
+            | 'puzzle'
+            | 'palette'
+            | 'calculator'
+            | 'atom'
+            | 'laptop'
+            | 'megaphone'
+            | 'recycle'
+            | 'star';
+          colour: 'blue' | 'green' | 'orange' | 'clay' | 'rust';
+          title: string;
+          /**
+           * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+           */
+          text: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    extraHeading?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * Without a heading or text here, the picture is centred with the button below it.
+     */
+    extraText?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    showPicture?: boolean | null;
+    /**
+     * Leave empty to keep the designed picture. To replace it, upload a new one and write its description for people who can't see it in Media.
+     */
+    picture?: (number | null) | Media;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    buttonLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    buttonUrl?: string | null;
+  };
+  closer: {
+    show?: boolean | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    headingStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    buttonLabel: string;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    buttonUrl: string;
+    showPicture?: boolean | null;
+    /**
+     * Leave empty to keep the designed picture. To replace it, upload a new one and write its description for people who can't see it in Media.
+     */
+    picture?: (number | null) | Media;
   };
   seo?: {
     /**
@@ -7254,7 +7964,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
         primaryLabel?: T;
         primaryUrl?: T;
@@ -7286,7 +8000,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
       };
   offer?:
@@ -7300,7 +8018,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
         features?:
           | T
@@ -7315,7 +8037,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
       };
   faq?:
@@ -7328,7 +8054,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
         maxItems?: T;
         helpBefore?: T;
@@ -7347,7 +8077,11 @@ export interface HomePageSelect<T extends boolean = true> {
           | {
               font?: T;
               size?: T;
+              weight?: T;
               colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
             };
         primaryLabel?: T;
         primaryUrl?: T;
@@ -7432,6 +8166,133 @@ export interface AboutPageSelect<T extends boolean = true> {
         primaryUrl?: T;
         secondaryLabel?: T;
         secondaryUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schoolsPage_select".
+ */
+export interface SchoolsPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        lead?: T;
+        text?: T;
+        primaryLabel?: T;
+        primaryUrl?: T;
+        secondaryLabel?: T;
+        secondaryUrl?: T;
+      };
+  schools?:
+    | T
+    | {
+        show?: T;
+        label?: T;
+        heading?: T;
+        headingStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        intro?: T;
+        points?:
+          | T
+          | {
+              icon?: T;
+              colour?: T;
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        extraHeading?: T;
+        extraText?: T;
+        showPicture?: T;
+        picture?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
+      };
+  organisations?:
+    | T
+    | {
+        show?: T;
+        label?: T;
+        heading?: T;
+        headingStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        intro?: T;
+        points?:
+          | T
+          | {
+              icon?: T;
+              colour?: T;
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        extraHeading?: T;
+        extraText?: T;
+        showPicture?: T;
+        picture?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
+      };
+  closer?:
+    | T
+    | {
+        show?: T;
+        heading?: T;
+        headingStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        text?: T;
+        buttonLabel?: T;
+        buttonUrl?: T;
+        showPicture?: T;
+        picture?: T;
       };
   seo?:
     | T

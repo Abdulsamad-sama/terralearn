@@ -5,6 +5,7 @@ Each page of the new design has its own folder here, so it is easy to find.
 | Folder | What's inside |
 |---|---|
 | `home/` | The homepage, one file per section (see below). Edited in /admin → **Home**. |
+| `schools/` | The Schools & Organisations page at /partners. Edited in /admin → **Schools & Organisations**; `schools-content.ts` holds the wording from the approved Word doc. Shown by `app/(public)/partners/page.tsx`. |
 | `about/` | The About Us page. The words are edited in /admin → **About Us**; `about-content.ts` holds the approved wording it starts with. Sections are in `about-page.tsx`. Shown at /about by `app/(public)/about/page.tsx`. |
 | `site-wide/` | Pieces used on every page: the header, the footer, the button styles and `text-style.ts` (the Font / Size / Colour choices offered in /admin). |
 
@@ -37,6 +38,12 @@ The route that shows it is `app/(public)/page.tsx`.
   to a page that does not exist. See `lib/site-links.ts`.
 - Every homepage word, link, picture and heading style: **Home** (globals/home-page.ts).
   Pictures left empty there keep the designed ones in public/pages/home/.
+- Every word, point, picture and button on /partners: **Schools & Organisations**.
+  Its text boxes have a toolbar: select words, then make them bold, italic,
+  underlined, struck through, or change their colour, font or size
+  (`components/payload/fields/styled-text.ts`, drawn by `site-wide/styled-text.tsx`).
+- Heading "Style" rows (Home and Schools & Organisations): font, size, weight,
+  colour, alignment, italic and underline for the whole heading.
 
 The older **Home** screen (CMS sections) is hidden in /admin; its data is
 kept in the database. The older homepage code is kept as a backup: see
@@ -49,6 +56,12 @@ kept in the database. The older homepage code is kept as a backup: see
   `app/fonts/`. Replaced Bricolage Grotesque on 2026-12-18.
 - Sora ExtraBold: inner-page titles (About Us).
 - Nunito: everything rounded (buttons, cards, body text).
+- Extra fonts editors can pick in the CMS are listed in
+  `site-wide/font-choices.ts` and loaded in `app/fonts/site-fonts.ts` with
+  `preload: false`: a visitor downloads one only on a page that uses it.
+  To add a font, add it in both files and to the `tl-font-*` and `font-*`
+  lists in `app/globals.css`, then make a migration (the choices are stored
+  as database enums).
 
 ## Backups
 

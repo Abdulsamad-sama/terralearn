@@ -1,4 +1,5 @@
 import config from "@payload-config";
+import { siteFontVariables } from "@/app/fonts/site-fonts";
 import "@fontsource/ubuntu/latin-400.css";
 import "@fontsource/ubuntu/latin-500.css";
 import "@fontsource/ubuntu/latin-700.css";
@@ -16,7 +17,11 @@ const serverFunction: ServerFunctionClient = async (args) => {
 export default function PayloadRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-      {children}
+      {/* Makes the website's fonts available, so text styled in the editor
+          shows in its real font. A font is downloaded only when used. */}
+      <div className={siteFontVariables} style={{ display: "contents" }}>
+        {children}
+      </div>
     </RootLayout>
   );
 }
