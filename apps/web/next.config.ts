@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
         destination: "/admin/:path*",
         permanent: false,
       },
+      {
+        // A menu link briefly pointed here (the CMS name of the About Us screen).
+        source: "/aboutPage",
+        destination: "/about",
+        permanent: true,
+      },
     ];
   },
 };

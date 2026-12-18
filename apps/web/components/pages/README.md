@@ -31,7 +31,10 @@ The route that shows it is `app/(public)/page.tsx`.
 - Homepage FAQs: **FAQs** tagged *General*, in sort order
 - Every word, link and the picture on /about: **About Us** (next to Home).
   The S T E A M tiles are part of the design and are not edited there.
-  The older Pages → "about" entry is kept as a backup and no longer shows at /about.
+  (The older Pages → "about" entry was deleted on 2026-12-18.)
+- Menu, footer and About Us button links: each has a "Choose a page" list
+  (designed pages plus every entry in Pages). Save refuses an on-site link
+  to a page that does not exist. See `lib/site-links.ts`.
 
 The homepage no longer reads the **Home** sections in /admin. That older
 homepage is kept as a backup: see `app/(public)/_backup/README.md`.

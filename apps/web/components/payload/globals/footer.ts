@@ -1,4 +1,10 @@
-import type { GlobalConfig, TextFieldSingleValidation } from "payload";
+import type { GlobalConfig } from "payload";
+import {
+  SITE_LINK_HELP,
+  siteLinkFieldComponent,
+  validateLinkFormat,
+  validateSiteLink,
+} from "@/components/payload/globals/site-link";
 
 /**
  * Footer — what /admin → Content Manager → Footer edits.
@@ -8,14 +14,8 @@ import type { GlobalConfig, TextFieldSingleValidation } from "payload";
  * and checks were added, so no migration is needed.
  */
 
-const LINK_HELP = "Start with / for a page on this site (e.g. /about), or https:// for another website.";
-
-export const validateFooterLink: TextFieldSingleValidation = (value) => {
-  const url = (value ?? "").trim();
-  if (!url) return "Add a link, e.g. /about";
-  if (/^(\/|#|https:\/\/|mailto:)/.test(url)) return true;
-  return "Links must start with / (a page on this site), https:// (another website) or mailto: (an email address).";
-};
+/** Kept under its old name for existing callers. */
+export const validateFooterLink = validateLinkFormat;
 
 const footerLinkFields = [
   {
@@ -31,8 +31,8 @@ const footerLinkFields = [
     label: "Link",
     type: "text" as const,
     required: true,
-    validate: validateFooterLink,
-    admin: { placeholder: "/about", description: LINK_HELP, width: "50%" },
+    validate: validateSiteLink,
+    admin: { description: SITE_LINK_HELP, width: "50%", components: siteLinkFieldComponent },
   },
   {
     // Kept so saved data stays valid; the website uses "Link" above.

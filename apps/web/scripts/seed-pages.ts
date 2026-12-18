@@ -163,37 +163,6 @@ const homeSections: NonNullable<Home["sections"]> = [
 
 const pages: SeedPage[] = [
   {
-    title: "About TerraLearn",
-    slug: "about",
-    metaTitle: "About TerraLearn",
-    metaDescription: "Learn about the team behind TerraLearn.",
-    sections: [
-      {
-        blockType: "hero",
-        heading: "Education that reflects the world.",
-        subheading: "We believe that environmental and developmental education becomes more meaningful when young people can see themselves, their communities and their future in the story.",
-        primaryLink: { label: "Explore stories", url: "/explore" },
-        secondaryLink: { label: "Get involved", url: "/get-involved" },
-      },
-      {
-        blockType: "richText",
-        content: richText([
-          { type: "heading", text: "Why TerraLearn?" },
-          { type: "paragraph", text: "Our approach to education is built on three core pillars designed specifically for young minds." },
-          { type: "heading", tag: "h3", text: "Storytelling" },
-          { type: "paragraph", text: "Complex ideas become memorable when they are connected to stories. We use narrative and visual media to break down big concepts." },
-          { type: "heading", tag: "h3", text: "African context" },
-          { type: "paragraph", text: "Learning should reflect the places and realities young people know. Our content is rooted in African environments and experiences." },
-          { type: "heading", tag: "h3", text: "Action" },
-          { type: "paragraph", text: "Knowledge should help young people understand and participate in change. We focus on agency and positive impact." },
-          { type: "heading", tag: "h2", text: "Our Team" },
-          { type: "paragraph", text: "The educators, creators, and builders behind TerraLearn." },
-        ]),
-      },
-      { blockType: "ctaBanner", heading: "Be part of the story.", text: "Explore our growing library and find a way to join the TerraLearn community.", link: { label: "Get involved", url: "/get-involved" } },
-    ],
-  },
-  {
     title: "Impact",
     slug: "impact",
     metaTitle: "TerraLearn Impact",
