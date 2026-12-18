@@ -13,7 +13,6 @@ import { getPayload } from "payload";
 
 const REQUIRED_PAGE_SLUGS = [
   "impact",
-  "partners",
   "get-involved",
   "contact",
   "privacy",

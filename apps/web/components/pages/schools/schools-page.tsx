@@ -23,7 +23,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { steamBlocks } from "@/components/pages/home/home-content";
 import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import { StyledLine, StyledParagraphs } from "@/components/pages/site-wide/styled-text";
@@ -40,10 +39,11 @@ import {
 
 /**
  * SCHOOLS & ORGANISATIONS PAGE (/partners), Dec 2026.
- * Same look as Home and About: all white, Sora ExtraBold page title, blue
- * rounded section titles, pictures between sections, no boxes. Layout
- * idea from LEGO Education's teacher page: heading beside its paragraph,
- * a grid of four points, a closing "request a meeting" band.
+ * Same look as Home and About: white, Sora ExtraBold page title, big blue
+ * rounded section titles ("For Schools") with a subtitle under them,
+ * pictures between sections. Layout idea from LEGO Education's teacher
+ * page: title beside its paragraph, a grid of four points. The page ends
+ * with a light blue box, as in the approved layout doc.
  * The words come from /admin → Schools & Organisations (schools-content.ts).
  */
 export function SchoolsPage({ content }: { content: SchoolsContent }) {
@@ -82,7 +82,7 @@ const ICONS: Record<PointIcon, LucideIcon> = {
   star: Star,
 };
 
-function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" }) {
+function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" | "orange" }) {
   return (
     <Link href={link.url} className={tactileButton({ tone })}>
       {link.label}
@@ -123,18 +123,20 @@ function Audience({ id, section, pictureSide }: { id: string; section: AudienceS
   return (
     <section id={id} aria-labelledby={titleId} className="scroll-mt-24 px-6 py-16 lg:py-24">
       <div className="mx-auto max-w-6xl">
-        {/* Heading beside its introduction on laptops; one above the other on phones. */}
+        {/* Title and subtitle beside the introduction on laptops; stacked on phones. */}
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
-            {section.label ? (
-              <p className="text-tl-eyebrow text-tl-sea">{section.label}</p>
-            ) : null}
-            <h2 id={titleId} className={`mt-4 ${styledText("text-tl-feature", "text-tl-blue-text", section.headingStyle)}`}>
-              <StyledLine text={section.heading} />
+            <h2 id={titleId} className={styledText("text-tl-feature", "text-tl-blue-text", section.headingStyle)}>
+              {section.label}
             </h2>
+            {section.heading.length > 0 ? (
+              <p className="mt-4 font-rounded text-2xl leading-snug font-extrabold text-tl-ink md:text-3xl">
+                <StyledLine text={section.heading} />
+              </p>
+            ) : null}
           </div>
           {section.intro.length > 0 ? (
-            <div className="space-y-5 text-tl-body text-tl-ink-2 lg:pt-12">
+            <div className="space-y-5 text-tl-body text-tl-ink-2 lg:pt-3">
               <StyledParagraphs text={section.intro} />
             </div>
           ) : null}
@@ -224,65 +226,21 @@ function Spotlight({ section, titleId, pictureSide }: { section: AudienceSection
   );
 }
 
-const BLOCK_TONES: Record<(typeof steamBlocks)[number]["tone"], string> = {
-  sea: "bg-tl-sea text-white",
-  blue: "bg-tl-blue text-white",
-  rust: "bg-tl-rust text-white",
-  orange: "bg-tl-orange text-white",
-  beige: "bg-tl-beige text-tl-ink",
-};
-
-/** SCHOOLS › 4. Closing, like the Home and About closings, with a picture beside it on laptops. */
+/** SCHOOLS › 4. Closing: a light blue box in the middle of the page with the heading, text and an orange button. */
 function SchoolsCloser({ closer }: { closer: SchoolsContent["closer"] }) {
   return (
-    <section aria-labelledby="schools-closer-title" className="px-6 pt-16 pb-24 lg:pt-24">
-      <div
-        className={cn(
-          "mx-auto grid max-w-5xl items-center gap-10",
-          closer.picture ? "lg:grid-cols-5 lg:gap-16" : undefined,
-        )}
-      >
-        {closer.picture ? (
-          <HomeIllustration
-            image={closer.picture}
-            sizes="(min-width: 1024px) 360px, 70vw"
-            className="mx-auto h-auto max-h-80 w-auto transition-transform duration-300 ease-out hover:-rotate-2 hover:scale-105 lg:col-span-2 lg:max-h-96"
-          />
-        ) : null}
-        <div className={cn("text-center", closer.picture ? "lg:col-span-3 lg:text-left" : undefined)}>
-          <ul
-            aria-label="STEAM subjects"
-            className={cn("flex justify-center gap-3", closer.picture ? "lg:justify-start" : undefined)}
-          >
-            {steamBlocks.map((block, index) => (
-              <li
-                key={block.letter}
-                title={block.subject}
-                style={{ animationDelay: `${index * 0.3}s` }}
-                className={cn(
-                  "grid size-11 animate-tl-bob place-items-center rounded-xl font-rounded text-lg font-black shadow-tl-press-stone motion-reduce:animate-none",
-                  BLOCK_TONES[block.tone],
-                )}
-              >
-                <span aria-hidden="true">{block.letter}</span>
-                <span className="sr-only">{block.subject}</span>
-              </li>
-            ))}
-          </ul>
-          <h2
-            id="schools-closer-title"
-            className={`mt-8 ${styledText("text-tl-feature", "text-tl-blue-text", closer.headingStyle)}`}
-          >
-            <StyledLine text={closer.heading} />
-          </h2>
-          {closer.text.length > 0 ? (
-            <div className="mt-6 space-y-4 text-tl-body text-tl-ink-2">
-              <StyledParagraphs text={closer.text} />
-            </div>
-          ) : null}
-          <div className="mt-10">
-            <ButtonLink link={closer.button} tone="primary" />
+    <section aria-labelledby="schools-closer-title" className="px-6 pt-8 pb-24 lg:pt-12">
+      <div className="mx-auto max-w-4xl rounded-3xl bg-tl-blue-tint px-6 py-14 text-center md:px-16 lg:py-16">
+        <h2 id="schools-closer-title" className={styledText("text-tl-feature", "text-tl-blue-dark", closer.headingStyle)}>
+          <StyledLine text={closer.heading} />
+        </h2>
+        {closer.text.length > 0 ? (
+          <div className="mx-auto mt-6 max-w-2xl space-y-4 text-tl-body text-tl-ink-2">
+            <StyledParagraphs text={closer.text} />
           </div>
+        ) : null}
+        <div className="mt-10">
+          <ButtonLink link={closer.button} tone="orange" />
         </div>
       </div>
     </section>

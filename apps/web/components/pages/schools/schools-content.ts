@@ -55,8 +55,9 @@ export type SchoolsPoint = { icon: PointIcon; colour: IconColour; title: string;
 
 export type AudienceSection = {
   show: boolean;
-  /** Small label above the heading, e.g. "For Schools". */
+  /** The big section title, e.g. "For Schools". headingStyle styles it. */
   label: string;
+  /** The line under the title. */
   heading: StyledText;
   headingStyle: TextStyle;
   intro: StyledText;
@@ -85,7 +86,6 @@ export type SchoolsContent = {
     headingStyle: TextStyle;
     text: StyledText;
     button: SchoolsLink;
-    picture: SchoolsPicture | null;
   };
   seo: { metaTitle: string; metaDescription: string };
 };
@@ -96,25 +96,18 @@ export const SECTION_IDS = { schools: "for-schools", organisations: "for-organis
 /** Built-in pictures, used when none is uploaded in /admin. */
 export const DEFAULT_PICTURES = {
   schools: {
-    src: "/pages/schools/teacher-mr-adeyemi.webp",
-    alt: "Mr Adeyemi, a smiling teacher, sitting on a stool and reading from a Basic Science book",
-    width: 640,
-    height: 966,
+    src: "/pages/schools/students-building-windmill.webp",
+    alt: "Two students kneeling together and building a cardboard wind turbine",
+    width: 1100,
+    height: 801,
     figmaLayer: "Schools › For Schools picture",
   },
   organisations: {
-    src: "/pages/schools/community-around-the-globe.webp",
-    alt: "Children and adults from a community standing together around a large globe showing Africa",
-    width: 1200,
-    height: 800,
+    src: "/pages/schools/corps-member-with-children.webp",
+    alt: "A smiling NYSC corps member kneeling with her arms around two laughing children",
+    width: 982,
+    height: 1100,
     figmaLayer: "Schools › For Organisations picture",
-  },
-  closer: {
-    src: "/pages/schools/nini-celebrating.webp",
-    alt: "Nini, a girl in a hijab, cheering with both hands up among colourful confetti",
-    width: 640,
-    height: 698,
-    figmaLayer: "Schools › closing picture",
   },
 } satisfies Record<string, SchoolsPicture>;
 
@@ -136,16 +129,16 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
   schools: {
     show: true,
     label: "For Schools",
-    heading: t("Bring classroom concepts to life."),
+    heading: t("Bring learning to life in your classroom."),
     headingStyle: DESIGN_STYLE,
     intro: t(
-      "TerraLearn complements existing classroom instruction by providing educational resources that encourage students to explore, question, experiment and apply what they learn.",
+      "Give your students the opportunity to explore, experiment and connect what they learn in the classroom to the world around them.",
     ),
     points: [
       {
         icon: "book",
         colour: "blue",
-        title: "Curriculum-linked content",
+        title: "Curriculum-based content",
         text: t(
           "Reinforce classroom lessons through animated learning series that connect educational concepts to everyday experiences.",
         ),
@@ -225,7 +218,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
     extraHeading: [],
     extraText: [],
     picture: DEFAULT_PICTURES.organisations,
-    button: { label: "Explore Partnership Opportunities", url: "/get-involved" },
+    button: { label: "Bring TerraLearn to Your Organisation", url: "/contact" },
   },
   closer: {
     show: true,
@@ -235,7 +228,6 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
       "Our team is here to help you find the right learning solution for your students, educators and communities.",
     ),
     button: { label: "Request a Meeting", url: "/contact" },
-    picture: DEFAULT_PICTURES.closer,
   },
   seo: {
     metaTitle: "Schools & Organisations",

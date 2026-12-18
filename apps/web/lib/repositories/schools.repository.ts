@@ -42,7 +42,8 @@ type SavedAudience = SchoolsPage["schools"];
 function mapAudience(saved: SavedAudience, designed: AudienceSection): AudienceSection {
   return {
     show: saved.show !== false,
-    label: clean(saved.label) ?? "",
+    // The big section title: never left blank on the page.
+    label: clean(saved.label) ?? designed.label,
     heading: toStyledText(saved.heading),
     headingStyle: toTextStyle(saved.headingStyle),
     intro: toStyledText(saved.intro),
@@ -86,7 +87,6 @@ export function mapSchoolsGlobal(doc: SchoolsPage): SchoolsContent {
       headingStyle: toTextStyle(doc.closer.headingStyle),
       text: toStyledText(doc.closer.text),
       button: link(doc.closer.buttonLabel, doc.closer.buttonUrl) ?? d.closer.button,
-      picture: picture(doc.closer.showPicture, doc.closer.picture, d.closer.picture),
     },
     seo: {
       metaTitle: clean(doc.seo?.metaTitle) ?? d.seo.metaTitle,
