@@ -45,6 +45,43 @@
   --font-serif: var(--font-gelasio), Georgia, 'Times New Roman', serif;
   --font-heading: var(--font-gelasio), Georgia, 'Times New Roman', serif;
 
+  /* ── Figma homepage design (Dec 2026) ─────────────────────────────
+     Brand tokens used by components/pages/*. Older tokens above are
+     kept as-is so existing pages keep their look. */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", Arial, sans-serif;
+  --font-rounded: var(--font-nunito), "Nunito", Arial, sans-serif;
+
+  --color-tl-blue: #4677b7;
+  --color-tl-blue-dark: #2f5689;
+  --color-tl-blue-text: #3f6daa;
+  --color-tl-blue-tint: #eaf1fa;
+  --color-tl-cream: #f1e2cb;
+  --color-tl-cream-dark: #dcc5a0;
+  --color-tl-stone: #e6e2db;
+  --color-tl-stone-dark: #cdc6ba;
+  --color-tl-ink: #2b2620;
+  --color-tl-ink-2: #5f574e;
+  --color-tl-ink-3: #847c71;
+  --color-tl-line: #eae4da;
+  --color-tl-faded-word: #cfc9c0;
+  --color-tl-green: #45e400;
+  --color-tl-sea: #449b35;
+  --color-tl-rust: #b5472f;
+  --color-tl-orange: #ff6f1f;
+  --color-tl-beige: #d6b98c;
+  --color-tl-clay: #a47148;
+  --color-tl-success-tint: #e7f6df;
+  --color-tl-success-text: #2f7a22;
+
+  --shadow-tl-press-blue: 0 4px 0 #2f5689;
+  --shadow-tl-press-stone: 0 4px 0 #cdc6ba;
+  --shadow-tl-press-cream: 0 3px 0 #dcc5a0;
+  --shadow-tl-press-none: 0 0 0 transparent;
+  --shadow-tl-card: 0 12px 32px -12px rgb(43 38 32 / 0.25);
+
+  --animate-tl-marquee: tl-marquee 40s linear infinite;
+  --animate-tl-bob: tl-bob 4s ease-in-out infinite;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 200ms;
   --duration-base: 400ms;
@@ -296,6 +333,94 @@
   background: radial-gradient(ellipse at 72% 22%, #f5cd8e 0 5%, transparent 5.5%),
               linear-gradient(145deg, transparent 30%, #64794e 30.4% 49%, transparent 49.4%),
               linear-gradient(15deg, #527e78 0 35%, #8eab92 35.5% 49%, #c7ceac 49.5%);
+}
+
+/* Figma homepage design: type scale and motion */
+@utility text-tl-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 5.8vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+@utility text-tl-ticker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+@utility text-tl-section {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+@utility text-tl-heading {
+  font-family: var(--font-rounded);
+  font-weight: 900;
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+@utility text-tl-feature {
+  font-family: var(--font-rounded);
+  font-weight: 900;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+
+@utility text-tl-body {
+  font-family: var(--font-rounded);
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+
+@utility text-tl-eyebrow {
+  font-family: var(--font-rounded);
+  font-weight: 800;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* FAQ answers from the CMS: match the design's text colour. */
+@utility tl-faq-answer {
+  & .prose {
+    color: var(--color-tl-ink-2);
+  }
+}
+
+/* Hides the default ▶ marker on FAQ questions in Safari. */
+@utility tl-summary {
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@keyframes tl-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes tl-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 @keyframes shimmer {
