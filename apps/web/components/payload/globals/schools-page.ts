@@ -76,10 +76,10 @@ function pointsField(section: AudienceSection): Field {
 function audienceFields(section: AudienceSection): Field[] {
   return [
     showField("Show this section"),
-    { name: "label", label: "Small label above the heading", type: "text", maxLength: 40, defaultValue: section.label },
-    words("heading", "Heading", section.heading, true),
-    textStyleField("Heading style", "headingStyle"),
-    words("intro", "Introduction", section.intro, false, "Shown beside the heading on laptops. Press Enter for a new paragraph."),
+    { name: "label", label: "Section title (shown big)", type: "text", maxLength: 40, defaultValue: section.label },
+    textStyleField("Section title style", "headingStyle"),
+    words("heading", "Subtitle (under the title)", section.heading, true),
+    words("intro", "Introduction", section.intro, false, "Shown beside the title on laptops. Press Enter for a new paragraph."),
     pointsField(section),
     words("extraHeading", "Heading next to the picture (optional)", section.extraHeading),
     words("extraText", "Text next to the picture (optional)", section.extraText, false, "Without a heading or text here, the picture is centred with the button below it."),
@@ -127,17 +127,17 @@ export const SchoolsPage: GlobalConfig = {
         },
         {
           label: "2. For Schools",
-          description: "Label, heading, introduction, the four points, the picture and its button.",
+          description: "Title, subtitle, introduction, the four points, the picture and its button.",
           fields: [{ name: "schools", type: "group", label: false, fields: audienceFields(d.schools) }],
         },
         {
           label: "3. For Organisations",
-          description: "Label, heading, introduction, the four points, the picture and its button.",
+          description: "Title, subtitle, introduction, the four points, the picture and its button.",
           fields: [{ name: "organisations", type: "group", label: false, fields: audienceFields(d.organisations) }],
         },
         {
           label: "4. Closing",
-          description: "The last section: picture, heading, text and button.",
+          description: "The light blue box at the end: heading, text and button.",
           fields: [
             {
               name: "closer",
@@ -149,8 +149,10 @@ export const SchoolsPage: GlobalConfig = {
                 textStyleField("Heading style", "headingStyle"),
                 words("text", "Text", d.closer.text),
                 buttonFields("button", "Button", asButton(d.closer.button), true),
-                showPictureField,
-                imageField("picture", "Picture", PICTURE_HELP),
+                // The box design has no picture. Hidden, not removed, so the
+                // database columns and anything saved in them are kept.
+                { name: "showPicture", type: "checkbox", defaultValue: true, admin: { hidden: true } },
+                { name: "picture", type: "upload", relationTo: "media", admin: { hidden: true } },
               ],
             },
           ],

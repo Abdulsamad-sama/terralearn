@@ -6174,24 +6174,6 @@ export interface SchoolsPage {
     show?: boolean | null;
     label?: string | null;
     /**
-     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
-     */
-    heading: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    };
-    /**
      * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     headingStyle?: {
@@ -6226,7 +6208,25 @@ export interface SchoolsPage {
       underline?: boolean | null;
     };
     /**
-     * Shown beside the heading on laptops. Press Enter for a new paragraph.
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Shown beside the title on laptops. Press Enter for a new paragraph.
      */
     intro?: {
       root: {
@@ -6346,24 +6346,6 @@ export interface SchoolsPage {
     show?: boolean | null;
     label?: string | null;
     /**
-     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
-     */
-    heading: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    };
-    /**
      * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
      */
     headingStyle?: {
@@ -6398,7 +6380,25 @@ export interface SchoolsPage {
       underline?: boolean | null;
     };
     /**
-     * Shown beside the heading on laptops. Press Enter for a new paragraph.
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Shown beside the title on laptops. Press Enter for a new paragraph.
      */
     intro?: {
       root: {
@@ -6592,9 +6592,6 @@ export interface SchoolsPage {
      */
     buttonUrl: string;
     showPicture?: boolean | null;
-    /**
-     * Leave empty to keep the designed picture. To replace it, upload a new one and write its description for people who can't see it in Media.
-     */
     picture?: (number | null) | Media;
   };
   seo?: {
@@ -8209,7 +8206,6 @@ export interface SchoolsPageSelect<T extends boolean = true> {
     | {
         show?: T;
         label?: T;
-        heading?: T;
         headingStyle?:
           | T
           | {
@@ -8221,6 +8217,7 @@ export interface SchoolsPageSelect<T extends boolean = true> {
               italic?: T;
               underline?: T;
             };
+        heading?: T;
         intro?: T;
         points?:
           | T
@@ -8243,7 +8240,6 @@ export interface SchoolsPageSelect<T extends boolean = true> {
     | {
         show?: T;
         label?: T;
-        heading?: T;
         headingStyle?:
           | T
           | {
@@ -8255,6 +8251,7 @@ export interface SchoolsPageSelect<T extends boolean = true> {
               italic?: T;
               underline?: T;
             };
+        heading?: T;
         intro?: T;
         points?:
           | T
