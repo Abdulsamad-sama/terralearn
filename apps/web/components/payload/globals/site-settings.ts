@@ -79,11 +79,11 @@ export const SiteSettings: GlobalConfig = {
     { name: "siteName", type: "text", required: true, maxLength: 80, defaultValue: "TerraLearn", admin: { placeholder: "TerraLearn" } },
     { name: "tagline", type: "text", maxLength: 180, admin: { placeholder: "Stories for a brighter future" } },
     { name: "contactEmail", type: "email", admin: { placeholder: "hello@terralearn.org" } },
-    { name: "socialLinks", type: "array", maxRows: 8, labels: { singular: "Social link", plural: "Social links" }, fields: [
+    { name: "socialLinks", type: "array", maxRows: 8, labels: { singular: "Social link", plural: "Social links" }, admin: { description: "Tells search engines which social accounts belong to TerraLearn. To show social links in the footer, add them in Footer → Link columns." }, fields: [
       { name: "label", type: "text", required: true, maxLength: 40, admin: { placeholder: "Instagram" } },
       { name: "url", type: "text", required: true, validate: httpsUrl, maxLength: 2048, admin: { placeholder: "https://instagram.com/terralearn" } },
     ] },
-    { name: "footerText", type: "textarea", maxLength: 500, admin: { placeholder: "A short note to appear in the site footer." } },
+    { name: "footerText", type: "textarea", maxLength: 500, admin: { placeholder: "Not shown on the current website.", description: "Not used by the current footer. Edit the footer tagline in Footer → Tagline." } },
     { name: "logo", type: "upload", relationTo: "media" },
     { name: "defaultShareImage", type: "upload", relationTo: "media" },
     {

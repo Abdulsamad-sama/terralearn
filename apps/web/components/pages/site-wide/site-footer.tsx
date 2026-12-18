@@ -7,20 +7,19 @@ import type { FooterData } from "@/lib/repositories/footer.repository";
 
 /**
  * SITE-WIDE › Footer (Figma design, Dec 2026).
- * Tagline, link columns, legal links and copyright come from
- * /admin → Footer; the "Follow" column comes from the social links in
- * /admin → Site Settings. Replaces components/Footer.tsx, which is kept
+ * Everything here comes from /admin → Footer, including the "Follow"
+ * (social media) column. Replaces components/Footer.tsx, which is kept
  * unchanged as a backup.
  */
 export function SiteFooter({
   settings,
   footer,
 }: {
-  settings: { siteName: string; logoUrl: string | null; socialLinks: { label: string; url: string }[] };
+  settings: { siteName: string; logoUrl: string | null };
   footer: FooterData;
 }) {
   const copyright = footer.copyrightText.replace(/\{year\}/g, String(new Date().getFullYear()));
-  const columns = footer.columns.slice(0, 3);
+  const columns = footer.columns;
 
   return (
     <footer className="border-t border-tl-line bg-white font-rounded text-tl-ink-2">
@@ -48,7 +47,7 @@ export function SiteFooter({
             )}
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-2">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4 md:col-span-2">
             {columns.map((column, index) => (
               <FooterColumn key={column.heading ?? `column-${index}`} heading={column.heading}>
                 {column.links.map((link) => (
@@ -60,17 +59,6 @@ export function SiteFooter({
                 ))}
               </FooterColumn>
             ))}
-            {settings.socialLinks.length > 0 && (
-              <FooterColumn heading="Follow">
-                {settings.socialLinks.map((link) => (
-                  <li key={link.url}>
-                    <a href={link.url} target="_blank" rel="noopener noreferrer" className="text-sm hover:text-tl-blue-text">
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </FooterColumn>
-            )}
           </nav>
         </div>
 

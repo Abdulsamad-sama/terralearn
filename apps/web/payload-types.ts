@@ -5629,6 +5629,9 @@ export interface SiteSetting {
   siteName: string;
   tagline?: string | null;
   contactEmail?: string | null;
+  /**
+   * Tells search engines which social accounts belong to TerraLearn. To show social links in the footer, add them in Footer → Link columns.
+   */
   socialLinks?:
     | {
         label: string;
@@ -5636,6 +5639,9 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Not used by the current footer. Edit the footer tagline in Footer → Tagline.
+   */
   footerText?: string | null;
   logo?: (number | null) | Media;
   defaultShareImage?: (number | null) | Media;
@@ -5720,18 +5726,29 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * The footer at the bottom of every page. Everything in it is edited here. Click Save and the website updates straight away.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "footer".
  */
 export interface Footer {
   id: number;
+  /**
+   * The short line under the logo. Leave empty to show no tagline.
+   */
   tagline?: string | null;
+  /**
+   * Up to 4 columns of links, shown left to right, e.g. “Explore”, “Get in touch” and “Follow” (social media: links starting with https://). Click “Add Column” to start one, then “Add Link” inside it. Drag the ⠿ handle to reorder.
+   */
   columns?:
     | {
         heading?: string | null;
         links?:
           | {
               label: string;
+              /**
+               * Start with / for a page on this site (e.g. /about), or https:// for another website.
+               */
               url: string;
               page?: (number | null) | Page;
               id?: string | null;
@@ -5740,24 +5757,36 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Small links on the right of the bottom row, e.g. Privacy Policy (/privacy) and Terms of Use (/terms).
+   */
   legalLinks?:
     | {
         label: string;
+        /**
+         * Start with / for a page on this site (e.g. /about), or https:// for another website.
+         */
         url: string;
         page?: (number | null) | Page;
         id?: string | null;
       }[]
     | null;
   /**
-   * Use {year} as a placeholder for the current year.
+   * Bottom-left of the footer. Type {year} and the website fills in the current year.
    */
   copyrightText?: string | null;
+  /**
+   * An optional email sign-up form under the tagline.
+   */
   newsletter?: {
     enabled?: boolean | null;
     heading?: string | null;
     description?: string | null;
     buttonLabel?: string | null;
   };
+  /**
+   * A small link in the bottom row that takes staff to /admin.
+   */
   showStaffLogin?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;

@@ -55,7 +55,6 @@ export function PageShell({
             settings={{
               siteName: settings.siteName,
               logoUrl: settings.logoUrl ?? null,
-              socialLinks: settings.socialLinks ?? [],
             }}
             footer={footer}
           />
