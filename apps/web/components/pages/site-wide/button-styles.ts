@@ -19,6 +19,8 @@ export const tactileButton = cva(
       tone: {
         primary: "bg-tl-blue text-white shadow-tl-press-blue",
         secondary: "bg-tl-stone text-tl-ink shadow-tl-press-stone",
+        // Dark text: white on this orange is too faint to read (2.8:1).
+        orange: "bg-tl-orange text-tl-ink shadow-tl-press-orange",
       },
       size: {
         sm: "min-h-11 px-5 text-xs",

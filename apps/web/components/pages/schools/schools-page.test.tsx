@@ -36,6 +36,7 @@ describe("Schools & Organisations page", () => {
     const page = html();
     const closer = page.slice(page.indexOf('aria-labelledby="schools-closer-title"'));
     expect(closer).toContain("bg-tl-blue-tint");
+    expect(closer).toContain("bg-tl-orange");
     expect(closer).not.toContain("<img");
   });
 
