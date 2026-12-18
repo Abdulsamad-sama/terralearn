@@ -138,7 +138,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
       {
         icon: "book",
         colour: "blue",
-        title: "Curriculum-linked content",
+        title: "Curriculum-based content",
         text: t(
           "Reinforce classroom lessons through animated learning series that connect educational concepts to everyday experiences.",
         ),
@@ -218,7 +218,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
     extraHeading: [],
     extraText: [],
     picture: DEFAULT_PICTURES.organisations,
-    button: { label: "Explore Partnership Opportunities", url: "/get-involved" },
+    button: { label: "Bring TerraLearn to Your Organisation", url: "/contact" },
   },
   closer: {
     show: true,

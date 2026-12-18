@@ -14,7 +14,8 @@ describe("Schools & Organisations page", () => {
     expect(page).toContain("Bring meaningful learning to more children.");
     expect(page).toContain('id="for-schools"');
     expect(page).toContain('id="for-organisations"');
-    expect(page).toContain("Curriculum-linked content");
+    expect(page).toContain("Curriculum-based content");
+    expect(page).toContain("Bring TerraLearn to Your Organisation");
     expect(page).toContain("Scalable educational resources");
     expect(page).toContain("Designed with educators in mind");
     expect(page).toContain("Request a Meeting");
