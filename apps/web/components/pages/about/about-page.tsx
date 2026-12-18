@@ -46,13 +46,15 @@ function withPhrase(text: string, phrase: string | null, wrap: (part: string, ke
 function AboutHero({ hero }: { hero: AboutContent["hero"] }) {
   return (
     <section aria-labelledby="about-title" className="px-6 pt-16 pb-12 lg:pt-24">
-      <div className="mx-auto max-w-3xl text-center">
+      {/* On laptops and desktops the title fits on one line and the quote on
+          two, as on the phone. Phones are unchanged. */}
+      <div className="mx-auto max-w-6xl text-center">
         {hero.eyebrow ? <p className="text-tl-eyebrow text-tl-ink-3">{hero.eyebrow}</p> : null}
         <h1 id="about-title" className="mt-5 text-tl-page-title text-tl-ink">
           {hero.title}
         </h1>
         {hero.quote ? (
-          <blockquote className="mx-auto mt-10 max-w-2xl text-xl leading-relaxed font-semibold text-tl-ink italic md:text-2xl md:leading-relaxed">
+          <blockquote className="mx-auto mt-10 max-w-2xl lg:max-w-4xl text-xl leading-relaxed font-semibold text-tl-ink italic md:text-2xl md:leading-relaxed">
             {hero.quote}
           </blockquote>
         ) : null}
