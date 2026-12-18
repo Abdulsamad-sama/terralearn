@@ -6,9 +6,8 @@
  * find and change. The header menu, footer and FAQ answers are NOT here:
  * they come from the CMS (Navigation, Footer and FAQs in /admin).
  *
- * Images: an illustration with `src: null` shows a labelled placeholder
- * until the image is exported from Figma and saved in
- * public/pages/home/ (see the README there).
+ * Images live in public/pages/home/ (see the README there). An image
+ * with `src: null` shows a labelled placeholder instead.
  */
 
 export type HomeImage = {
@@ -30,10 +29,10 @@ export const homeHero = {
   primaryCta: { label: "Explore TerraLearn", href: "/explore" },
   secondaryCta: { label: "Book a Demo", href: "/contact" },
   image: {
-    src: null,
+    src: "/pages/home/hero-boy-block-tower.webp",
     alt: "A smiling boy building a colourful tower of blocks",
-    width: 445,
-    height: 473,
+    width: 742,
+    height: 1000,
     figmaLayer: "Happy Boy Building a Colorful Block Tower 1",
   },
   seriesCard: {
@@ -76,10 +75,10 @@ export const homeOffer = {
       title: "Animated learning series",
       body: "Original animated series featuring relatable characters and aligned with school curricula.",
       image: {
-        src: null,
+        src: "/pages/home/offer-storyteller.webp",
         alt: "A smiling storyteller sitting on a stool, reading from a physics book",
-        width: 347,
-        height: 520,
+        width: 623,
+        height: 1000,
         figmaLayer: "Smiling Nigerian Storyteller Cutout 1",
       },
     },
@@ -87,10 +86,10 @@ export const homeOffer = {
       title: "Interactive activities",
       body: "Short, guided activities that encourage children to explore, experiment and apply what they learn to real-world situations.",
       image: {
-        src: null,
+        src: "/pages/home/offer-young-scientist.webp",
         alt: "A young scientist in a lab coat and safety goggles pouring a liquid into a flask",
-        width: 489,
-        height: 869,
+        width: 371,
+        height: 997,
         figmaLayer: "Young Scientist Conducting a Lab Experiment 1",
       },
     },
@@ -98,10 +97,10 @@ export const homeOffer = {
       title: "Learning progress tracking",
       body: "Clear insights for parents and facilitators into children's learning progress, understanding and areas for improvement.",
       image: {
-        src: null,
-        alt: "A tablet showing Nini's avatar and progress bars for three subjects",
-        width: 408,
-        height: 447,
+        src: "/pages/home/offer-progress-tablet.webp",
+        alt: "A tablet showing a learner's avatar and progress bars for reading, maths and science",
+        width: 756,
+        height: 1000,
         figmaLayer: "Nini avatar on learning progress tablet 1",
       },
     },

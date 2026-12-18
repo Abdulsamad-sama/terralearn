@@ -10,7 +10,6 @@
 
 | What | Where | Who Fixes |
 | --- | --- | --- |
-| Four homepage illustrations still to be exported from Figma (labelled placeholders show until then) | `apps/web/public/pages/home/README.md`, then `src` in `components/pages/home/home-content.ts` | Design / content |
 | Header menu should read Home, About Us, Book a Demo, Schools & Partners, FAQs, with a "Get started" button, to match Figma | /admin → Navigation | Content |
 | Footer should have the tagline "Strengthening education with real-world application", columns "Explore" and "Get in touch", legal links "Privacy Policy" and "Terms of Use", and copyright "© {year} TerraLearn. All rights reserved." | /admin → Footer | Content |
 | Footer "Follow" column needs Instagram, LinkedIn, Facebook and TikTok links | /admin → Site Settings → social links | Content |

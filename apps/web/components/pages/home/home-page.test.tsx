@@ -7,7 +7,8 @@ vi.mock("@/components/admin/video-player", () => ({ VideoPlayer: () => null }));
 
 import { renderToStaticMarkup } from "react-dom/server";
 import { HomePage } from "@/components/pages/home/home-page";
-import { homeOffer, homeTickerWords } from "@/components/pages/home/home-content";
+import { homeHero, homeOffer, homeTickerWords } from "@/components/pages/home/home-content";
+import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import type { Faq } from "@/payload-types";
 
 function faq(id: number, question: string, answer: string): Faq {
@@ -46,10 +47,21 @@ describe("HomePage (Figma design)", () => {
     for (const feature of homeOffer.features) expect(html).toContain(feature.title);
   });
 
-  it("labels missing illustrations as placeholders with their Figma layer name", () => {
+  it("shows every illustration with alt text, and no placeholders", () => {
     const html = renderToStaticMarkup(<HomePage faqs={[]} />);
+    expect(html).not.toContain("Image placeholder");
+    for (const image of [homeHero.image, ...homeOffer.features.map((feature) => feature.image)]) {
+      expect(image.src).not.toBeNull();
+      expect(html).toContain(`alt="${image.alt.replace(/'/g, "&#x27;")}"`);
+    }
+  });
+
+  it("labels an illustration that has no image yet as a placeholder", () => {
+    const html = renderToStaticMarkup(
+      <HomeIllustration image={{ ...homeHero.image, src: null }} sizes="100vw" />,
+    );
     expect(html).toContain("Image placeholder");
-    expect(html).toContain("Happy Boy Building a Colorful Block Tower 1");
+    expect(html).toContain(homeHero.image.figmaLayer);
   });
 
   it("hides the FAQ section when no FAQ is published", () => {

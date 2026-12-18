@@ -26,7 +26,7 @@ export function WhatWeOfferSection() {
                   <HomeIllustration
                     image={feature.image}
                     sizes="(min-width: 768px) 384px, 320px"
-                    className="transition-transform duration-300 ease-out hover:-rotate-2 hover:scale-105"
+                    className="mx-auto max-h-96 w-auto transition-transform duration-300 ease-out hover:-rotate-2 hover:scale-105 md:max-h-120"
                   />
                 </div>
                 <div className={cn("max-w-lg", pictureOnRight && "md:order-1")}>

@@ -42,7 +42,7 @@ export function HeroSection() {
 
           <aside
             aria-label={seriesCard.title}
-            className="absolute right-0 bottom-4 w-44 animate-tl-bob rounded-2xl bg-white p-3 font-rounded shadow-tl-card lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2"
+            className="absolute right-0 -bottom-10 w-44 animate-tl-bob rounded-2xl bg-white p-3 font-rounded shadow-tl-card lg:top-1/2 lg:bottom-auto lg:-translate-y-1/2"
           >
             <p className="inline-flex items-center gap-1.5 rounded-full bg-tl-success-tint px-2 py-0.5 text-xs font-bold text-tl-success-text">
               <span aria-hidden="true" className="size-1.5 rounded-full bg-tl-success-text" />
