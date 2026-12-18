@@ -18,6 +18,7 @@ const nonCmsRootPaths = new Set([
   "forgot-password",
   "login",
   "partners", // designed Schools & Organisations page (/admin → Schools & Organisations)
+  "faqs", // designed FAQs page (/admin → FAQs page)
   "preview",
   "privacy",
   "reset-password",

@@ -15,12 +15,16 @@ export const DESIGNED_PAGE_LINKS: readonly SiteLinkOption[] = [
   { label: "Schools & Organisations", url: "/partners" },
   { label: "Schools & Organisations: For Schools", url: "/partners#for-schools" },
   { label: "Schools & Organisations: For Organisations", url: "/partners#for-organisations" },
+  { label: "FAQs", url: "/faqs" },
+  { label: "FAQs: For Parents", url: "/faqs#for-parents" },
+  { label: "FAQs: Schools & Organisations", url: "/faqs#schools-organisations" },
+  { label: "FAQs: Getting Started", url: "/faqs#getting-started" },
   { label: "Learning Library", url: "/explore" },
   { label: "Courses", url: "/courses" },
 ];
 
 /** Paths that always exist, plus folders whose sub-pages come from other collections. */
-const DESIGNED_PATHS = new Set(["/", "/about", "/partners", "/explore", "/courses", "/admin", "/login"]);
+const DESIGNED_PATHS = new Set(["/", "/about", "/partners", "/faqs", "/explore", "/courses", "/admin", "/login"]);
 const DESIGNED_PREFIXES = ["/explore/", "/categories/", "/courses/"];
 
 /**

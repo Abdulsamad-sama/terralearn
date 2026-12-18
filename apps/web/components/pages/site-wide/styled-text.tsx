@@ -1,12 +1,31 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { COLOUR_CHOICES, FONT_CHOICES } from "@/components/pages/site-wide/font-choices";
 import { WORD_SIZES, type StyledParagraph, type StyledRun, type StyledText } from "@/components/pages/site-wide/styled-text-data";
 
 /**
  * Draws text from an /admin text editor with its word styles: bold,
- * italic, underline, strike-through, colour, font and size. Only choices
- * on the lists in font-choices.ts and styled-text-data.ts can appear.
+ * italic, underline, strike-through, colour, font, size and links. Only
+ * choices on the lists in font-choices.ts and styled-text-data.ts can
+ * appear, and only links that passed safeHref().
  */
+
+const LINK_CLASS = "font-bold text-tl-blue-text underline underline-offset-4 hover:text-tl-blue-dark";
+
+function Linked({ href, children }: { href: string; children: ReactNode }) {
+  if (href.startsWith("/") || href.startsWith("#")) {
+    return (
+      <Link href={href} className={LINK_CLASS}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={LINK_CLASS} rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
 
 function Run({ run }: { run: StyledRun }) {
   if (run.kind === "break") return <br />;
@@ -22,7 +41,8 @@ function Run({ run }: { run: StyledRun }) {
   let node: ReactNode = run.text;
   if (run.italic) node = <em>{node}</em>;
   if (run.bold) node = <strong>{node}</strong>;
-  return className ? <span className={className}>{node}</span> : <>{node}</>;
+  if (className) node = <span className={className}>{node}</span>;
+  return run.href ? <Linked href={run.href}>{node}</Linked> : <>{node}</>;
 }
 
 function Runs({ paragraph }: { paragraph: StyledParagraph }) {
