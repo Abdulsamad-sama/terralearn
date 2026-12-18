@@ -27,7 +27,6 @@ export function AboutPage() {
     <div className="bg-white font-rounded text-tl-ink">
       <AboutHero />
       <SteamTiles />
-      <SectionPicture image={aboutImages.afterIntro} />
       <WhyWeExist />
       <OurApproach />
       <SectionPicture image={aboutImages.afterApproach} />
@@ -47,15 +46,10 @@ function AboutHero() {
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-tl-eyebrow text-tl-ink-3">{aboutHero.eyebrow}</p>
         <h1 id="about-title" className="mt-5 text-tl-hero text-tl-ink">
-          {aboutHero.titleBefore}
-          <span className="relative inline-block">
-            {aboutHero.titleHighlight}
-            <ScribbleUnderline />
-          </span>
-          {aboutHero.titleAfter}
+          {aboutHero.title}
         </h1>
         <blockquote className="mx-auto mt-10 max-w-2xl text-xl leading-relaxed font-semibold text-tl-ink italic md:text-2xl md:leading-relaxed">
-          “{aboutHero.quote}”
+          {aboutHero.quote}
         </blockquote>
       </div>
       <p className="mx-auto mt-10 max-w-2xl text-tl-body text-tl-ink-2">
@@ -123,7 +117,7 @@ function WhyWeExist() {
           ))}
           <p>
             {aboutWhy.goldBefore}
-            <strong className="font-black text-tl-ink">{aboutWhy.goldWord}</strong>
+            <strong className="font-black text-tl-clay">{aboutWhy.goldWord}</strong>
           </p>
           <p>{aboutWhy.closing}</p>
         </div>
@@ -227,25 +221,5 @@ function AboutCloser() {
         </div>
       </div>
     </section>
-  );
-}
-
-/** The hand-drawn green line under the highlighted word (as on the homepage). */
-function ScribbleUnderline() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 250 22"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute -bottom-1 left-0 h-3 w-full text-tl-green"
-    >
-      <path
-        d="M3 15 C 50 7, 110 5, 160 9 S 230 16, 247 10"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-    </svg>
   );
 }

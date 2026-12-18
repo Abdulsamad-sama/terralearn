@@ -9,9 +9,7 @@ export type AboutLink = { label: string; href: string };
 
 export const aboutHero = {
   eyebrow: "About Us",
-  titleBefore: "Rethinking how children ",
-  titleHighlight: "learn",
-  titleAfter: ".",
+  title: "Rethinking how children learn.",
   quote:
     "Education should equip children with the knowledge, skills and confidence to understand the world around them and actively participate in shaping it.",
 };
@@ -120,17 +118,10 @@ export const aboutCloser = {
 };
 
 /**
- * Pictures shown between sections. For now these reuse two homepage
- * illustrations (public/pages/home/); swap in About-page artwork here.
+ * Pictures shown between sections. For now this reuses a homepage
+ * illustration (public/pages/home/); swap in About-page artwork here.
  */
 export const aboutImages = {
-  afterIntro: {
-    src: "/pages/home/offer-storyteller.webp",
-    alt: "A smiling storyteller sitting on a stool, reading from a physics book",
-    width: 623,
-    height: 1000,
-    figmaLayer: "About › picture after the introduction",
-  },
   afterApproach: {
     src: "/pages/home/offer-young-scientist.webp",
     alt: "A young scientist in a lab coat and safety goggles pouring a liquid into a flask",
