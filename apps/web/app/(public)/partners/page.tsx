@@ -10,7 +10,7 @@ export const revalidate = 3600;
  * Schools & Organisations — design of Dec 2026. The words come from
  * /admin → Schools & Organisations; the sections live in
  * components/pages/schools/. The page it replaced (built from the
- * "partners" entry in /admin → Pages) is kept in
+ * "partners" entry in /admin → Pages, since deleted) is kept in
  * app/(public)/_backup/partners-before-schools-design-2026-12-18/.
  */
 export async function generateMetadata(): Promise<Metadata> {
