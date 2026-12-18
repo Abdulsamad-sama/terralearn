@@ -82,7 +82,7 @@ const ICONS: Record<PointIcon, LucideIcon> = {
   star: Star,
 };
 
-function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" }) {
+function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" | "orange" }) {
   return (
     <Link href={link.url} className={tactileButton({ tone })}>
       {link.label}
@@ -226,7 +226,7 @@ function Spotlight({ section, titleId, pictureSide }: { section: AudienceSection
   );
 }
 
-/** SCHOOLS › 4. Closing: a light blue box in the middle of the page with the heading, text and button. */
+/** SCHOOLS › 4. Closing: a light blue box in the middle of the page with the heading, text and an orange button. */
 function SchoolsCloser({ closer }: { closer: SchoolsContent["closer"] }) {
   return (
     <section aria-labelledby="schools-closer-title" className="px-6 pt-8 pb-24 lg:pt-12">
@@ -240,7 +240,7 @@ function SchoolsCloser({ closer }: { closer: SchoolsContent["closer"] }) {
           </div>
         ) : null}
         <div className="mt-10">
-          <ButtonLink link={closer.button} tone="primary" />
+          <ButtonLink link={closer.button} tone="orange" />
         </div>
       </div>
     </section>
