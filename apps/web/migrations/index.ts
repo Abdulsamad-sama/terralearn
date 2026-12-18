@@ -14,6 +14,7 @@ import * as migration_20261216_100620_footer_global_and_inline_lexical from './2
 import * as migration_20261218_124228_about_page_global from './20261218_124228_about_page_global';
 import * as migration_20261218_140252_home_page_global from './20261218_140252_home_page_global';
 import * as migration_20261218_185753_schools_page_and_text_options from './20261218_185753_schools_page_and_text_options';
+import * as migration_20261218_220626_schools_organisations_button from './20261218_220626_schools_organisations_button';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261218_185753_schools_page_and_text_options.up,
     down: migration_20261218_185753_schools_page_and_text_options.down,
-    name: '20261218_185753_schools_page_and_text_options'
+    name: '20261218_185753_schools_page_and_text_options',
+  },
+  {
+    up: migration_20261218_220626_schools_organisations_button.up,
+    down: migration_20261218_220626_schools_organisations_button.down,
+    name: '20261218_220626_schools_organisations_button'
   },
 ];
