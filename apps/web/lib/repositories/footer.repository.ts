@@ -24,31 +24,32 @@ export type FooterData = {
   showStaffLogin: boolean;
 };
 
+/** Used only when the CMS cannot be reached. Matches the Figma footer. */
 export const DEFAULT_FOOTER: FooterData = {
-  tagline: "Learn it by doing it. Curious minds build a better world.",
+  tagline: "Strengthening education with real-world application",
   columns: [
     {
-      heading: null,
+      heading: "Explore",
       links: [
-        { label: "Our approach", url: "/about" },
-        { label: "SDG stories", url: "/explore" },
-        { label: "Contact", url: "/contact" },
+        { label: "About Us", url: "/about" },
+        { label: "What We Offer", url: "/#what-we-offer" },
+        { label: "Schools & Partners", url: "/partners" },
+        { label: "FAQs", url: "/#faqs" },
       ],
     },
     {
-      heading: null,
+      heading: "Get in touch",
       links: [
-        { label: "STEM courses", url: "/courses" },
-        { label: "Schools & NGOs", url: "/partners" },
-        { label: "Pricing", url: "/pricing" },
+        { label: "Book a Demo", url: "/contact" },
+        { label: "General inquiries", url: "/contact" },
       ],
     },
   ],
   legalLinks: [
     { label: "Privacy Policy", url: "/privacy" },
-    { label: "Terms of Service", url: "/terms" },
+    { label: "Terms of Use", url: "/terms" },
   ],
-  copyrightText: "© {year} TerraLearn · Made for curious minds, ages 5–15.",
+  copyrightText: "© {year} TerraLearn. All rights reserved.",
   newsletter: {
     enabled: false,
     heading: "Subscribe to our newsletter",
@@ -58,7 +59,12 @@ export const DEFAULT_FOOTER: FooterData = {
   showStaffLogin: true,
 };
 
-function mapFooterGlobal(doc: Awaited<ReturnType<typeof fetchFooterGlobal>>): FooterData {
+/**
+ * What is saved in /admin → Footer is what shows: empty columns, links or
+ * tagline show nothing. DEFAULT_FOOTER is only used when the CMS cannot be
+ * reached, so the page still has a footer.
+ */
+export function mapFooterGlobal(doc: Awaited<ReturnType<typeof fetchFooterGlobal>>): FooterData {
   const columns: FooterColumn[] = (doc.columns ?? [])
     .slice(0, 4)
     .map((col) => ({
@@ -76,9 +82,9 @@ function mapFooterGlobal(doc: Awaited<ReturnType<typeof fetchFooterGlobal>>): Fo
   }));
 
   return {
-    tagline: doc.tagline?.trim() || DEFAULT_FOOTER.tagline,
-    columns: columns.length > 0 ? columns : DEFAULT_FOOTER.columns,
-    legalLinks: legalLinks.length > 0 ? legalLinks : DEFAULT_FOOTER.legalLinks,
+    tagline: doc.tagline?.trim() ?? "",
+    columns,
+    legalLinks,
     copyrightText: doc.copyrightText?.trim() || DEFAULT_FOOTER.copyrightText,
     newsletter: {
       enabled: Boolean(doc.newsletter?.enabled),
