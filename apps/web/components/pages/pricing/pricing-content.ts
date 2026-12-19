@@ -1,4 +1,3 @@
-import type { HomeImage } from "@/components/pages/home/home-content";
 import { styledFromText, type StyledText } from "@/components/pages/site-wide/styled-text-data";
 import { DESIGN_STYLE, type TextStyle } from "@/components/pages/site-wide/text-style";
 
@@ -9,7 +8,6 @@ import { DESIGN_STYLE, type TextStyle } from "@/components/pages/site-wide/text-
  */
 
 export type PricingLink = { label: string; url: string };
-export type PricingPicture = HomeImage;
 
 /** Icons for the "who it's for" labels under the title. */
 export const AUDIENCE_ICONS = {
@@ -43,8 +41,6 @@ export type PricingContent = {
     features: PricingFeature[];
     button: PricingLink | null;
     footnote: string;
-    leftPicture: PricingPicture | null;
-    rightPicture: PricingPicture | null;
   };
   notify: {
     show: boolean;
@@ -95,8 +91,6 @@ export const DEFAULT_PRICING: PricingContent = {
     // Learning Library. Change it in /admin once sign-up is live.
     button: { label: "Start exploring", url: "/explore" },
     footnote: "Works for one child, a whole class or a full programme.",
-    leftPicture: { src: "/pages/pricing/taiwo.webp", alt: "", width: 236, height: 900 },
-    rightPicture: { src: "/pages/pricing/nini.webp", alt: "", width: 258, height: 900 },
   },
   notify: {
     show: true,

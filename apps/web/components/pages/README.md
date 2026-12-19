@@ -49,8 +49,7 @@ The route that shows it is `app/(public)/page.tsx`.
   also have a link button (🔗): a page on this site (/privacy), an https://
   address or mailto:. Unsafe links are refused on save and dropped on the
   website (`safeHref` in `site-wide/styled-text-data.ts`).
-- Every word, tick, button and character on /pricing: **Pricing page**.
-  Characters left empty keep the designed ones in public/pages/pricing/.
+- Every word, tick and button on /pricing: **Pricing page**.
 - Heading "Style" rows (Home and Schools & Organisations): font, size, weight,
   colour, alignment, italic and underline for the whole heading.
 

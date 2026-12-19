@@ -25,8 +25,9 @@ describe("Pricing page", () => {
     expect(page).toContain('href="/faqs"');
   });
 
-  it("leaves out the removed lines", () => {
+  it("leaves out the removed lines and the characters beside the box", () => {
     const page = html();
+    expect(page).not.toContain("<img");
     expect(page).not.toContain("Paid plans will come later");
     expect(page).not.toContain("No card needed");
     expect(page).not.toContain("No spam");
@@ -42,14 +43,13 @@ describe("Pricing page", () => {
     const page = html({
       ...DEFAULT_PRICING,
       hero: { ...DEFAULT_PRICING.hero, eyebrow: "", titleNote: "", audiences: [] },
-      plan: { ...DEFAULT_PRICING.plan, button: null, footnote: "", leftPicture: null, rightPicture: null },
+      plan: { ...DEFAULT_PRICING.plan, button: null, footnote: "" },
       notify: { ...DEFAULT_PRICING.notify, show: false },
       faqLine: { ...DEFAULT_PRICING.faqLine, show: false },
     });
     expect(page).not.toContain("tl-title-note");
     expect(page).not.toContain("Who it");
     expect(page).not.toContain("Start exploring");
-    expect(page).not.toContain("<img");
     expect(page).not.toContain('type="email"');
     expect(page).not.toContain('href="/faqs"');
   });

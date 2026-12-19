@@ -74,8 +74,6 @@ describe("Pricing page content", () => {
     expect(content.plan.price).toBe("Free");
     expect(content.plan.features).toEqual([{ title: "Videos", text: "" }]);
     expect(content.plan.button).toBeNull();
-    expect(content.plan.leftPicture).toBeNull();
-    expect(content.plan.rightPicture).toEqual({ src: "/api/media/file/me.webp", alt: "Me", width: 200, height: 600 });
     expect(content.notify.stickerBig).toBe("");
     expect(content.notify.placeholder).toBe(DEFAULT_PRICING.notify.placeholder);
     expect(content.notify.buttonLabel).toBe("Notify me");

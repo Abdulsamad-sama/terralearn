@@ -7197,13 +7197,7 @@ export interface PricingPage {
      * Leave empty to hide it.
      */
     footnote?: string | null;
-    /**
-     * Leave empty to keep the designed character. To replace it, upload a picture with a see-through background. Shown on laptops only.
-     */
     leftPicture?: (number | null) | Media;
-    /**
-     * Leave empty to keep the designed character. To replace it, upload a picture with a see-through background. Shown on laptops only.
-     */
     rightPicture?: (number | null) | Media;
     showLeftPicture?: boolean | null;
     showRightPicture?: boolean | null;

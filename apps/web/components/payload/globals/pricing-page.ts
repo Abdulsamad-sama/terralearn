@@ -1,7 +1,7 @@
 import type { Field, GlobalConfig } from "payload";
 import { AUDIENCE_ICONS, DEFAULT_PRICING } from "@/components/pages/pricing/pricing-content";
 import { editorValueFromStyled, type StyledText } from "@/components/pages/site-wide/styled-text-data";
-import { buttonFields, imageField, showField } from "@/components/payload/fields/page-fields";
+import { buttonFields, showField } from "@/components/payload/fields/page-fields";
 import { styledTextField } from "@/components/payload/fields/styled-text";
 import { textStyleField } from "@/components/payload/fields/text-style";
 
@@ -27,9 +27,6 @@ function words(name: string, label: string, text: StyledText, required = false, 
 function line(name: string, label: string, value: string, maxLength: number, description?: string, width?: "50%"): Field {
   return { name, label, type: "text", maxLength, defaultValue: () => value, admin: { description, width } };
 }
-
-const PICTURE_HELP =
-  "Leave empty to keep the designed character. To replace it, upload a picture with a see-through background. Shown on laptops only.";
 
 export const PricingPage: GlobalConfig = {
   slug: "pricingPage",
@@ -94,7 +91,7 @@ export const PricingPage: GlobalConfig = {
         },
         {
           label: "2. What you get",
-          description: "The box in the middle: the blue top, the ticked list, the button and the characters beside it.",
+          description: "The box in the middle: the blue top, the ticked list, and the button.",
           fields: [
             {
               name: "plan",
@@ -125,20 +122,13 @@ export const PricingPage: GlobalConfig = {
                 },
                 buttonFields("button", "Blue button", { label: d.plan.button?.label ?? "", href: d.plan.button?.url ?? "" }, false),
                 line("footnote", "Small line under the button", d.plan.footnote, 100, "Leave empty to hide it."),
-                {
-                  type: "row",
-                  fields: [
-                    imageField("leftPicture", "Character on the left", PICTURE_HELP),
-                    imageField("rightPicture", "Character on the right", PICTURE_HELP),
-                  ],
-                },
-                {
-                  type: "row",
-                  fields: [
-                    { name: "showLeftPicture", label: "Show the left character", type: "checkbox", defaultValue: true, admin: { width: "50%" } },
-                    { name: "showRightPicture", label: "Show the right character", type: "checkbox", defaultValue: true, admin: { width: "50%" } },
-                  ],
-                },
+                // The characters beside the box were removed from the design
+                // (Dec 2026). Hidden, not removed, so the saved data and
+                // database columns stay as they are.
+                { name: "leftPicture", type: "upload", relationTo: "media", admin: { hidden: true } },
+                { name: "rightPicture", type: "upload", relationTo: "media", admin: { hidden: true } },
+                { name: "showLeftPicture", type: "checkbox", defaultValue: true, admin: { hidden: true } },
+                { name: "showRightPicture", type: "checkbox", defaultValue: true, admin: { hidden: true } },
               ],
             },
           ],
