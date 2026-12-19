@@ -28,3 +28,12 @@
 | Google sign-in shows only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set for the learning app | Vercel env | Engineering |
 | Dashboards show "Lessons are on their way" until courses and lessons exist in the learning app | `apps/learn/components/dashboard` | Engineering |
 | Sign-up and dashboard wording is in code (the learning app cannot read Payload, by design). Making it editable in /admin needs a decision on how the learning app reads website content | `apps/learn`, `packages/lms/src/signup-options.ts` | Product |
+
+## Pricing page (Dec 2026, branch `claude/pricing-page`)
+
+| What | Where | Who Fixes |
+| --- | --- | --- |
+| The box's blue button says "Start exploring" and opens the Learning Library, because sign-up isn't online yet. Once the learning app is live, change it to "Create a free account" linking to its `/sign-up` page | /admin → Pricing page → 2. What you get | Content |
+| People who leave their email on /pricing get the general waitlist email, which says "we'll let you know when enrollment opens". A pricing-specific email (mentioning the 25% reward) needs a new template in `lib/email/templates.ts` chosen by the entry's source | `lib/email/templates.ts`, `components/payload/collections/audience.ts` | Engineering |
+| Pricing emails are in /admin → Waitlist with "Signed up on: pricing". Nothing sends them the "costs are coming" note or the 25% code automatically; that's a manual send when the time comes | /admin → Waitlist | Content |
+| The FAQ answer "Sign Up" still links to /get-involved, which has no page yet | /admin → FAQs page → 5. Getting Started | Content |

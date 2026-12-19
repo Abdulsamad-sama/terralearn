@@ -93,6 +93,7 @@
   --shadow-tl-press-stone: 0 4px 0 #cdc6ba;
   --shadow-tl-press-orange: 0 4px 0 #c94a0a;
   --shadow-tl-press-cream: 0 3px 0 #dcc5a0;
+  --shadow-tl-press-sea: 0 3px 0 #2f6e25;
   --shadow-tl-press-none: 0 0 0 transparent;
   --shadow-tl-card: 0 12px 32px -12px rgb(43 38 32 / 0.25);
 
@@ -583,6 +584,15 @@
   font-size: var(--tl-size, clamp(2rem, 3.4vw, 3rem));
   line-height: 1.15;
   letter-spacing: -0.005em;
+}
+
+/* Pricing page: the small grey words after the title (", for now"). */
+@utility tl-title-note {
+  font-family: var(--font-rounded);
+  font-weight: 700;
+  font-size: 0.42em;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 @utility text-tl-body {

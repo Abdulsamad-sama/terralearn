@@ -49,9 +49,10 @@ export async function createWaitlistEntry(
   if (existing.totalDocs > 0) return { duplicate: true };
   const name = "name" in data ? data.name : "";
   const role = "role" in data ? data.role : "OTHER";
+  const source = "source" in data ? data.source : undefined;
   await payload.create({
     collection: "waitlist",
-    data: { name, email, role },
+    data: { name, email, role, source },
     overrideAccess: true,
   });
   return { created: true };

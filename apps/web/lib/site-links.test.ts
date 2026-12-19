@@ -40,7 +40,8 @@ describe("validateSiteLink", () => {
   it("refuses an on-site link to a page that does not exist", async () => {
     const result = await validateSiteLink("/aboutPage", reqWithPages(["impact"]));
     expect(result).toContain("There is no page at /aboutPage");
-    expect(await validateSiteLink("/pricing", reqWithPages(["impact"]))).toContain("/pricing");
+    expect(await validateSiteLink("/donate", reqWithPages(["impact"]))).toContain("/donate");
+    expect(await validateSiteLink("/pricing", reqWithPages(["impact"]))).toBe(true);
   });
 
   it("refuses links in the wrong format, and does not block saving when Pages can't be read", async () => {

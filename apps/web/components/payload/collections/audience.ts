@@ -105,7 +105,7 @@ export const Waitlist: CollectionConfig = {
     group: "Content Manager",
     listSearchableFields: ["email", "name"],
     useAsTitle: "email",
-    defaultColumns: ["name", "email", "role", "createdAt"],
+    defaultColumns: ["name", "email", "role", "source", "createdAt"],
   },
   fields: [
     { name: "name", type: "text", maxLength: 160 },
@@ -123,6 +123,13 @@ export const Waitlist: CollectionConfig = {
         { label: "Organization", value: "ORGANIZATION" },
         { label: "Other", value: "OTHER" },
       ],
+    },
+    {
+      name: "source",
+      label: "Signed up on",
+      type: "text",
+      maxLength: 40,
+      admin: { readOnly: true, description: "\"pricing\" = the email box on the Pricing page (wants to hear before costs start, and gets 25% off new courses)." },
     },
   ],
   hooks: { afterChange: [sendWaitlistConfirmationHook] },

@@ -127,6 +127,7 @@ export interface Config {
     aboutPage: AboutPage;
     schoolsPage: SchoolsPage;
     faqsPage: FaqsPage;
+    pricingPage: PricingPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -137,6 +138,7 @@ export interface Config {
     aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
     schoolsPage: SchoolsPageSelect<false> | SchoolsPageSelect<true>;
     faqsPage: FaqsPageSelect<false> | FaqsPageSelect<true>;
+    pricingPage: PricingPageSelect<false> | PricingPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -232,6 +234,7 @@ export interface Role {
           | 'media'
           | 'navigation'
           | 'pages'
+          | 'pricingPage'
           | 'schoolsPage'
           | 'siteSettings'
           | 'subscribers'
@@ -2308,6 +2311,10 @@ export interface Waitlist {
   name?: string | null;
   email: string;
   role: 'YOUNG_PERSON' | 'PARENT' | 'TEACHER' | 'SCHOOL' | 'ORGANIZATION' | 'OTHER';
+  /**
+   * "pricing" = the email box on the Pricing page (wants to hear before costs start, and gets 25% off new courses).
+   */
+  source?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -3872,6 +3879,7 @@ export interface WaitlistSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   role?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -7062,6 +7070,255 @@ export interface FaqsPage {
   createdAt?: string | null;
 }
 /**
+ * The Pricing page (/pricing). The tabs follow the page from top to bottom. Click Save and the website updates within a few seconds. Emails left on the page are in Waitlist.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricingPage".
+ */
+export interface PricingPage {
+  id: number;
+  hero: {
+    /**
+     * Leave empty to hide it.
+     */
+    eyebrow?: string | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    title: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Shown smaller and grey, straight after the title, e.g. “, for now”.
+     */
+    titleNote?: string | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    /**
+     * The light blue labels under the line. Drag ⠿ to reorder.
+     */
+    audiences?:
+      | {
+          label: string;
+          icon: 'home' | 'school' | 'people' | 'child' | 'heart' | 'globe';
+          id?: string | null;
+        }[]
+      | null;
+  };
+  plan?: {
+    label?: string | null;
+    price?: string | null;
+    priceNote?: string | null;
+    /**
+     * Leave empty to hide it.
+     */
+    subline?: string | null;
+    /**
+     * Each item gets a green tick. Drag ⠿ to reorder.
+     */
+    features?:
+      | {
+          title: string;
+          text?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    buttonLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    buttonUrl?: string | null;
+    /**
+     * Leave empty to hide it.
+     */
+    footnote?: string | null;
+    /**
+     * Leave empty to keep the designed character. To replace it, upload a picture with a see-through background. Shown on laptops only.
+     */
+    leftPicture?: (number | null) | Media;
+    /**
+     * Leave empty to keep the designed character. To replace it, upload a picture with a see-through background. Shown on laptops only.
+     */
+    rightPicture?: (number | null) | Media;
+    showLeftPicture?: boolean | null;
+    showRightPicture?: boolean | null;
+  };
+  notify: {
+    show?: boolean | null;
+    /**
+     * Leave empty to hide the sticker.
+     */
+    stickerBig?: string | null;
+    stickerSmall?: string | null;
+    /**
+     * Leave empty to hide it.
+     */
+    badge?: string | null;
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    heading: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    headingStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    placeholder?: string | null;
+    buttonLabel?: string | null;
+    successMessage?: string | null;
+  };
+  faqLine?: {
+    show?: boolean | null;
+    text?: string | null;
+    /**
+     * Leave text and link empty to hide this button.
+     */
+    linkLabel?: string | null;
+    /**
+     * Choose a page from the list, or type https:// for another website.
+     */
+    linkUrl?: string | null;
+  };
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -8894,6 +9151,101 @@ export interface FaqsPageSelect<T extends boolean = true> {
         text?: T;
         buttonLabel?: T;
         buttonUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pricingPage_select".
+ */
+export interface PricingPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        titleNote?: T;
+        intro?: T;
+        audiences?:
+          | T
+          | {
+              label?: T;
+              icon?: T;
+              id?: T;
+            };
+      };
+  plan?:
+    | T
+    | {
+        label?: T;
+        price?: T;
+        priceNote?: T;
+        subline?: T;
+        features?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+        buttonLabel?: T;
+        buttonUrl?: T;
+        footnote?: T;
+        leftPicture?: T;
+        rightPicture?: T;
+        showLeftPicture?: T;
+        showRightPicture?: T;
+      };
+  notify?:
+    | T
+    | {
+        show?: T;
+        stickerBig?: T;
+        stickerSmall?: T;
+        badge?: T;
+        heading?: T;
+        headingStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        text?: T;
+        placeholder?: T;
+        buttonLabel?: T;
+        successMessage?: T;
+      };
+  faqLine?:
+    | T
+    | {
+        show?: T;
+        text?: T;
+        linkLabel?: T;
+        linkUrl?: T;
       };
   seo?:
     | T
