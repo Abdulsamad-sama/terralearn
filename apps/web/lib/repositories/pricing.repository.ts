@@ -1,7 +1,6 @@
 import "server-only";
 import { getPayload } from "payload";
 import config from "@/payload.config";
-import { mediaSrc } from "@/lib/cms/media-url";
 import { CACHE_TAGS, withCache } from "@/lib/cms/revalidate";
 import { ContentUnavailableError } from "@/lib/errors";
 import {
@@ -9,12 +8,11 @@ import {
   DEFAULT_PRICING,
   type PricingContent,
   type PricingLink,
-  type PricingPicture,
 } from "@/components/pages/pricing/pricing-content";
 import { isChoice } from "@/components/pages/site-wide/font-choices";
 import { toStyledText } from "@/components/pages/site-wide/styled-text-data";
 import { toTextStyle } from "@/components/pages/site-wide/text-style";
-import type { Media, PricingPage } from "@/payload-types";
+import type { PricingPage } from "@/payload-types";
 
 const clean = (value: string | null | undefined): string | null => value?.trim() || null;
 /** Optional words: an emptied box hides them. */
@@ -25,16 +23,6 @@ function link(label: string | null | undefined, url: string | null | undefined):
   const text = clean(label);
   const href = clean(url);
   return text && href ? { label: text, url: href } : null;
-}
-
-/** Hidden, uploaded, or the designed character. */
-function picture(show: boolean | null | undefined, upload: number | Media | null | undefined, designed: PricingPicture | null): PricingPicture | null {
-  if (show === false) return null;
-  const src = typeof upload === "object" ? mediaSrc(upload?.url) : null;
-  if (typeof upload === "object" && src && upload?.width && upload.height) {
-    return { src, alt: upload.altText?.trim() ?? "", width: upload.width, height: upload.height };
-  }
-  return designed;
 }
 
 function mapHero(saved: PricingPage["hero"]): PricingContent["hero"] {
@@ -67,8 +55,6 @@ function mapPlan(saved: PricingPage["plan"] | undefined): PricingContent["plan"]
     }),
     button: link(saved?.buttonLabel, saved?.buttonUrl),
     footnote: optional(saved?.footnote),
-    leftPicture: picture(saved?.showLeftPicture, saved?.leftPicture, d.leftPicture),
-    rightPicture: picture(saved?.showRightPicture, saved?.rightPicture, d.rightPicture),
   };
 }
 

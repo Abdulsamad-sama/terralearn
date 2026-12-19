@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Check, Globe, GraduationCap, Heart, House, Smile, Star, Users, type LucideIcon } from "lucide-react";
-import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import { StyledLine, StyledParagraphs } from "@/components/pages/site-wide/styled-text";
 import { styledText } from "@/components/pages/site-wide/text-style";
@@ -11,8 +10,7 @@ import { NOTIFY_ID, type AudienceIcon, type PricingContent } from "@/components/
 /**
  * PRICING PAGE (/pricing), Dec 2026. Same look as Home, About, Schools and
  * FAQs: white, Cabinet Grotesk headings, tactile buttons. Top to bottom:
- * the "free, for now" title, the box of what's included (two characters
- * beside it on laptops), then the 25% reward with the email box — after
+ * the "free, for now" title, the box of what's included, then the 25% reward with the email box — after
  * the offer, so visitors see what they get before being asked for
  * anything. The words come from /admin → Pricing page.
  */
@@ -81,21 +79,11 @@ function PricingHero({ hero }: { hero: PricingContent["hero"] }) {
   );
 }
 
-/** PRICING › 2. The box of what's included, with a character on each side on laptops. */
+/** PRICING › 2. The box of what's included. */
 function PlanBox({ plan }: { plan: PricingContent["plan"] }) {
   return (
     <section aria-labelledby="plan-title" className="px-6 pt-12">
-      <div className="relative mx-auto max-w-xl">
-        {plan.leftPicture ? (
-          <div className="absolute -left-32 bottom-8 hidden w-38 xl:block">
-            <HomeIllustration image={plan.leftPicture} sizes="152px" />
-          </div>
-        ) : null}
-        {plan.rightPicture ? (
-          <div className="absolute top-20 -right-28 hidden w-36 xl:block">
-            <HomeIllustration image={plan.rightPicture} sizes="144px" />
-          </div>
-        ) : null}
+      <div className="mx-auto max-w-xl">
         <div className="relative overflow-hidden rounded-3xl border-2 border-tl-line bg-white shadow-tl-card">
           <div className="bg-tl-blue px-8 pt-8 pb-7 text-center text-white">
             <h2 id="plan-title" className="text-tl-eyebrow opacity-85">
