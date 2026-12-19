@@ -43,7 +43,10 @@ export const AboutPage: GlobalConfig = {
               type: "group",
               label: false,
               fields: [
-                { name: "eyebrow", label: "Small label above the title", type: "text", maxLength: 40, defaultValue: d.hero.eyebrow, admin: { description: "Leave empty to show none." } },
+                // Pages no longer show a small label above the title (Dec 2026), so
+                // every page starts the same way. Hidden, not removed: the
+                // database column stays as it is.
+                { name: "eyebrow", type: "text", maxLength: 40, defaultValue: "About Us", admin: { hidden: true } },
                 { name: "title", label: "Page title", type: "text", required: true, maxLength: 80, defaultValue: d.hero.title },
                 { name: "quote", label: "Quote (in italics, under the title)", type: "textarea", maxLength: 300, defaultValue: d.hero.quote, admin: { description: "Leave empty to show none." } },
                 { name: "intro", label: "Introduction", type: "textarea", required: true, maxLength: 1000, defaultValue: d.hero.intro },

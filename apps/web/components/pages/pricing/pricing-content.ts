@@ -25,7 +25,6 @@ export type PricingFeature = { title: string; text: string };
 
 export type PricingContent = {
   hero: {
-    eyebrow: string;
     title: StyledText;
     titleStyle: TextStyle;
     /** The small grey words after the title, e.g. ", for now". */
@@ -65,7 +64,6 @@ const t = styledFromText;
 
 export const DEFAULT_PRICING: PricingContent = {
   hero: {
-    eyebrow: "Pricing",
     title: t("Families, schools and organisations get full access at no cost"),
     titleStyle: DESIGN_STYLE,
     titleNote: ", for now",

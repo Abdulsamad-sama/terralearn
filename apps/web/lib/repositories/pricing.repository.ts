@@ -29,7 +29,6 @@ function mapHero(saved: PricingPage["hero"]): PricingContent["hero"] {
   const d = DEFAULT_PRICING.hero;
   const title = toStyledText(saved.title);
   return {
-    eyebrow: optional(saved.eyebrow),
     title: title.length > 0 ? title : d.title,
     titleStyle: toTextStyle(saved.titleStyle),
     titleNote: optional(saved.titleNote),

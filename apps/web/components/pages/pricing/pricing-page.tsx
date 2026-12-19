@@ -43,17 +43,11 @@ const AUDIENCE_ICON: Record<AudienceIcon, LucideIcon> = {
   globe: Globe,
 };
 
-/** PRICING › 1. Label, title with its small ", for now", one line, and who it's for. */
+/** PRICING › 1. Title with its small ", for now", one line, and who it's for. */
 function PricingHero({ hero }: { hero: PricingContent["hero"] }) {
   return (
     <section aria-labelledby="pricing-title" className="px-6 pt-16 pb-4 text-center lg:pt-24">
-      {hero.eyebrow ? (
-        <p className="inline-flex min-h-9 items-center gap-2 rounded-full bg-tl-success-tint px-4 text-tl-eyebrow text-tl-success-text">
-          <span aria-hidden="true" className="size-2 rounded-full bg-tl-sea" />
-          {hero.eyebrow}
-        </p>
-      ) : null}
-      <h1 id="pricing-title" className={`mx-auto mt-7 max-w-5xl ${styledText("text-tl-hero", "text-tl-ink", hero.titleStyle)}`}>
+      <h1 id="pricing-title" className={`mx-auto max-w-5xl ${styledText("text-tl-hero", "text-tl-ink", hero.titleStyle)}`}>
         <StyledLine text={hero.title} />
         {hero.titleNote ? <span className="tl-title-note text-tl-ink-3">{hero.titleNote}</span> : null}
       </h1>
@@ -79,28 +73,30 @@ function PricingHero({ hero }: { hero: PricingContent["hero"] }) {
   );
 }
 
-/** PRICING › 2. The box of what's included. */
+/**
+ * PRICING › 2. The box of what's included: a white card with a faint
+ * outline and a soft shadow, lifted off the page by a blue glow behind it.
+ */
 function PlanBox({ plan }: { plan: PricingContent["plan"] }) {
   return (
     <section aria-labelledby="plan-title" className="px-6 pt-12">
-      <div className="mx-auto max-w-xl">
-        <div className="relative overflow-hidden rounded-3xl border-2 border-tl-line bg-white shadow-tl-card">
-          <div className="bg-tl-blue px-8 pt-8 pb-7 text-center text-white">
-            <h2 id="plan-title" className="text-tl-eyebrow opacity-85">
+      <div className="relative mx-auto max-w-xl">
+        <div aria-hidden="true" className="absolute inset-x-0 top-10 -bottom-4 rounded-full bg-tl-blue/15 blur-3xl" />
+        <div className="relative overflow-hidden rounded-3xl border border-tl-ink/7 bg-white shadow-tl-float">
+          <div className="mx-6 border-b border-tl-line px-2 pt-9 pb-6 text-center md:mx-8">
+            <h2 id="plan-title" className="text-tl-eyebrow text-tl-blue-text">
               {plan.label}
             </h2>
-            <p className="mt-2.5 font-display text-6xl leading-none font-extrabold tracking-tight md:text-7xl">
+            <p className="mt-2.5 font-display text-6xl leading-none font-extrabold tracking-tight text-tl-ink md:text-7xl">
               {plan.price}
-              {plan.priceNote ? <span className="ml-1.5 font-rounded text-base font-bold tracking-normal opacity-85">{plan.priceNote}</span> : null}
+              {plan.priceNote ? <span className="ml-1.5 font-rounded text-base font-bold tracking-normal text-tl-ink-3">{plan.priceNote}</span> : null}
             </p>
-            {plan.subline ? <p className="mt-2.5 font-semibold opacity-90">{plan.subline}</p> : null}
+            {plan.subline ? <p className="mt-2.5 font-semibold text-tl-ink-2">{plan.subline}</p> : null}
           </div>
-          <ul className="px-6 pt-6 pb-2 md:px-8">
+          <ul className="px-6 pt-5 pb-2 md:px-8">
             {plan.features.map((feature) => (
-              <li key={feature.title} className="flex items-start gap-4 border-b border-tl-line py-4 last:border-b-0">
-                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-tl-sea text-white shadow-tl-press-sea">
-                  <Check className="size-4.5" strokeWidth={3.5} />
-                </span>
+              <li key={feature.title} className="flex items-start gap-3.5 py-3.5">
+                <Check aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-tl-blue" strokeWidth={3} />
                 <div>
                   <p className="text-lg font-extrabold text-tl-ink">{feature.title}</p>
                   {feature.text ? <p className="mt-0.5 leading-relaxed text-tl-ink-2">{feature.text}</p> : null}

@@ -49,8 +49,7 @@ function AboutHero({ hero }: { hero: AboutContent["hero"] }) {
       {/* On laptops and desktops the title fits on one line and the quote on
           two, as on the phone. Phones are unchanged. */}
       <div className="mx-auto max-w-6xl text-center">
-        {hero.eyebrow ? <p className="text-tl-eyebrow text-tl-ink-3">{hero.eyebrow}</p> : null}
-        <h1 id="about-title" className="mt-5 text-tl-page-title text-tl-ink">
+        <h1 id="about-title" className="text-tl-page-title text-tl-ink">
           {hero.title}
         </h1>
         {hero.quote ? (

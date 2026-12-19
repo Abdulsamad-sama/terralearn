@@ -5983,9 +5983,6 @@ export interface HomePage {
 export interface AboutPage {
   id: number;
   hero: {
-    /**
-     * Leave empty to show none.
-     */
     eyebrow?: string | null;
     title: string;
     /**
@@ -7078,9 +7075,6 @@ export interface FaqsPage {
 export interface PricingPage {
   id: number;
   hero: {
-    /**
-     * Leave empty to hide it.
-     */
     eyebrow?: string | null;
     /**
      * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.

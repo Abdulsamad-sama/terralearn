@@ -23,7 +23,6 @@ export type AboutPicture = { src: string; alt: string; width: number; height: nu
 
 export type AboutContent = {
   hero: {
-    eyebrow: string;
     title: string;
     quote: string;
     intro: string;
@@ -56,7 +55,6 @@ export const DEFAULT_ABOUT_PICTURE: AboutPicture & Pick<HomeImage, "figmaLayer">
 
 export const DEFAULT_ABOUT: AboutContent = {
   hero: {
-    eyebrow: "About Us",
     title: "Rethinking how children learn.",
     quote:
       "Education should equip children with the knowledge, skills and confidence to understand the world around them and actively participate in shaping it.",

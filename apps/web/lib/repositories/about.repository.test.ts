@@ -34,7 +34,6 @@ describe("about repository", () => {
   it("shows what is saved, trimmed, and drops empty paragraphs and optional bits", () => {
     const result = mapAboutGlobal(saved());
     expect(result.hero.title).toBe("New title");
-    expect(result.hero.eyebrow).toBe("");
     expect(result.hero.introBold).toBeNull();
     expect(result.why.paragraphs).toEqual(["One"]);
     expect(result.approach.points[0]?.linkUrl).toBeNull();
