@@ -54,6 +54,7 @@ enum ParentLinkStatus {
 enum ParentLinkMethod {
   REQUEST
   INVITE_CODE
+  PARENT_CREATED
 
   @@schema("lms")
 }
@@ -172,6 +173,13 @@ model School {
   status     SchoolStatus     @default(ACTIVE)
   planEndsAt DateTime?
   autoRenew  Boolean          @default(false)
+  // Details collected during sign-up (all optional; set by the organisation's admin)
+  levels     String[]         @default([])
+  sizeBand   String?
+  orgKind    String?
+  states     String[]         @default([])
+  goals      String[]         @default([])
+  reachBand  String?
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
@@ -188,6 +196,7 @@ model SchoolMembership {
   userId    String               @unique
   schoolId  String
   role      SchoolMembershipRole
+  jobTitle  String?
   createdAt DateTime             @default(now())
   updatedAt DateTime             @updatedAt
 
@@ -224,6 +233,8 @@ model LearnerProfile {
   createdByUserId String
   importKey       String?
   importRowIndex  Int?
+  classLevel      String?
+  interests       String[] @default([])
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

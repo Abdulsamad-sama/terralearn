@@ -3,8 +3,9 @@ import { can, type LmsActor } from "@terralearn/auth";
 import { createClass, listClasses } from "./classes";
 import { addLearner, validateSchoolSetPassword } from "./learner-management";
 
-export const MAX_IMPORT_ROWS = 500;
-export const MAX_CHUNK_SIZE = 25;
+import { MAX_CHUNK_SIZE, MAX_IMPORT_ROWS } from "./signup-options";
+
+export { MAX_CHUNK_SIZE, MAX_IMPORT_ROWS };
 
 export interface ParsedImportRow {
   rowIndex: number; // 1-based data row index
@@ -59,6 +60,26 @@ export interface PrintableCredentialItem {
   learnerCode: string;
   temporaryPassword: string;
   className?: string | null;
+}
+
+/**
+ * Column names people actually type in spreadsheets ("First name", "Surname",
+ * "Centre") mapped to the import's fields, after normalizeHeader.
+ */
+const HEADER_ALIASES = {
+  first_name: ["first_name", "firstname", "first", "given_name"],
+  last_name: ["last_name", "lastname", "last", "surname", "family_name"],
+  class: ["class", "class_name", "classname", "centre", "center", "group", "arm"],
+  password: ["password", "starting_password"],
+} as const;
+
+/** "First Name " → "first_name"; "Class (optional)" → "class". */
+export function normalizeHeader(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .trim()
+    .replace(/[\s-]+/g, "_");
 }
 
 /**
@@ -136,11 +157,12 @@ export function parseImportCsv(rawCsv: string): {
     };
   }
 
-  const headers = matrix[0]!.map((h) => h.toLowerCase().trim());
-  const firstIdx = headers.indexOf("first_name");
-  const lastIdx = headers.indexOf("last_name");
-  const classIdx = headers.indexOf("class");
-  const passIdx = headers.indexOf("password");
+  const headers = matrix[0]!.map(normalizeHeader);
+  const findColumn = (names: readonly string[]) => headers.findIndex((h) => names.includes(h));
+  const firstIdx = findColumn(HEADER_ALIASES.first_name);
+  const lastIdx = findColumn(HEADER_ALIASES.last_name);
+  const classIdx = findColumn(HEADER_ALIASES.class);
+  const passIdx = findColumn(HEADER_ALIASES.password);
 
   const headerErrors: ImportIssue[] = [];
   if (firstIdx === -1) headerErrors.push({ rowIndex: 0, field: "first_name", message: "Missing required column: first_name" });

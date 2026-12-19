@@ -19,6 +19,8 @@ export interface OnboardUserInput {
   organizationName?: string;
   organizationSlug?: string;
   organizationType?: OrganizationType;
+  /** The person's job title at the school or organisation, e.g. "Head teacher". */
+  jobTitle?: string;
 }
 
 function deriveSchoolSlug(name: string): string {
@@ -86,6 +88,7 @@ export async function onboardUser(input: OnboardUserInput) {
           userId: user.id,
           schoolId: school.id,
           role: "SCHOOL_ADMIN",
+          jobTitle: input.jobTitle?.trim() || null,
         },
       });
 
