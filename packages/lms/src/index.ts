@@ -51,3 +51,21 @@ export {
   createParentInviteCode,
   redeemParentInviteCode,
 } from "./parent-linking";
+export { createLearnerAccount } from "./learner-management";
+export { normalizeHeader } from "./bulk-import";
+export {
+  addChildForParent,
+  setChildrenInterests,
+  listParentChildren,
+  type AddedChild,
+  type ParentChild,
+} from "./family";
+export {
+  cleanOrganisationDetails,
+  saveOrganisationDetails,
+  getOrganisationOverview,
+  listOwnClassesWithCounts,
+  type OrganisationDetailsInput,
+  type OrganisationOverview,
+} from "./organisation-details";
+export * from "./signup-options";

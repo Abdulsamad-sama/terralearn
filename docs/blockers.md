@@ -16,3 +16,15 @@
 | Homepage FAQs need publishing, tagged "General" (the section is hidden while none are published). Figma shows six questions; only the first answer is in the design | /admin → FAQs | Content |
 | Homepage words (hero, What we offer, closing section) are in code, not yet editable in /admin. Making them editable needs a new CMS global and a database migration | `components/pages/home/home-content.ts` | Engineering |
 | /admin → Home sections no longer drive the homepage; the earlier homepage is kept as a backup | `app/(public)/_backup/` | Engineering — decide whether to retire or reuse the Home global |
+
+## Sign-up and log-in (Dec 2026, branch `claude/signup-login`, app `apps/learn`)
+
+| What | Where | Who Fixes |
+| --- | --- | --- |
+| The learning app (apps/learn) is not deployed yet. It needs its own Vercel project and address (for example learn.terralearn.org), `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`, then `pnpm db:migrate:deploy` for the new `lms_signup_details` migration (rehearse on a Neon branch first) | Vercel, Neon | Engineering |
+| Once it is online: header button text "Log in / Sign up", linking to `https://<learning app address>/log-in` | /admin → Navigation → Cta | Content |
+| Once it is online: website buttons can preselect the account type: Start Learning → `/sign-up?type=parent`, Bring TerraLearn to Your School → `/sign-up?type=school`, Bring TerraLearn to Your Organisation → `/sign-up?type=org` (on the learning app's address) | /admin → Home Page, Schools & Organisations | Content |
+| Emails are not sent yet: password-reset links are only written to the server log, and teacher invites are shown as links to copy. Needs a mail provider (Resend) wired into `packages/auth/src/auth.ts` | `packages/auth/src/auth.ts` | Engineering |
+| Google sign-in shows only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set for the learning app | Vercel env | Engineering |
+| Dashboards show "Lessons are on their way" until courses and lessons exist in the learning app | `apps/learn/components/dashboard` | Engineering |
+| Sign-up and dashboard wording is in code (the learning app cannot read Payload, by design). Making it editable in /admin needs a decision on how the learning app reads website content | `apps/learn`, `packages/lms/src/signup-options.ts` | Product |

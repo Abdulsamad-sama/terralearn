@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TerraLearn learning app (`apps/learn`)
 
-## Getting Started
+Accounts for parents, children, schools, teachers and organisations: sign-up, log-in, the setup questions after sign-up, and each person's dashboard. It uses Better Auth and Prisma on the `lms` Postgres schema (`packages/auth`, `packages/db`, `packages/lms`) and never reads the website's Payload tables.
 
-First, run the development server:
+## Pages
+
+| Path | What it is |
+| --- | --- |
+| `/sign-up` | Choose Parent, School or Teacher, or Organisation, then a short form. `?type=parent`, `?type=school` or `?type=org` preselects the type |
+| `/log-in`, `/log-in/learner` | Grown-ups log in with email; children with their learner code (TL-XXXXXX) |
+| `/forgot-password`, `/reset-password` | Password reset by email link |
+| `/join?code=…` | A teacher's invite link; opens sign-up with the code filled in |
+| `/welcome` | Setup questions after sign-up (children and subjects; school levels and size; organisation type, states, goals and reach; spreadsheet upload; teacher invites). `?step=` reopens one step |
+| `/dashboard` | The right dashboard for each role |
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
+pnpm db:migrate:deploy       # from the repository root
+npx next dev --port 3001     # from apps/learn
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The choices shown in sign-up (classes, subjects, Nigerian states, school sizes and so on) live in `packages/lms/src/signup-options.ts`.

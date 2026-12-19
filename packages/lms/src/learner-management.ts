@@ -40,6 +40,68 @@ export function validateSchoolSetPassword(
   return { valid: true };
 }
 
+type LmsTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Creates the user, password and learner profile rows for one learner inside an
+ * open transaction. The learner signs in with their TL-XXXXXX code as username.
+ */
+export async function createLearnerAccount(
+  tx: LmsTransaction,
+  args: {
+    displayName: string;
+    passwordHash: string;
+    createdByUserId: string;
+    classLevel?: string | null;
+    interests?: readonly string[];
+    importKey?: string | null;
+    importRowIndex?: number | null;
+  },
+) {
+  const learnerCode = await generateUniqueLearnerCode(async (code) => {
+    const hit = await tx.learnerProfile.findUnique({
+      where: { learnerCode: code },
+      select: { id: true },
+    });
+    return Boolean(hit);
+  });
+
+  const user = await tx.user.create({
+    data: {
+      name: args.displayName,
+      email: learnerPlaceholderEmail(learnerCode),
+      emailVerified: false,
+      username: learnerCode.toLowerCase(),
+      displayUsername: learnerCode,
+      role: "LEARNER",
+      mustChangePassword: true,
+    },
+  });
+
+  await tx.account.create({
+    data: {
+      userId: user.id,
+      providerId: "credential",
+      accountId: user.id,
+      password: args.passwordHash,
+    },
+  });
+
+  const profile = await tx.learnerProfile.create({
+    data: {
+      userId: user.id,
+      learnerCode,
+      displayName: args.displayName,
+      createdByUserId: args.createdByUserId,
+      classLevel: args.classLevel ?? null,
+      interests: args.interests ? [...args.interests] : [],
+      ...(args.importKey ? { importKey: args.importKey, importRowIndex: args.importRowIndex ?? null } : {}),
+    },
+  });
+
+  return { user, profile };
+}
+
 /**
  * Adds a learner (optionally into a class) with a generated TL-XXXXXX code,
  * placeholder email (<code.toLowerCase()>@learners.invalid), mustChangePassword = true,
@@ -52,6 +114,7 @@ export async function addLearner(args: {
   schoolSetPassword?: string | null;
   importKey?: string | null;
   importRowIndex?: number | null;
+  classLevel?: string | null;
 }): Promise<AddLearnerResult> {
   const displayName = args.displayName.trim();
   if (!displayName) {
@@ -102,45 +165,13 @@ export async function addLearner(args: {
   const passwordHash = await hashPassword(rawPassword);
 
   const created = await prisma.$transaction(async (tx) => {
-    const learnerCode = await generateUniqueLearnerCode(async (code) => {
-      const hit = await tx.learnerProfile.findUnique({
-        where: { learnerCode: code },
-        select: { id: true },
-      });
-      return Boolean(hit);
-    });
-
-    const user = await tx.user.create({
-      data: {
-        name: displayName,
-        email: learnerPlaceholderEmail(learnerCode),
-        emailVerified: false,
-        username: learnerCode.toLowerCase(),
-        displayUsername: learnerCode,
-        role: "LEARNER",
-        mustChangePassword: true,
-      },
-    });
-
-    await tx.account.create({
-      data: {
-        userId: user.id,
-        providerId: "credential",
-        accountId: user.id,
-        password: passwordHash,
-      },
-    });
-
-    const profile = await tx.learnerProfile.create({
-      data: {
-        userId: user.id,
-        learnerCode,
-        displayName,
-        createdByUserId: args.actor.id,
-        ...(args.importKey !== undefined && args.importKey !== null
-          ? { importKey: args.importKey, importRowIndex: args.importRowIndex ?? null }
-          : {}),
-      },
+    const { user, profile } = await createLearnerAccount(tx, {
+      displayName,
+      passwordHash,
+      createdByUserId: args.actor.id,
+      classLevel: args.classLevel ?? null,
+      importKey: args.importKey ?? null,
+      importRowIndex: args.importRowIndex ?? null,
     });
 
     if (resolvedClassId) {
@@ -168,7 +199,7 @@ export async function addLearner(args: {
         targetType: "LearnerProfile",
         targetId: profile.id,
         metadata: {
-          learnerCode,
+          learnerCode: profile.learnerCode,
           classId: resolvedClassId,
           schoolId,
         },
