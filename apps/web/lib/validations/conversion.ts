@@ -15,8 +15,12 @@ export const waitlistSchema = z.object({
 
 export type WaitlistInput = z.infer<typeof waitlistSchema>;
 
+/** Where a waitlist entry came from, shown in /admin → Waitlist. */
+export const WAITLIST_SOURCES = ["pricing"] as const;
+
 export const simpleWaitlistSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address.").transform((email) => email.toLowerCase()),
+  source: z.enum(WAITLIST_SOURCES).optional(),
 });
 
 export type SimpleWaitlistInput = z.infer<typeof simpleWaitlistSchema>;
