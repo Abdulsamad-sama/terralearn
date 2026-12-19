@@ -16,7 +16,10 @@ describe("Pricing page", () => {
     for (const item of ["Access to all videos", "Access to practice", "Access to interactive activities", "Access to learning insights"]) {
       expect(page).toContain(item);
     }
-    expect(page.match(/shadow-tl-press-sea/g)).toHaveLength(4);
+    // Plain blue ticks: no green, no boxes around them.
+    expect(page.match(/lucide-check /g)).toHaveLength(4);
+    expect(page).not.toMatch(/tl-sea|tl-success|bg-tl-blue px-8/);
+    expect(page).toContain("shadow-tl-float");
     expect(page).toContain("25%");
     expect(page).toContain('type="email"');
     expect(page).toContain("Notify me");
@@ -25,8 +28,9 @@ describe("Pricing page", () => {
     expect(page).toContain('href="/faqs"');
   });
 
-  it("leaves out the removed lines and the characters beside the box", () => {
+  it("leaves out the removed lines, the characters beside the box and the label above the title", () => {
     const page = html();
+    expect(page).not.toContain(">Pricing<");
     expect(page).not.toContain("<img");
     expect(page).not.toContain("Paid plans will come later");
     expect(page).not.toContain("No card needed");
@@ -42,7 +46,7 @@ describe("Pricing page", () => {
   it("hides what is switched off or emptied in /admin", () => {
     const page = html({
       ...DEFAULT_PRICING,
-      hero: { ...DEFAULT_PRICING.hero, eyebrow: "", titleNote: "", audiences: [] },
+      hero: { ...DEFAULT_PRICING.hero, titleNote: "", audiences: [] },
       plan: { ...DEFAULT_PRICING.plan, button: null, footnote: "" },
       notify: { ...DEFAULT_PRICING.notify, show: false },
       faqLine: { ...DEFAULT_PRICING.faqLine, show: false },

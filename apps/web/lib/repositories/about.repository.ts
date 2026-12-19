@@ -45,7 +45,6 @@ export function mapAboutGlobal(doc: AboutPage): AboutContent {
 
   return {
     hero: {
-      eyebrow: clean(doc.hero.eyebrow) ?? "",
       title: doc.hero.title.trim(),
       quote: clean(doc.hero.quote) ?? "",
       intro: doc.hero.intro.trim(),

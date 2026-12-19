@@ -64,7 +64,6 @@ describe("Pricing page content", () => {
 
   it("maps what was saved, hiding emptied words and falling back where the page needs words", () => {
     const content = mapPricingGlobal(saved());
-    expect(content.hero.eyebrow).toBe("");
     expect(plainText(content.hero.title)).toBe(plainText(DEFAULT_PRICING.hero.title));
     expect(content.hero.titleStyle.colour).toBe("navy");
     expect(content.hero.audiences).toEqual([

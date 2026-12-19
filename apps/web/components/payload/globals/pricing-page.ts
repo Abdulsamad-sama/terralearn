@@ -47,14 +47,16 @@ export const PricingPage: GlobalConfig = {
       tabs: [
         {
           label: "1. Top of page",
-          description: "The small green label, the title, the small grey words after it, one line, and who it's for.",
+          description: "The title, the small grey words after it, one line, and who it's for.",
           fields: [
             {
               name: "hero",
               type: "group",
               label: false,
               fields: [
-                line("eyebrow", "Small label above the title", d.hero.eyebrow, 30, "Leave empty to hide it."),
+                // Pages no longer show a small label above the title (Dec
+                // 2026). Hidden, not removed: the database column stays.
+                { name: "eyebrow", type: "text", maxLength: 30, admin: { hidden: true } },
                 words("title", "Page title", d.hero.title, true),
                 textStyleField("Title style", "titleStyle"),
                 line("titleNote", "Small words after the title", d.hero.titleNote, 30, "Shown smaller and grey, straight after the title, e.g. “, for now”."),
