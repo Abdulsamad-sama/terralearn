@@ -1,36 +1,28 @@
-import { Suspense } from "react";
-import { Container } from "@/components/ui/Container";
+import type { Metadata } from "next";
+import { LibraryPage } from "@/components/pages/library/library-page";
+import { getLibraryContent, getLibrarySubjects } from "@/lib/repositories/library.repository";
 import { constructMetadata } from "@/lib/seo";
-import { getPublishedContent, getFeaturedContent } from "@/lib/repositories/content.repository";
-import { getPublicCategories } from "@/lib/repositories/payload-category.repository";
-import { ExploreContent } from "@/components/explore-content";
-
-export const metadata = constructMetadata({
-  title: "Explore",
-  description: "Explore environmental and developmental stories on TerraLearn.",
-});
+import { env } from "@/lib/env";
 
 export const revalidate = 3600;
 
-export default async function ExplorePage() {
-  const [videos, categories, featuredVideos] = await Promise.all([
-    getPublishedContent(),
-    getPublicCategories(),
-    getFeaturedContent(),
-  ]);
+/**
+ * Learning Library — design of Dec 2026: one box per subject, with search
+ * and Subject and Class filters. The words come from /admin → Learning
+ * Library page and the subjects from /admin → Categories. The old Explore
+ * page is in app/(public)/_backup/explore-before-library-design-2026-12-21/.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getLibraryContent();
+  return {
+    ...constructMetadata({ description: seo.metaDescription }),
+    // Plain title: the site layout adds " | TerraLearn" itself.
+    title: seo.metaTitle,
+    alternates: { canonical: new URL("/explore", env.NEXT_PUBLIC_SERVER_URL).toString() },
+  };
+}
 
-  return (
-    <Container className="py-12 md:py-20">
-      <div className="max-w-3xl mb-12">
-        <h1 className="text-4xl md:text-5xl font-black text-ink mb-4">Explore</h1>
-        <p className="text-xl text-muted">
-          Discover short, visual stories designed to make important ideas easier to understand.
-        </p>
-      </div>
-
-      <Suspense fallback={<div className="py-12 text-center text-muted" role="status">Loading stories…</div>}>
-        <ExploreContent videos={videos} categories={categories} featuredVideos={featuredVideos} />
-      </Suspense>
-    </Container>
-  );
+export default async function Explore() {
+  const [content, subjects] = await Promise.all([getLibraryContent(), getLibrarySubjects()]);
+  return <LibraryPage content={content} subjects={subjects} />;
 }

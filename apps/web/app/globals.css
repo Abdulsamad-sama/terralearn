@@ -88,6 +88,17 @@
   --color-tl-clay: #a47148;
   --color-tl-success-tint: #e7f6df;
   --color-tl-success-text: #2f7a22;
+  /* Learning Library subject colours (icon on a light tint). */
+  --color-tl-orange-deep: #e8590c;
+  --color-tl-orange-tint: #fff0e6;
+  --color-tl-rust-tint: #f8e6e1;
+  --color-tl-navy-tint: #e3ebf6;
+  --color-tl-teal: #1f8a8a;
+  --color-tl-teal-tint: #e0f3f2;
+  --color-tl-pink: #c0407a;
+  --color-tl-pink-tint: #fbe8f0;
+  --color-tl-clay-tint: #f4ebe2;
+  --color-tl-soft: #f6f4f0;
 
   --shadow-tl-press-blue: 0 4px 0 #2f5689;
   --shadow-tl-press-stone: 0 4px 0 #cdc6ba;
@@ -96,6 +107,8 @@
   --shadow-tl-press-none: 0 0 0 transparent;
   --shadow-tl-card: 0 12px 32px -12px rgb(43 38 32 / 0.25);
   /* A soft card that floats off the page (Pricing box, after pln.ng). */
+  /* A card that sits on the page with a hairline outline (Learning Library). */
+  --shadow-tl-rest: 0 1px 2px rgb(43 38 32 / 0.04);
   --shadow-tl-float: 0 10px 15px -3px rgb(43 38 32 / 0.08), 0 4px 6px -4px rgb(43 38 32 / 0.08), 0 30px 60px -20px rgb(47 86 137 / 0.18);
 
   --animate-tl-marquee: tl-marquee 40s linear infinite;

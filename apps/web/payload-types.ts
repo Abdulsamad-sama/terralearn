@@ -128,6 +128,7 @@ export interface Config {
     schoolsPage: SchoolsPage;
     faqsPage: FaqsPage;
     pricingPage: PricingPage;
+    libraryPage: LibraryPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -139,6 +140,7 @@ export interface Config {
     schoolsPage: SchoolsPageSelect<false> | SchoolsPageSelect<true>;
     faqsPage: FaqsPageSelect<false> | FaqsPageSelect<true>;
     pricingPage: PricingPageSelect<false> | PricingPageSelect<true>;
+    libraryPage: LibraryPageSelect<false> | LibraryPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -230,6 +232,7 @@ export interface Role {
           | 'homePage'
           | 'home'
           | 'inquiries'
+          | 'libraryPage'
           | 'logos'
           | 'media'
           | 'navigation'
@@ -309,7 +312,14 @@ export interface Video {
    * Paste a YouTube watch, youtu.be, Shorts, embed, or live link. The title can be filled from YouTube when you save.
    */
   youtubeUrl: string;
+  /**
+   * The Learning Library subject this video is an episode of.
+   */
   categories?: (number | Category)[] | null;
+  /**
+   * Which classes this episode is for. Used by the Learning Library's Class filter.
+   */
+  classes?: ('P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'JSS1' | 'JSS2' | 'JSS3')[] | null;
   description?: string | null;
   /**
    * Leave empty to use the YouTube thumbnail, or upload your own.
@@ -337,6 +347,8 @@ export interface Video {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * The subjects in the Learning Library. A subject with no published videos shows “Coming soon”; once its first video is published it opens on its own.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -344,8 +356,45 @@ export interface Category {
   id: number;
   name: string;
   slug: string;
+  /**
+   * Shown on the subject's box in the Learning Library and at the top of its page. One or two short sentences.
+   */
   description?: string | null;
+  /**
+   * Who the subject is for. Shown as tags (e.g. Primary 1 – 5, JSS 1 – 3) and used by the Class filter.
+   */
+  classes?: ('P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'JSS1' | 'JSS2' | 'JSS3')[] | null;
+  /**
+   * Shown while the subject has no picture.
+   */
+  icon?:
+    | (
+        | 'globe'
+        | 'calculator'
+        | 'flask'
+        | 'book'
+        | 'people'
+        | 'landmark'
+        | 'laptop'
+        | 'palette'
+        | 'compass'
+        | 'leaf'
+        | 'heart'
+        | 'coins'
+      )
+    | null;
+  colour?: ('blue' | 'green' | 'orange' | 'rust' | 'navy' | 'teal' | 'pink' | 'clay') | null;
+  /**
+   * Shown on the subject's box once it has videos. Leave empty to use the first episode's picture.
+   */
   cover?: (number | null) | Media;
+  /**
+   * Untick to keep this category off the Learning Library page.
+   */
+  showInLibrary?: boolean | null;
+  /**
+   * Lower numbers come first in the Learning Library.
+   */
   sortOrder: number;
   videos?: {
     docs?: (number | Video)[];
@@ -2521,6 +2570,7 @@ export interface VideosSelect<T extends boolean = true> {
   title?: T;
   youtubeUrl?: T;
   categories?: T;
+  classes?: T;
   description?: T;
   cover?: T;
   isShort?: T;
@@ -2551,7 +2601,11 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
+  classes?: T;
+  icon?: T;
+  colour?: T;
   cover?: T;
+  showInLibrary?: T;
   sortOrder?: T;
   videos?: T;
   updatedAt?: T;
@@ -7307,6 +7361,125 @@ export interface PricingPage {
   createdAt?: string | null;
 }
 /**
+ * The words on the Learning Library (/explore) and on each subject's page. To add or change a subject, go to Categories; to add an episode, go to Videos and choose its subject. Click Save and the website updates within a few seconds.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "libraryPage".
+ */
+export interface LibraryPage {
+  id: number;
+  hero: {
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    title: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    };
+    /**
+     * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+     */
+    titleStyle?: {
+      font?:
+        | (
+            | 'design'
+            | 'cabinet'
+            | 'sora'
+            | 'nunito'
+            | 'bricolage'
+            | 'fredoka'
+            | 'baloo'
+            | 'quicksand'
+            | 'poppins'
+            | 'montserrat'
+            | 'inter'
+            | 'spaceGrotesk'
+            | 'geist'
+            | 'gelasio'
+            | 'playfair'
+            | 'lora'
+            | 'dmSerif'
+            | 'caveat'
+            | 'patrickHand'
+          )
+        | null;
+      size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+      weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+      colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+      align?: ('design' | 'left' | 'center' | 'right') | null;
+      italic?: boolean | null;
+      underline?: boolean | null;
+    };
+    /**
+     * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+     */
+    intro?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    searchPlaceholder?: string | null;
+  };
+  filters?: {
+    heading?: string | null;
+    clearLabel?: string | null;
+    subjectLabel?: string | null;
+    allSubjectsLabel?: string | null;
+    classLabel?: string | null;
+    soonTag?: string | null;
+  };
+  results?: {
+    allHeading?: string | null;
+    /**
+     * e.g. “9 episodes”.
+     */
+    episodesWord?: string | null;
+    watchLink?: string | null;
+    comingSoon?: string | null;
+    noMatch?: string | null;
+  };
+  subjectPage?: {
+    backLabel?: string | null;
+    episodesHeading?: string | null;
+    searchPlaceholder?: string | null;
+    noMatch?: string | null;
+    emptyText?: string | null;
+  };
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -9234,6 +9407,67 @@ export interface PricingPageSelect<T extends boolean = true> {
         text?: T;
         linkLabel?: T;
         linkUrl?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "libraryPage_select".
+ */
+export interface LibraryPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        titleStyle?:
+          | T
+          | {
+              font?: T;
+              size?: T;
+              weight?: T;
+              colour?: T;
+              align?: T;
+              italic?: T;
+              underline?: T;
+            };
+        intro?: T;
+        searchPlaceholder?: T;
+      };
+  filters?:
+    | T
+    | {
+        heading?: T;
+        clearLabel?: T;
+        subjectLabel?: T;
+        allSubjectsLabel?: T;
+        classLabel?: T;
+        soonTag?: T;
+      };
+  results?:
+    | T
+    | {
+        allHeading?: T;
+        episodesWord?: T;
+        watchLink?: T;
+        comingSoon?: T;
+        noMatch?: T;
+      };
+  subjectPage?:
+    | T
+    | {
+        backLabel?: T;
+        episodesHeading?: T;
+        searchPlaceholder?: T;
+        noMatch?: T;
+        emptyText?: T;
       };
   seo?:
     | T

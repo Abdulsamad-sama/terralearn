@@ -1,82 +1,42 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button-variants";
-import { Card, CardContent } from "@/components/ui/card";
-import { Container } from "@/components/ui/Container";
-import { ContentCard } from "@/components/content-card";
-import { cn } from "@/lib/cn";
+import { SubjectPage } from "@/components/pages/library/subject-page";
+import { getLibraryContent, getLibrarySubject, getLibrarySubjects } from "@/lib/repositories/library.repository";
 import { constructMetadata } from "@/lib/seo";
-import { getPublicCategories, getPublicCategoryBySlug } from "@/lib/repositories/payload-category.repository";
+import { env } from "@/lib/env";
 
-interface CategoryPageProps {
+interface SubjectRouteProps {
   params: Promise<{ slug: string }>;
 }
 
 export const revalidate = 3600;
 
-export async function generateMetadata({ params }: CategoryPageProps) {
+/**
+ * A Learning Library subject and its episodes — design of Dec 2026. The
+ * subject comes from /admin → Categories, its episodes from Videos, and the
+ * other words from /admin → Learning Library page. The old category page is
+ * in app/(public)/_backup/explore-before-library-design-2026-12-21/.
+ */
+export async function generateMetadata({ params }: SubjectRouteProps): Promise<Metadata> {
   const { slug } = await params;
-  const result = await getPublicCategoryBySlug(slug);
-  if (!result) return constructMetadata({ title: "Category Not Found" });
-
-  return constructMetadata({
-    title: result.category.name,
-    description: result.category.description ?? `Explore ${result.category.name} videos on TerraLearn.`,
-  });
+  const found = await getLibrarySubject(slug);
+  if (!found) return { title: "Subject not found" };
+  const { subject } = found;
+  return {
+    ...constructMetadata({ description: subject.description || `Watch ${subject.name} on TerraLearn.` }),
+    title: subject.name,
+    alternates: { canonical: new URL(`/categories/${subject.slug}`, env.NEXT_PUBLIC_SERVER_URL).toString() },
+  };
 }
 
 export async function generateStaticParams() {
-  const categories = await getPublicCategories();
-  return categories.map((category) => ({ slug: category.slug }));
+  const subjects = await getLibrarySubjects();
+  return subjects.map((subject) => ({ slug: subject.slug }));
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+export default async function SubjectRoute({ params }: SubjectRouteProps) {
   const { slug } = await params;
-  const result = await getPublicCategoryBySlug(slug);
-  if (!result) notFound();
-
-  const { category, videos } = result;
-  return (
-    <main className="pb-16">
-      <Container className="py-12 md:py-16">
-        <Badge variant="secondary" className="mb-4">Category</Badge>
-        <h1 className="text-4xl font-bold text-ink md:text-5xl">{category.name}</h1>
-        {category.description && <p className="mt-4 max-w-2xl text-lg text-muted">{category.description}</p>}
-        <p className="mt-3 text-sm text-muted">
-          {videos.length} {videos.length === 1 ? "video" : "videos"}
-        </p>
-      </Container>
-
-      <Container>
-        {videos.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <h2 className="text-xl font-semibold text-ink">No videos in this category yet</h2>
-              <p className="mt-2 text-muted">Check back soon for new stories.</p>
-              <Link className={cn(buttonVariants({ variant: "outline" }), "mt-6")} href="/explore">
-                Browse Explore
-              </Link>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.map((video) => {
-              const cover = video.cover && typeof video.cover === "object" ? video.cover : null;
-              return (
-                <ContentCard
-                  key={video.id}
-                  content={{
-                    ...video,
-                    categories: [category],
-                    cover,
-                  }}
-                />
-              );
-            })}
-          </div>
-        )}
-      </Container>
-    </main>
-  );
+  const [content, found] = await Promise.all([getLibraryContent(), getLibrarySubject(slug)]);
+  if (!found) notFound();
+  return <SubjectPage subject={found.subject} episodes={found.episodes} content={content} />;
 }
