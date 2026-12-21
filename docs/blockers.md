@@ -37,3 +37,13 @@
 | People who leave their email on /pricing get the general waitlist email, which says "we'll let you know when enrollment opens". A pricing-specific email (mentioning the 25% reward) needs a new template in `lib/email/templates.ts` chosen by the entry's source | `lib/email/templates.ts`, `components/payload/collections/audience.ts` | Engineering |
 | Pricing emails are in /admin → Waitlist with "Signed up on: pricing". Nothing sends them the "costs are coming" note or the 25% code automatically; that's a manual send when the time comes | /admin → Waitlist | Content |
 | The FAQ answer "Sign Up" still links to /get-involved, which has no page yet | /admin → FAQs page → 5. Getting Started | Content |
+
+## Learning Library (Dec 2026, branch `claude/learning-library`)
+
+| What | Where | Who Fixes |
+| --- | --- | --- |
+| The SDG Stories box uses the newest episode's picture. To choose another, upload one as the subject's Picture | /admin → Categories → SDG Stories → Picture | Content |
+| Episodes have no Classes yet, so the Class filter goes by each subject's Classes (SDG Stories: Primary 1 – JSS 3). Set Classes on an episode to make the filter more precise | /admin → Videos → Classes | Content |
+| Episodes are shown newest first while their sort numbers are all 0. To show Episode 1 first, give the episodes sort numbers (lower comes first) | /admin → Videos → Sort order | Content |
+| The short "intro" video is in SDG Stories and shows as an episode. Move it out (remove its Subject) or unpublish it if it isn't an episode | /admin → Videos → intro | Content |
+| The old "test" category is kept off the library page. Delete it if it isn't needed | /admin → Categories → test | Content |

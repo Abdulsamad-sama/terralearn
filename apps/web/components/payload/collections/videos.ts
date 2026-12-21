@@ -8,6 +8,7 @@ import {
   type Endpoint,
   type PayloadRequest,
 } from "payload";
+import { classesField } from "@/components/payload/collections/categories";
 import type { Video } from "@/payload-types";
 import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 import { isReservedSlug } from "@/lib/validations/slug";
@@ -340,7 +341,15 @@ export const Videos: CollectionConfig = {
           ? true
           : "Enter a valid HTTPS YouTube URL or 11-character video ID.",
     },
-    { name: "categories", type: "relationship", relationTo: "categories", hasMany: true },
+    {
+      name: "categories",
+      label: "Subject",
+      type: "relationship",
+      relationTo: "categories",
+      hasMany: true,
+      admin: { description: "The Learning Library subject this video is an episode of." },
+    },
+    classesField("Which classes this episode is for. Used by the Learning Library's Class filter."),
     { name: "description", type: "textarea", maxLength: 10000, admin: { placeholder: "What will viewers discover in this story?" } },
     {
       name: "cover",
