@@ -4,6 +4,7 @@ import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins/username";
 import { prisma } from "@terralearn/db";
 import { getSignInIpRateLimitMax } from "./sign-in-throttle";
+import { passwordResetEmail, sendAuthEmail, verifyEmailEmail } from "./email";
 
 const cookieDomain = process.env.COOKIE_DOMAIN?.trim() || undefined;
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim() || undefined;
@@ -20,14 +21,12 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     async sendResetPassword({ user, url }) {
-      // TODO: replace console log with transactional email provider once chosen
-      console.info(`[auth] Password reset requested for user=${user.id} url=${url}`);
+      await sendAuthEmail(passwordResetEmail(user, url));
     },
   },
   emailVerification: {
     async sendVerificationEmail({ user, url }) {
-      // TODO: replace console log with transactional email provider once chosen
-      console.info(`[auth] Verification email requested for user=${user.id} url=${url}`);
+      await sendAuthEmail(verifyEmailEmail(user, url));
     },
   },
   ...(googleClientId && googleClientSecret
