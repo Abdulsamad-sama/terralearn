@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --port 3001",
     "build": "next build",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then pnpm --filter @terralearn/db db:migrate:deploy; fi && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit"
