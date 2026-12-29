@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "../auth-shell";
-import type { Mascot } from "@/lib/brand";
+import { WEBSITE_URL, type Mascot } from "@/lib/brand";
 import { SignOutButton } from "./sign-out-button";
 
 export interface Section {
@@ -41,11 +41,11 @@ export function DashboardHero({ title, text, cast, sections }: { title: string; 
           ))}
         </div>
       </div>
-      <nav className="sub" aria-label="On this page">
+      {sections.length ? <nav className="sub" aria-label="On this page">
         <div>
           {sections.map((s) => <a key={s.id} href={`#${s.id}`}>{s.label}</a>)}
         </div>
-      </nav>
+      </nav> : null}
     </>
   );
 }
@@ -62,12 +62,15 @@ export function DashSection({ id, title, text, children }: { id: string; title: 
   );
 }
 
-/** Shown where lessons will go until courses are added to the learning app. */
-export function LessonsComingSoon({ who }: { who: string }) {
+/** The free videos live on the main website. */
+export function WatchCard() {
   return (
-    <div className="empty">
-      <b>Lessons are on their way</b>
-      Once TerraLearn’s lessons are added, {who} will appear here, unit by unit, with hands-on challenges.
+    <div className="watch">
+      <div>
+        <h2>SDG Stories</h2>
+        <p>Free animated videos</p>
+      </div>
+      <a className="btn pri" href={`${WEBSITE_URL}/explore`}>Watch videos</a>
     </div>
   );
 }
@@ -77,19 +80,6 @@ export function Stats({ items }: { items: readonly { value: string; label: strin
     <div className="stats">
       {items.map((s) => (
         <div className="stat" key={s.label}><b>{s.value}</b><span>{s.label}</span></div>
-      ))}
-    </div>
-  );
-}
-
-export function PrepTips({ columns }: { columns: readonly { title: string; tips: readonly string[] }[] }) {
-  return (
-    <div className="prep">
-      {columns.map((c) => (
-        <div key={c.title}>
-          <h3>{c.title}</h3>
-          <ul>{c.tips.map((t) => <li key={t}>{t}</li>)}</ul>
-        </div>
       ))}
     </div>
   );

@@ -283,3 +283,14 @@ textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(7
 .me{gap:14px}
 .sub:has(div:empty){display:none}
 .prep ul{list-style:disc}
+
+/* Dashboard: watch videos and add learners */
+.watch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:24px 0;padding:24px;border-radius:24px;background:var(--tint)}
+.watch h2{margin:0}.watch p{margin:4px 0 0}
+.sheet{width:min(100% - 32px,480px);padding:0;border:0;border-radius:24px}
+.sheet::backdrop{background:rgb(0 0 0 / .45);overflow:hidden;overscroll-behavior:contain}
+.sheet:modal{overscroll-behavior:contain}
+.sheet>div{display:grid;gap:16px;padding:24px}
+.sheet label{display:grid;gap:6px;font-weight:700}
+.sheet input,.sheet select{min-height:48px;padding:0 14px;border:1.5px solid var(--stone-d);border-radius:12px;font:inherit;background:#fff}
+@media (max-width:600px){.sheet{width:100%;max-width:100%;margin:auto 0 0;border-radius:24px 24px 0 0}.watch .btn{width:100%}}
