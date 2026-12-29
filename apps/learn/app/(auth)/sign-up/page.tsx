@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPage } from "@/lib/seo";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ACCOUNT_TYPES, SCHOOL_ROLES, type AccountType, type SchoolRole } from "@terralearn/lms/options";
@@ -8,7 +9,11 @@ import { getCurrentAccount, homePathFor } from "@/lib/account";
 import { ACCOUNT_TYPE_COPY } from "@/lib/brand";
 import { isGoogleEnabled } from "@/lib/google";
 
-export const metadata: Metadata = { title: "Sign up" };
+export const metadata: Metadata = publicPage(
+  "/sign-up",
+  "Sign up",
+  "Create a free TerraLearn account for your family, school or organisation.",
+);
 
 type Params = Record<string, string | string[] | undefined>;
 

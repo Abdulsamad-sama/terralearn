@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Nunito } from "next/font/google";
+import { APP_URL } from "@/lib/seo";
 import "./globals.css";
 
 const nunito = Nunito({
@@ -21,6 +22,7 @@ const cabinet = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
   title: { default: "TerraLearn", template: "%s · TerraLearn" },
   description: "Log in or create a TerraLearn account for your family, school or organisation.",
   robots: { index: false, follow: false },
