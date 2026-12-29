@@ -63,6 +63,7 @@ export default buildConfig({
       ],
     },
     components: {
+      providers: ["@/components/admin/ios-drawer-scroll-fix#IosDrawerScrollFix"],
       actions: ["@/components/admin/cms-guide-help-button#CMSGuideHelpButton"],
       Nav: "@/components/admin/payload-admin-nav#PayloadAdminNav",
       graphics: {

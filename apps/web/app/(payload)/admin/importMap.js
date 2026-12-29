@@ -30,6 +30,7 @@ import { FaqQuestionRowLabel as FaqQuestionRowLabel_cabbb89ddc392b12824483b344da
 import { PayloadAdminNav as PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4 } from '@/components/admin/payload-admin-nav'
 import { TerraLearnAdminIcon as TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
 import { TerraLearnAdminLogo as TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060 } from '@/components/admin/terralearn-admin-graphics'
+import { IosDrawerScrollFix as IosDrawerScrollFix_4a3a221aac4067154ac9a76bd0519f2e } from '@/components/admin/ios-drawer-scroll-fix'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { CMSDashboard as CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d } from '@/components/admin/cms-dashboard'
 import { CMSGuide as CMSGuide_6ade12ce9bc170f4ad7b79faf5478814 } from '@/components/admin/cms-guide'
@@ -73,6 +74,7 @@ export const importMap = {
   "@/components/admin/payload-admin-nav#PayloadAdminNav": PayloadAdminNav_bb06bef161cd2b4bf6b0eb63badf45c4,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminIcon": TerraLearnAdminIcon_8dc0c73ef18b79bbe74938780a9fa060,
   "@/components/admin/terralearn-admin-graphics#TerraLearnAdminLogo": TerraLearnAdminLogo_8dc0c73ef18b79bbe74938780a9fa060,
+  "@/components/admin/ios-drawer-scroll-fix#IosDrawerScrollFix": IosDrawerScrollFix_4a3a221aac4067154ac9a76bd0519f2e,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "@/components/admin/cms-dashboard#CMSDashboard": CMSDashboard_6271e3ff82f530cd3ac7f99a266ff67d,
   "@/components/admin/cms-guide#CMSGuide": CMSGuide_6ade12ce9bc170f4ad7b79faf5478814,

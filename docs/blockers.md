@@ -47,3 +47,9 @@
 | Episodes are shown newest first while their sort numbers are all 0. To show Episode 1 first, give the episodes sort numbers (lower comes first) | /admin → Videos → Sort order | Content |
 | The short "intro" video is in SDG Stories and shows as an episode. Move it out (remove its Subject) or unpublish it if it isn't an episode | /admin → Videos → intro | Content |
 | The old "test" category is kept off the library page. Delete it if it isn't needed | /admin → Categories → test | Content |
+
+## CMS admin mobile drawer scroll (Dec 2026, `apps/web`)
+
+| What | Where | Who Fixes |
+| --- | --- | --- |
+| Upstream Payload bug (`payloadcms/payload#14866`, open): `@faceless-ui/modal@3.0.0` passes the outer `<dialog class="drawer">` (`overflow: hidden`) to `body-scroll-lock@4.0.0-beta.0` instead of `.drawer__content-children`, blocking single-finger touch scroll on iOS. Remove `apps/web/components/admin/ios-drawer-scroll-fix.tsx` and the mobile `.drawer` `100dvh` rule in `apps/web/app/(payload)/custom.scss` once upgraded past a fixed Payload release. | `apps/web/components/admin/ios-drawer-scroll-fix.tsx`, `apps/web/app/(payload)/custom.scss` | Upstream Payload |

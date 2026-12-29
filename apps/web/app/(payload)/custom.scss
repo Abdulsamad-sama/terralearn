@@ -1018,3 +1018,16 @@ html[data-theme="light"] .terralearn-dashboard-panel {
 .rich-text-lexical .ContentEditable__root {
   font-family: var(--font-nunito), "Nunito", sans-serif;
 }
+
+// Payload 3.90.2 drawers use `height: 100vh`, placing the bottom behind iOS
+// Safari's toolbar, and lack scroll containment. Safe to remove once Payload
+// fixes this upstream (see payloadcms/payload#14866).
+@media (max-width: 48rem) {
+  html[data-theme="light"] .drawer {
+    height: 100dvh;
+  }
+
+  html[data-theme="light"] .drawer__content-children {
+    overscroll-behavior: contain;
+  }
+}
