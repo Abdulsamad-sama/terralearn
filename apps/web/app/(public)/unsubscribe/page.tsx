@@ -20,7 +20,7 @@ export default async function UnsubscribePage({
   const claims = rawToken ? verifyUnsubscribeToken(rawToken) : null;
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-xl items-center px-6 py-16">
+    <div className="mx-auto flex min-h-[60vh] max-w-xl items-center px-6 py-16">
       <div className="w-full rounded-2xl border border-tl-ink/10 bg-white p-8 shadow-sm">
         {claims && rawToken ? (
           <UnsubscribePanel token={rawToken} email={claims.email} emailType={claims.type} />
@@ -40,7 +40,7 @@ export default async function UnsubscribePage({
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 

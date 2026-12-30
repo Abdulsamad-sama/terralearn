@@ -25,6 +25,7 @@ const nonCmsRootPaths = new Set([
   "reset-password",
   "schools-partners",
   "terms",
+  "unsubscribe",
   "verify-email",
   // "cms" removed — admin is now at /admin
 ]);
