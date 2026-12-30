@@ -1,4 +1,7 @@
 import { PrismaClient } from "./generated/client";
+import { pointPrismaAtShippedEngine } from "./query-engine";
+
+pointPrismaAtShippedEngine();
 
 const globalForPrisma = globalThis as unknown as {
   lmsPrisma?: PrismaClient;
