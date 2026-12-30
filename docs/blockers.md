@@ -14,16 +14,14 @@
 | Footer should have the tagline "Strengthening education with real-world application", columns "Explore" and "Get in touch", legal links "Privacy Policy" and "Terms of Use", and copyright "© {year} TerraLearn. All rights reserved." | /admin → Footer | Content |
 | Footer "Follow" column needs Instagram, LinkedIn, Facebook and TikTok links | /admin → Site Settings → social links | Content |
 | Homepage FAQs need publishing, tagged "General" (the section is hidden while none are published). Figma shows six questions; only the first answer is in the design | /admin → FAQs | Content |
-| Homepage words (hero, What we offer, closing section) are in code, not yet editable in /admin. Making them editable needs a new CMS global and a database migration | `components/pages/home/home-content.ts` | Engineering |
-| /admin → Home sections no longer drive the homepage; the earlier homepage is kept as a backup | `app/(public)/_backup/` | Engineering — decide whether to retire or reuse the Home global |
 
 ## Sign-up and log-in (Dec 2026, branch `claude/signup-login`, app `apps/learn`)
 
 | What | Where | Who Fixes |
 | --- | --- | --- |
-| The learning app (apps/learn) is not deployed yet. It needs its own Vercel project and address (for example learn.terralearn.org), `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`, then `pnpm db:migrate:deploy` for the new `lms_signup_details` migration (rehearse on a Neon branch first) | Vercel, Neon | Engineering |
-| Once it is online: header button text "Log in / Sign up", linking to `https://<learning app address>/log-in` | /admin → Navigation → Cta | Content |
-| Once it is online: website buttons can preselect the account type: Start Learning → `/sign-up?type=parent`, Bring TerraLearn to Your School → `/sign-up?type=school`, Bring TerraLearn to Your Organisation → `/sign-up?type=org` (on the learning app's address) | /admin → Home Page, Schools & Organisations | Content |
+| Learning app deployed at [learn.terralearn.org](https://learn.terralearn.org). Deployment blocker resolved. Migration application status remains unverified in this repository. | Vercel, Neon | Resolved for deployment |
+| Confirm header button text "Log in / Sign up" links to `https://learn.terralearn.org/log-in` | /admin → Navigation → Cta | Content |
+| Confirm website buttons can preselect the account type: Start Learning → `/sign-up?type=parent`, Bring TerraLearn to Your School → `/sign-up?type=school`, Bring TerraLearn to Your Organisation → `/sign-up?type=org` (on the learning app's address) | /admin → Home Page, Schools & Organisations | Content |
 | Emails are not sent yet: password-reset links are only written to the server log, and teacher invites are shown as links to copy. Needs a mail provider (Resend) wired into `packages/auth/src/auth.ts` | `packages/auth/src/auth.ts` | Engineering |
 | Google sign-in shows only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set for the learning app | Vercel env | Engineering |
 | Dashboards show "Lessons are on their way" until courses and lessons exist in the learning app | `apps/learn/components/dashboard` | Engineering |
@@ -34,7 +32,6 @@
 | What | Where | Who Fixes |
 | --- | --- | --- |
 | The box's blue button says "Start exploring" and opens the Learning Library, because sign-up isn't online yet. Once the learning app is live, change it to "Create a free account" linking to its `/sign-up` page | /admin → Pricing page → 2. What you get | Content |
-| People who leave their email on /pricing get the general waitlist email, which says "we'll let you know when enrollment opens". A pricing-specific email (mentioning the 25% reward) needs a new template in `lib/email/templates.ts` chosen by the entry's source | `lib/email/templates.ts`, `components/payload/collections/audience.ts` | Engineering |
 | Pricing emails are in /admin → Waitlist with "Signed up on: pricing". Nothing sends them the "costs are coming" note or the 25% code automatically; that's a manual send when the time comes | /admin → Waitlist | Content |
 | The FAQ answer "Sign Up" still links to /get-involved, which has no page yet | /admin → FAQs page → 5. Getting Started | Content |
 
@@ -53,3 +50,19 @@
 | What | Where | Who Fixes |
 | --- | --- | --- |
 | Upstream Payload bug (`payloadcms/payload#14866`, open): `@faceless-ui/modal@3.0.0` passes the outer `<dialog class="drawer">` (`overflow: hidden`) to `body-scroll-lock@4.0.0-beta.0` instead of `.drawer__content-children`, blocking single-finger touch scroll on iOS. Remove `apps/web/components/admin/ios-drawer-scroll-fix.tsx` and the mobile `.drawer` `100dvh` rule in `apps/web/app/(payload)/custom.scss` once upgraded past a fixed Payload release. | `apps/web/components/admin/ios-drawer-scroll-fix.tsx`, `apps/web/app/(payload)/custom.scss` | Upstream Payload |
+
+## Privacy and publication review
+
+| What | Where | Who Fixes |
+| --- | --- | --- |
+| Confirm legal entity, privacy contact, lawful purposes, actual retention periods, recipients, transfers and rights procedures; update and publish the Privacy Policy in CMS after legal review | /admin → Pages → Privacy Policy | Legal / Privacy owner |
+| Assess NDPA registration and DPO obligations and document the decision | Internal compliance records | Legal / Privacy owner |
+| Review children's data collection and parental consent requirements before enabling youth forms or analytics; the notice alone does not establish parental consent | Public forms, analytics and separate LMS | Legal / Product |
+| Confirm provider agreements, transfer arrangements, retention schedules and request-handling procedures | Internal compliance records | Privacy owner |
+| Review terms and media permissions, including permissions for children pictured in content | /admin → Pages → Terms; internal rights records | Legal / Editorial |
+| Verify published captions, transcripts, alt text and WCAG 2.2 AA with manual keyboard and assistive-technology testing | Public website and CMS content | Editorial / QA |
+
+## Resolved engineering entries
+
+- Homepage copy is editable through the `homePage` CMS global. The older sections global remains hidden as a backup.
+- Pricing waitlist confirmations now mention the 25% offer and use a pricing-specific subject.

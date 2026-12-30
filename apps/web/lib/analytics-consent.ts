@@ -36,3 +36,9 @@ export function saveAnalyticsChoice(choice: AnalyticsChoice) {
     posthog.reset();
   }
 }
+
+/** Record optional events only after the visitor has opted in. */
+export function captureConsentEvent(event: string, properties?: Record<string, string>) {
+  if (readAnalyticsChoice() !== "granted" || !posthog.__loaded) return;
+  posthog.capture(event, properties);
+}

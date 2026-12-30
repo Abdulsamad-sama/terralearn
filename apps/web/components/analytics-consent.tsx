@@ -1,88 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { readAnalyticsChoice, saveAnalyticsChoice, type AnalyticsChoice } from "@/lib/analytics-consent";
 
-const BUTTON = "min-h-11 rounded-full border border-green px-5 text-sm font-bold text-green cursor-pointer";
-const PRIMARY_BUTTON = "min-h-11 rounded-full bg-green px-5 text-sm font-bold text-paper cursor-pointer";
+const BUTTON = "min-h-11 cursor-pointer rounded-full border border-green px-5 text-sm font-bold text-green";
 
-export function AnalyticsConsent() {
-  const pathname = usePathname();
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+export function AnalyticsConsent({ settings = false }: { settings?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState<AnalyticsChoice | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    let active = true;
-    queueMicrotask(() => {
-      if (active) setOpen(readAnalyticsChoice() === null);
-    });
+    const saved = readAnalyticsChoice();
+    setChoice(saved);
+    if (!settings && saved === null) setOpen(true);
+  }, [settings]);
+
+  useEffect(() => {
+    function syncChoice() {
+      setChoice(readAnalyticsChoice());
+    }
+    window.addEventListener("analytics-choice-changed", syncChoice);
+    window.addEventListener("storage", syncChoice);
     return () => {
-      active = false;
+      window.removeEventListener("analytics-choice-changed", syncChoice);
+      window.removeEventListener("storage", syncChoice);
     };
   }, []);
 
-  const isPrivacyPage = pathname === "/privacy";
-
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !isPrivacyPage) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [open, isPrivacyPage]);
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) element.showModal();
+    if (!open && element.open) element.close();
+  }, [open]);
 
-  function choose(choice: AnalyticsChoice) {
-    saveAnalyticsChoice(choice);
+  function choose(value: AnalyticsChoice) {
+    saveAnalyticsChoice(value);
+    setChoice(value);
+    window.dispatchEvent(new Event("analytics-choice-changed"));
     setOpen(false);
   }
 
-  const content = (
-    <>
-      <p className="mx-auto max-w-2xl text-sm">
-        We’d like to use analytics cookies to see which pages are useful. They stay off unless you accept.
-        If you are under 18, ask a parent or guardian first.{" "}
-        <Link href="/privacy" className="underline">Privacy Policy</Link>
-      </p>
-      <div className="mt-3 flex justify-center gap-3">
-        <button type="button" className={BUTTON} onClick={() => choose("denied")}>Decline</button>
-        <button type="button" className={PRIMARY_BUTTON} onClick={() => choose("granted")}>Accept</button>
-      </div>
-    </>
-  );
-
-  if (!open) {
-    return (
-      <p className="bg-paper py-2 text-center text-xs text-ink">
-        <button type="button" className="min-h-6 underline cursor-pointer" onClick={() => setOpen(true)}>
-          Cookie settings
-        </button>
-      </p>
-    );
-  }
-
-  if (isPrivacyPage) {
-    return (
-      <section
-        aria-label="Cookie notice"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-paper p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink shadow-lg"
-      >
-        {content}
-      </section>
-    );
-  }
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-label="Cookie notice"
-      onCancel={(e) => e.preventDefault()}
-      className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none overscroll-contain border-t border-line bg-paper p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink shadow-xl backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-ink/60"
-    >
-      {content}
-    </dialog>
+    <>
+      {settings && (
+        <div className="mx-auto max-w-2xl px-4 py-6 text-ink">
+          <h2 className="text-xl font-bold">Cookie settings</h2>
+          <p className="mt-2 text-sm">Analytics cookies are {choice === "granted" ? "enabled" : "disabled"}.</p>
+          <button type="button" className={`${BUTTON} mt-3`} onClick={() => setOpen(true)}>
+            Change cookie settings
+          </button>
+        </div>
+      )}
+      <dialog
+        ref={dialog}
+        aria-labelledby={settings ? "cookie-settings-title" : "cookie-notice-title"}
+        aria-describedby={settings ? "cookie-settings-description" : "cookie-notice-description"}
+        onCancel={(event) => {
+          if (!settings) event.preventDefault();
+          else setOpen(false);
+        }}
+        className="fixed inset-0 m-auto w-full max-w-lg rounded-2xl border border-line bg-paper p-6 text-ink backdrop:bg-black/65"
+      >
+        <h2 id={settings ? "cookie-settings-title" : "cookie-notice-title"} className="text-xl font-bold">
+          {settings ? "Cookie settings" : "Your cookie choice"}
+        </h2>
+        <p id={settings ? "cookie-settings-description" : "cookie-notice-description"} className="mt-3 text-sm">
+          We’d like to use analytics cookies to see which pages are useful. They stay off unless you accept.
+          If you are under 18, ask a parent or guardian first.{" "}
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="underline" onClick={() => {
+            if (settings) setOpen(false);
+          }}>Privacy Policy (opens in new tab)</Link>
+        </p>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <button type="button" className={BUTTON} onClick={() => choose("denied")}>Decline</button>
+          <button type="button" className={BUTTON} onClick={() => choose("granted")}>Accept</button>
+          {settings && <button type="button" className={BUTTON} onClick={() => setOpen(false)}>Close</button>}
+        </div>
+      </dialog>
+    </>
   );
 }

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { newsletterSchema, type NewsletterInput } from "@/features/conversion/schemas";
 import { subscribeToNewsletter } from "@/features/conversion/actions";
-import { usePostHog } from "posthog-js/react";
+import { captureConsentEvent } from "@/lib/analytics-consent";
 import { toast } from "sonner";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
@@ -23,7 +23,6 @@ export function NewsletterForm({
 }: NewsletterFormProps) {
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const posthog = usePostHog();
 
   const isFooter = source === "footer";
   const defaultLabel = isFooter ? "Join" : "Keep me posted";
@@ -51,7 +50,7 @@ export function NewsletterForm({
       if (result.ok) {
         setSuccess(true);
         reset();
-        posthog?.capture("newsletter_subscribed", { source });
+        captureConsentEvent("newsletter_subscribed", { source });
         toast.success("Thanks for subscribing!", {
           description: "We've sent a welcome email to your inbox.",
         });

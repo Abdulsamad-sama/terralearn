@@ -41,6 +41,15 @@ import { unsubscribeEmail } from "./preferences";
 const TEST_SECRET = "test-unsubscribe-secret-at-least-32-chars-long";
 const TEST_BASE = "https://terralearn.example";
 
+describe("waitlist confirmation", () => {
+  it("includes the pricing offer only for pricing signups", () => {
+    expect(waitlistEmail({ emailType: "pricing" })).toContain("25% off");
+    expect(waitlistEmail({ emailType: "launch" })).not.toContain("25% off");
+    expect(waitlistEmail({ emailType: "pricing", unsubscribeUrl: "https://example.com/unsubscribe" }))
+      .toContain("https://example.com/unsubscribe");
+  });
+});
+
 const NO_MEMBERSHIP: AudienceMembership = {
   isActiveSubscriber: false,
   isWaitlist: false,

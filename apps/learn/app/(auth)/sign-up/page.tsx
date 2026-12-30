@@ -24,7 +24,9 @@ function one(params: Params, key: string): string {
 
 /** Website buttons link here with ?type=parent|school|org to preselect the account type. */
 function readType(params: Params): AccountType | null {
-  return ACCOUNT_TYPES.find((t) => t === one(params, "type")) ?? null;
+  // CMS links copied with a trailing quote can encode it as %22.
+  const value = one(params, "type").trim().replace(/["']$/, "").trim();
+  return ACCOUNT_TYPES.find((t) => t === value) ?? null;
 }
 
 function readSchoolRole(params: Params): SchoolRole | null {

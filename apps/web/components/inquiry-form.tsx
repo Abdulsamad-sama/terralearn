@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { inquirySchema, type InquiryInput } from "@/features/conversion/schemas";
 import { submitInquiry } from "@/features/conversion/actions";
-import posthog from "posthog-js";
+import { captureConsentEvent } from "@/lib/analytics-consent";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,7 +48,7 @@ export function InquiryForm({
       reset();
 
       // Analytics tracking
-      posthog.capture("inquiry_submitted", { organization: data.organization });
+      captureConsentEvent("inquiry_submitted");
     } else {
       setError(result.error.message || "Something went wrong.");
     }

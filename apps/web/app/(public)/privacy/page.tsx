@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { notFound } from "next/navigation";
 import { constructMetadata } from "@/lib/seo";
 import { PageSectionRenderer } from "@/components/blocks/page-section-renderer";
@@ -32,6 +33,7 @@ export default async function PrivacyPolicyPage() {
         />
       )}
       <PageSectionRenderer sections={page.sections} />
+      <AnalyticsConsent settings />
     </>
   );
 }

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { waitlistSchema, type WaitlistInput } from "@/features/conversion/schemas";
 import { joinWaitlist } from "@/features/conversion/actions";
-import posthog from "posthog-js";
+import { captureConsentEvent } from "@/lib/analytics-consent";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ export function WaitlistForm({ heading = "Join the Waitlist" }: WaitlistFormProp
       reset();
 
       // PostHog analytics tracking (approved event name, no youth role data)
-      posthog.capture("waitlist_joined");
+      captureConsentEvent("waitlist_joined");
 
       toast.success("You're on the list! 🎉", {
         description: "We've sent a confirmation email to your inbox.",

@@ -87,7 +87,7 @@ export async function sendWaitlistConfirmation(
   const { unsubscribeUrl, headers } = tryUnsubscribeMeta(email, emailType);
   return sendEmail({
     to: email,
-    subject: "You're on the TerraLearn waitlist 🎉",
+    subject: emailType === "pricing" ? "Your TerraLearn pricing updates and 25% offer" : "You're on the TerraLearn waitlist 🎉",
     html: waitlistEmail({ name, unsubscribeUrl, emailType }),
     ...(headers ? { headers } : {}),
   });

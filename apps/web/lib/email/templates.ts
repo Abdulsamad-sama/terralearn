@@ -139,11 +139,14 @@ export interface WaitlistEmailParams {
 }
 export function waitlistEmail({ name, unsubscribeUrl, emailType = "launch" }: WaitlistEmailParams): string {
   const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
+  const confirmation = emailType === "pricing"
+    ? "Thanks for signing up for pricing updates. We’ll let you know before paid features start. You’ll also get 25% off when our next courses launch."
+    : "Thanks for joining the TerraLearn waitlist. We've received your request and will let you know when enrollment opens.";
   return layout(
     `
     ${h1("You're on the TerraLearn waitlist 🎉")}
     ${p(greeting)}
-    ${p("Thanks for joining the TerraLearn waitlist. We've received your request and will let you know when enrollment opens.")}
+    ${p(confirmation)}
     ${p("You don't need to do anything else for now. We'll keep you updated.")}
     ${button("Visit TerraLearn", APP_URL)}
     ${sign()}
