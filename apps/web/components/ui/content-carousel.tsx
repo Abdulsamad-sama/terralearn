@@ -38,23 +38,23 @@ export function ContentCarousel({
   const [api, setApi] = React.useState<CarouselApi>();
   const [current, setCurrent] = React.useState(0);
   const [count, setCount] = React.useState(0);
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
-
-  // Check for reduced motion preference
-  React.useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handler = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-
-    mediaQuery.addEventListener?.("change", handler);
-    return () => {
-      mediaQuery.removeEventListener?.("change", handler);
-    };
-  }, []);
+  const prefersReducedMotion = React.useSyncExternalStore(
+    (onChange) => {
+      if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return () => {};
+      }
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      mediaQuery.addEventListener?.("change", onChange);
+      return () => {
+        mediaQuery.removeEventListener?.("change", onChange);
+      };
+    },
+    () =>
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        : false,
+    () => false,
+  );
 
   // Configure Autoplay plugin
   const plugins = React.useMemo(() => {
@@ -72,22 +72,27 @@ export function ContentCarousel({
   // Update slide count and current index
   React.useEffect(() => {
     if (!api) return;
-
-    setCount(api.scrollSnapList().length);
-    setCurrent(api.selectedScrollSnap());
+    let active = true;
 
     const onSelect = () => {
       setCurrent(api.selectedScrollSnap());
     };
-
-    api.on("select", onSelect);
-    api.on("reInit", () => {
+    const onReInit = () => {
       setCount(api.scrollSnapList().length);
       setCurrent(api.selectedScrollSnap());
+    };
+
+    queueMicrotask(() => {
+      if (active) onReInit();
     });
 
+    api.on("select", onSelect);
+    api.on("reInit", onReInit);
+
     return () => {
+      active = false;
       api.off("select", onSelect);
+      api.off("reInit", onReInit);
     };
   }, [api]);
 

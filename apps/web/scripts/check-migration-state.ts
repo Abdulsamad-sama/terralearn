@@ -181,7 +181,16 @@ export async function checkMigrationState(migrationsDir?: string): Promise<{
   });
 
   try {
-    const { tableExists, rows } = await fetchMigrationRows(payload as any);
+    const db = payload.db as {
+      drizzle?: unknown;
+      execute?: (args: { drizzle?: unknown; raw: string }) => Promise<{ rows: unknown[] }>;
+    };
+    if (typeof db.execute !== "function") {
+      throw new Error("Payload database adapter does not expose execute().");
+    }
+    const { tableExists, rows } = await fetchMigrationRows({
+      db: { drizzle: db.drizzle, execute: db.execute.bind(db) },
+    });
     const classification = classifyMigrationState(files, rows);
     const report = formatReport(classification, tableExists, files.length);
     console.info(report);

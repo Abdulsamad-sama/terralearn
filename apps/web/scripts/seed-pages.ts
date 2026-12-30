@@ -493,8 +493,8 @@ void main()
   .catch((error: unknown) => {
     if (error && typeof error === "object") {
       console.error("Could not seed Payload pages.", error);
-      if ("data" in error) console.error("Error data:", JSON.stringify((error as any).data, null, 2));
-      if ("errors" in error) console.error("Errors:", JSON.stringify((error as any).errors, null, 2));
+      if ("data" in error) console.error("Error data:", JSON.stringify(error.data, null, 2));
+      if ("errors" in error) console.error("Errors:", JSON.stringify(error.errors, null, 2));
     } else {
       console.error("Could not seed Payload pages.", error);
     }

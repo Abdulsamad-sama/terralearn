@@ -3,7 +3,7 @@ import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadDotEnv } from "dotenv";
-import type { Payload } from "payload";
+import type { CollectionSlug, GlobalSlug, Payload } from "payload";
 import { getPayload } from "payload";
 
 dns.setDefaultResultOrder("ipv4first");
@@ -61,7 +61,7 @@ export async function backfillCollection(
 
   while (hasNextPage) {
     const result = await payload.find({
-      collection: collectionSlug as any,
+      collection: collectionSlug as CollectionSlug,
       draft: false,
       depth: 0,
       overrideAccess: true,
@@ -71,8 +71,9 @@ export async function backfillCollection(
 
     for (const doc of result.docs) {
       docsFound += 1;
+      const docFields: Record<string, unknown> = { ...doc };
       const countRes = await payload.countVersions({
-        collection: collectionSlug as any,
+        collection: collectionSlug as CollectionSlug,
         where: { parent: { equals: doc.id } },
         overrideAccess: true,
       });
@@ -86,14 +87,21 @@ export async function backfillCollection(
         } else {
           await payload.db.createVersion({
             autosave: false,
-            collectionSlug: collectionSlug as any,
-            createdAt: (doc.createdAt as string) || new Date().toISOString(),
+            collectionSlug: collectionSlug as CollectionSlug,
+            createdAt:
+              typeof docFields.createdAt === "string"
+                ? docFields.createdAt
+                : new Date().toISOString(),
             parent: doc.id,
             returning: false,
-            updatedAt: (doc.updatedAt as string) || new Date().toISOString(),
+            updatedAt:
+              typeof docFields.updatedAt === "string"
+                ? docFields.updatedAt
+                : new Date().toISOString(),
             versionData: {
               ...doc,
-              _status: ((doc as Record<string, unknown>)._status as string) || "published",
+              _status:
+                typeof docFields._status === "string" ? docFields._status : "published",
             },
           });
           versionsCreated += 1;
@@ -132,20 +140,20 @@ export async function backfillGlobal(
   }
 
   const globalDoc = await payload.findGlobal({
-    slug: globalSlug as any,
+    slug: globalSlug as GlobalSlug,
     depth: 0,
     draft: false,
     overrideAccess: true,
   });
 
+  const globalFields: Record<string, unknown> =
+    globalDoc && typeof globalDoc === "object" ? { ...globalDoc } : {};
   const hasDoc = Boolean(
-    globalDoc &&
-      typeof globalDoc === "object" &&
-      Object.keys(globalDoc).length > 0 &&
-      ((globalDoc as Record<string, unknown>).id != null ||
-        (globalDoc as Record<string, unknown>).createdAt != null ||
-        (globalDoc as Record<string, unknown>).globalType != null ||
-        (globalDoc as Record<string, unknown>).sections != null)
+    Object.keys(globalFields).length > 0 &&
+      (globalFields.id != null ||
+        globalFields.createdAt != null ||
+        globalFields.globalType != null ||
+        globalFields.sections != null)
   );
 
   if (!hasDoc) {
@@ -159,7 +167,7 @@ export async function backfillGlobal(
 
   const docsFound = 1;
   const countRes = await payload.countGlobalVersions({
-    global: globalSlug as any,
+    global: globalSlug as GlobalSlug,
     overrideAccess: true,
   });
 
@@ -177,14 +185,19 @@ export async function backfillGlobal(
     await payload.db.createGlobalVersion({
       autosave: false,
       createdAt:
-        ((globalDoc as Record<string, unknown>).createdAt as string) || new Date().toISOString(),
-      globalSlug: globalSlug as any,
+        typeof globalFields.createdAt === "string"
+          ? globalFields.createdAt
+          : new Date().toISOString(),
+      globalSlug: globalSlug as GlobalSlug,
       returning: false,
       updatedAt:
-        ((globalDoc as Record<string, unknown>).updatedAt as string) || new Date().toISOString(),
+        typeof globalFields.updatedAt === "string"
+          ? globalFields.updatedAt
+          : new Date().toISOString(),
       versionData: {
         ...globalDoc,
-        _status: ((globalDoc as Record<string, unknown>)._status as string) || "published",
+        _status:
+          typeof globalFields._status === "string" ? globalFields._status : "published",
       },
     });
 

@@ -187,25 +187,22 @@ export function MediaImage({
   const [asyncMedia, setAsyncMedia] = useState<Media | null>(null);
 
   useEffect(() => {
-    if (typeof value === "number") {
-      let active = true;
-      fetch(`/api/media/${value}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((doc) => {
-          if (active && doc && typeof doc.url === "string") {
-            setAsyncMedia(doc);
-          }
-        })
-        .catch(() => {});
-      return () => {
-        active = false;
-      };
-    } else {
-      setAsyncMedia(null);
-    }
+    if (typeof value !== "number") return;
+    let active = true;
+    fetch(`/api/media/${value}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((doc) => {
+        if (active && doc && typeof doc.url === "string") {
+          setAsyncMedia(doc);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [value]);
 
-  const image = populated(value) ?? asyncMedia;
+  const image = populated(value) ?? (typeof value === "number" && asyncMedia?.id === value ? asyncMedia : null);
   const src = mediaSrc(image?.url);
   if (!src) return null;
   return <Image src={src} alt={image?.altText ?? ""} fill sizes={sizes} className={className} />;
@@ -379,25 +376,22 @@ export function FeaturedVideoBlockView({
   const [asyncVideo, setAsyncVideo] = useState<Video | null>(null);
 
   useEffect(() => {
-    if (typeof video === "number") {
-      let active = true;
-      fetch(`/api/videos/${video}`)
-        .then((res) => (res.ok ? res.json() : null))
-        .then((doc) => {
-          if (active && doc && doc._status === "published") {
-            setAsyncVideo(doc);
-          }
-        })
-        .catch(() => {});
-      return () => {
-        active = false;
-      };
-    } else {
-      setAsyncVideo(null);
-    }
+    if (typeof video !== "number") return;
+    let active = true;
+    fetch(`/api/videos/${video}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((doc) => {
+        if (active && doc && doc._status === "published") {
+          setAsyncVideo(doc);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [video]);
 
-  const target = populated(video) ?? asyncVideo;
+  const target = populated(video) ?? (typeof video === "number" && asyncVideo?.id === video ? asyncVideo : null);
   if (!target || target._status !== "published") return null;
   const cover = populated(target.cover);
 

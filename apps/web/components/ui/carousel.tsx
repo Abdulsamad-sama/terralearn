@@ -91,10 +91,15 @@ export function Carousel({
 
   React.useEffect(() => {
     if (!api) return;
-    onSelect(api);
+    let active = true;
+    queueMicrotask(() => {
+      if (active) onSelect(api);
+    });
     api.on("reInit", onSelect);
     api.on("select", onSelect);
     return () => {
+      active = false;
+      api?.off("reInit", onSelect);
       api?.off("select", onSelect);
     };
   }, [api, onSelect]);
