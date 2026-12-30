@@ -1,7 +1,7 @@
 import { prisma } from "@terralearn/db";
 import { can, type LmsActor } from "@terralearn/auth";
 import { createClass, listClasses } from "./classes";
-import { addLearner, validateSchoolSetPassword } from "./learner-management";
+import { addLearner, assertGuardianConsent, validateSchoolSetPassword } from "./learner-management";
 
 import { MAX_CHUNK_SIZE, MAX_IMPORT_ROWS } from "./signup-options";
 
@@ -284,8 +284,10 @@ export async function commitImportChunk(args: {
   actor: LmsActor;
   rows: ParsedImportRow[];
   importKey: string;
+  guardianConsent: boolean;
   createMissingClasses?: boolean;
 }): Promise<CommitImportChunkResult> {
+  assertGuardianConsent(args.guardianConsent);
   const importKey = args.importKey.trim();
   if (!importKey) {
     throw new Error("importKey is required.");
@@ -356,6 +358,7 @@ export async function commitImportChunk(args: {
       actor: args.actor,
       classId: targetClass.id,
       displayName,
+      guardianConsent: args.guardianConsent,
       schoolSetPassword: row.password,
       importKey,
       importRowIndex: row.rowIndex,

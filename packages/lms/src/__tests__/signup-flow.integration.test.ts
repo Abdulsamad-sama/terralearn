@@ -26,7 +26,7 @@ describe.skipIf(!shouldRunIntegration)("sign-up flow against the database", () =
 
     const child = await addChildForParent({
       actor: await actorFor(parent.id),
-      displayName: "Ada Obi",
+      displayName: "Ada Obi", guardianConsent: true,
       classLevel: "Primary 3",
     });
     expect(child.learnerCode).toMatch(/^TL-/);
@@ -43,7 +43,7 @@ describe.skipIf(!shouldRunIntegration)("sign-up flow against the database", () =
     const teacher = await newUser("teacher");
     await onboardUser({ userId: teacher.id, role: "TEACHER" });
     await expect(
-      addChildForParent({ actor: await actorFor(teacher.id), displayName: "X", classLevel: "JSS 1" }),
+      addChildForParent({ actor: await actorFor(teacher.id), displayName: "X", guardianConsent: true, classLevel: "JSS 1" }),
     ).rejects.toThrow(/only parent/);
   });
 
@@ -72,6 +72,7 @@ describe.skipIf(!shouldRunIntegration)("sign-up flow against the database", () =
       actor: await actorFor(admin.id),
       rows: checked.rows,
       importKey: `test-${Date.now()}`,
+      guardianConsent: true,
       createMissingClasses: true,
     });
     expect(committed.createdCount).toBe(2);

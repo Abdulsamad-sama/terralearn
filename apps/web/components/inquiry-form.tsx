@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -133,6 +134,11 @@ export function InquiryForm({
           {error}
         </div>
       )}
+
+      <p className="mb-3 text-xs text-muted-text">
+        We use these details to reply to your inquiry.{" "}
+        <Link href="/privacy" className="underline">Privacy Policy</Link>
+      </p>
 
       <Button
         type="submit"

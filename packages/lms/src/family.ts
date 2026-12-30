@@ -28,6 +28,7 @@ export async function addChildForParent(args: {
   actor: LmsActor;
   displayName: string;
   classLevel: string;
+  guardianConsent: boolean;
 }): Promise<AddedChild> {
   requireParent(args.actor);
   const displayName = args.displayName.trim();
@@ -49,6 +50,7 @@ export async function addChildForParent(args: {
       displayName,
       passwordHash,
       createdByUserId: args.actor.id,
+      guardianConsent: args.guardianConsent,
       classLevel: args.classLevel,
     });
     await tx.parentLink.create({

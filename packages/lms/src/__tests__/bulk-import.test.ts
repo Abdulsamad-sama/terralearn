@@ -166,6 +166,7 @@ describe("bulk import CSV parsing & validation", () => {
         actor: schoolAdminActor,
         rows,
         importKey: "imp-oversize",
+        guardianConsent: true,
       }),
     ).rejects.toThrow(/cannot exceed 25/i);
   });
@@ -201,6 +202,7 @@ describe("bulk import CSV parsing & validation", () => {
     const res = await commitImportChunk({
       actor: schoolAdminActor,
       importKey: "import-key-1",
+      guardianConsent: true,
       rows: [
         { rowIndex: 1, firstName: "Ada", lastName: "Okafor", className: "Primary 4A" },
         { rowIndex: 2, firstName: "Chidi", lastName: "Eze", className: "Primary 4A" },
@@ -249,6 +251,7 @@ describe("bulk import CSV parsing & validation", () => {
     const res = await commitImportChunk({
       actor: independentTeacherActor,
       importKey: "import-key-create-class",
+      guardianConsent: true,
       createMissingClasses: true,
       rows: [{ rowIndex: 1, firstName: "Bola", lastName: "Ade", className: "New Class" }],
     });

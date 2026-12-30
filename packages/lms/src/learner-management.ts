@@ -7,6 +7,13 @@ import {
   learnerPlaceholderEmail,
   type LmsActor,
 } from "@terralearn/auth";
+import { GUARDIAN_CONSENT_VERSION } from "./signup-options";
+
+export function assertGuardianConsent(confirmed: boolean) {
+  if (confirmed !== true) {
+    throw new Error("Confirm that a parent or guardian has agreed before adding a learner.");
+  }
+}
 
 export interface ResetLearnerPasswordResult {
   learnerProfileId: string;
@@ -52,12 +59,14 @@ export async function createLearnerAccount(
     displayName: string;
     passwordHash: string;
     createdByUserId: string;
+    guardianConsent: boolean;
     classLevel?: string | null;
     interests?: readonly string[];
     importKey?: string | null;
     importRowIndex?: number | null;
   },
 ) {
+  assertGuardianConsent(args.guardianConsent);
   const learnerCode = await generateUniqueLearnerCode(async (code) => {
     const hit = await tx.learnerProfile.findUnique({
       where: { learnerCode: code },
@@ -93,6 +102,9 @@ export async function createLearnerAccount(
       learnerCode,
       displayName: args.displayName,
       createdByUserId: args.createdByUserId,
+      guardianConsentAt: new Date(),
+      guardianConsentByUserId: args.createdByUserId,
+      guardianConsentVersion: GUARDIAN_CONSENT_VERSION,
       classLevel: args.classLevel ?? null,
       interests: args.interests ? [...args.interests] : [],
       ...(args.importKey ? { importKey: args.importKey, importRowIndex: args.importRowIndex ?? null } : {}),
@@ -111,11 +123,13 @@ export async function addLearner(args: {
   actor: LmsActor;
   classId?: string | null;
   displayName: string;
+  guardianConsent: boolean;
   schoolSetPassword?: string | null;
   importKey?: string | null;
   importRowIndex?: number | null;
   classLevel?: string | null;
 }): Promise<AddLearnerResult> {
+  assertGuardianConsent(args.guardianConsent);
   const displayName = args.displayName.trim();
   if (!displayName) {
     throw new Error("Learner display name is required.");
@@ -169,6 +183,7 @@ export async function addLearner(args: {
       displayName,
       passwordHash,
       createdByUserId: args.actor.id,
+      guardianConsent: args.guardianConsent,
       classLevel: args.classLevel ?? null,
       importKey: args.importKey ?? null,
       importRowIndex: args.importRowIndex ?? null,

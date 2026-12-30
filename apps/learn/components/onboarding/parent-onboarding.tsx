@@ -55,6 +55,7 @@ export function ParentOnboarding({ startAt = "children" }: { startAt?: "children
   const [interests, setInterests] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const ready = drafts.filter((d) => d.name.trim() && d.classLevel);
   const firstName = (added[0]?.displayName ?? ready[0]?.name ?? "").trim() || "your child";
@@ -64,6 +65,7 @@ export function ParentOnboarding({ startAt = "children" }: { startAt?: "children
     setError("");
     const result = await addChildrenAction({
       children: ready.map((d) => ({ displayName: d.name.trim(), classLevel: d.classLevel || "Primary 1" })),
+      guardianConsent: true,
     });
     setBusy(false);
     if (!result.ok) return setError(result.message);
@@ -88,12 +90,13 @@ export function ParentOnboarding({ startAt = "children" }: { startAt?: "children
     return (
       <ObFrame step={1} total={3} mascot="damy" title="Who will be learning?" error={error} busy={busy}
         text="Add each child and their class. We’ll match lessons to what they learn at school."
-        canGo={ready.length > 0} onNext={saveChildren}>
+        canGo={consent && ready.length > 0} onNext={saveChildren}>
         <div className="kids">
           {drafts.map((d, i) => (
             <ChildFields key={i} child={d} index={i} onChange={(c) => setDrafts(drafts.map((x, j) => (j === i ? c : x)))} />
           ))}
         </div>
+        <label className="small"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> I am the parent or legal guardian of each child I add, and I agree to TerraLearn holding their details. <a href="https://terralearn.org/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></label>
         {drafts.length < MAX_CHILDREN_AT_SIGN_UP ? (
           <button type="button" className="add" onClick={() => setDrafts([...drafts, { name: "", classLevel: "" }])}>
             <PlusIcon /> Add another child

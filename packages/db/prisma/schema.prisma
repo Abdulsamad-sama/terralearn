@@ -235,6 +235,9 @@ model LearnerProfile {
   importRowIndex  Int?
   classLevel      String?
   interests       String[] @default([])
+  guardianConsentAt       DateTime?
+  guardianConsentByUserId String?
+  guardianConsentVersion  String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

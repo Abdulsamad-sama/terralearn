@@ -4,6 +4,9 @@
  * (via "@terralearn/lms/options").
  */
 
+/** Bump when the wording of the consent checkbox changes. */
+export const GUARDIAN_CONSENT_VERSION = "2026-12";
+
 export const ACCOUNT_TYPES = ["parent", "school", "org"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 

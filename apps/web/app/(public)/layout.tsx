@@ -2,6 +2,7 @@ import Script from "next/script";
 import { FrontendRootLayout } from "@/components/frontend-root-layout";
 import { constructMetadata } from "@/lib/seo";
 import { PageShell } from "@/components/site";
+import { AnalyticsConsent } from "@/components/analytics-consent";
 
 import { getSiteSettings } from "@/lib/settings";
 import { getNavigation } from "@/lib/repositories/navigation.repository";
@@ -65,6 +66,7 @@ export default async function PublicLayout({
       >
         {children}
       </PageShell>
+      <AnalyticsConsent />
     </FrontendRootLayout>
   );
 }

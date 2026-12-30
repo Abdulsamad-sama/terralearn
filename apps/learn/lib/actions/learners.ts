@@ -17,6 +17,7 @@ import { toActionError, validationError, type ActionResult } from "./types";
 const addLearnerSchema = z.object({
   classId: z.string().trim().min(1).nullable().optional(),
   displayName: z.string().trim().min(1, "Display name is required.").max(120),
+  guardianConsent: z.literal(true, { message: "Confirm that a parent or guardian has agreed." }),
   schoolSetPassword: z.string().min(1).max(128).nullable().optional(),
 });
 

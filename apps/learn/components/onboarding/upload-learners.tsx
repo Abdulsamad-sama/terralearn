@@ -54,6 +54,7 @@ export function UploadLearners({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   async function readFile(file: File | undefined) {
     if (!file) return;
@@ -88,7 +89,7 @@ export function UploadLearners({
     const done: PrintableCredentialItem[] = [];
     for (let i = 0; i < rows.length; i += MAX_CHUNK_SIZE) {
       setProgress(`Adding ${Math.min(i + MAX_CHUNK_SIZE, rows.length)} of ${rows.length}…`);
-      const result = await commitImportChunkAction({ importKey, rows: rows.slice(i, i + MAX_CHUNK_SIZE), createMissingClasses: true });
+      const result = await commitImportChunkAction({ importKey, rows: rows.slice(i, i + MAX_CHUNK_SIZE), createMissingClasses: true, guardianConsent: true });
       if (!result.ok) {
         setError(`${result.message} ${done.length} ${w.person} were added before this stopped.`);
         break;
@@ -144,7 +145,7 @@ export function UploadLearners({
     const fixes = checked.errors.slice(0, 8);
     return (
       <ObFrame step={step} total={total} mascot={kind === "school" ? "nini" : "taiwo"} title="Check your list" text={`From ${checked.fileName}`}
-        error={error} canGo={good.length > 0} busy={busy}
+        error={error} canGo={consent && good.length > 0} busy={busy}
         nextLabel={busy ? progress : `Add ${good.length.toLocaleString()} ${w.person}`} onNext={() => addEveryone(good)}>
         <div className="sum">
           <div><b>{checked.rows.length.toLocaleString()}</b><span>{w.person} found</span></div>
@@ -171,7 +172,8 @@ export function UploadLearners({
           </table>
         </div>
         <p className="small">Showing the first {Math.min(5, checked.rows.length)} rows.</p>
-        <div className="links"><button type="button" onClick={() => setChecked(null)}>Upload a different file</button></div>
+        <label className="small"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> A parent or guardian of every person on this list has agreed to TerraLearn holding their details. <a href="https://terralearn.org/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></label>
+        <div className="links"><button type="button" onClick={() => { setChecked(null); setConsent(false); }}>Upload a different file</button></div>
       </ObFrame>
     );
   }

@@ -117,6 +117,7 @@ const addChildrenSchema = z.object({
     .array(z.object({ displayName: name, classLevel: z.enum(CLASS_LEVELS) }))
     .min(1, "Add at least one child.")
     .max(MAX_CHILDREN_AT_SIGN_UP),
+  guardianConsent: z.literal(true, { message: "Confirm that a parent or guardian has agreed." }),
 });
 
 /** A parent adds one or more children; returns each child's log-in details once. */
@@ -128,7 +129,7 @@ export async function addChildrenAction(
   try {
     const added: AddedChild[] = [];
     for (const child of parsed.data.children) {
-      added.push(await addChildForParent({ actor: await requireLmsActor(), ...child }));
+      added.push(await addChildForParent({ actor: await requireLmsActor(), ...child, guardianConsent: parsed.data.guardianConsent }));
     }
     return { ok: true, data: added };
   } catch (err) {

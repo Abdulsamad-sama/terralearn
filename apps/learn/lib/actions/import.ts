@@ -28,6 +28,7 @@ const commitChunkSchema = z.object({
   importKey: z.string().trim().min(1, "importKey is required.").max(120),
   rows: z.array(importRowSchema).min(1).max(MAX_CHUNK_SIZE),
   createMissingClasses: z.boolean().optional(),
+  guardianConsent: z.literal(true, { message: "Confirm that a parent or guardian has agreed." }),
 });
 
 const printableCredentialsSchema = z.object({
@@ -74,6 +75,7 @@ export async function commitImportChunkAction(
       actor,
       rows: parsed.data.rows,
       importKey: parsed.data.importKey,
+      guardianConsent: parsed.data.guardianConsent,
       createMissingClasses: parsed.data.createMissingClasses,
     });
     return { ok: true, data };

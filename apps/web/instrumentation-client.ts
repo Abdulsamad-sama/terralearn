@@ -1,8 +1,6 @@
-import posthog from 'posthog-js';
+import { readAnalyticsChoice, startAnalytics } from "@/lib/analytics-consent";
 
-if (typeof window !== 'undefined') {
-  posthog.init(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
-      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
-      defaults: '2026-05-30'
-  });
+// Nothing is sent to PostHog until the visitor has accepted.
+if (typeof window !== "undefined" && readAnalyticsChoice() === "granted") {
+  startAnalytics();
 }

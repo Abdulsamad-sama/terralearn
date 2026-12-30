@@ -27,12 +27,17 @@ export function AddLearners({ classes, canUpload }: { classes: readonly { id: st
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    if (data.get("guardianConsent") !== "on") {
+      setError("Confirm that a parent or guardian has agreed.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
       const result = await addLearnerAction({
         displayName: `${data.get("firstName")} ${data.get("lastName")}`.trim(),
         classId: String(data.get("classId") ?? "") || null,
+        guardianConsent: true,
       });
       if (!result.ok) {
         setError(result.message);
@@ -74,6 +79,7 @@ export function AddLearners({ classes, canUpload }: { classes: readonly { id: st
                   </select>
                 </label>
               ) : null}
+              <label><input type="checkbox" name="guardianConsent" required /> A parent or guardian of this learner has agreed to TerraLearn holding their details. <a href="https://terralearn.org/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></label>
               {error ? <p role="alert">{error}</p> : null}
               <button type="submit" className="btn pri" disabled={busy}>{busy ? "Adding…" : "Add learner"}</button>
             </form>
