@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { joinWaitlistSimple } from "@/actions/conversion";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
@@ -62,6 +63,12 @@ export function NotifyForm({
           {state.message}
         </p>
       ) : null}
+      <p className="mt-3 text-xs text-tl-ink-3">
+        We&apos;ll send you launch updates, advance notice before paid features start, and pricing offers. Unsubscribe anytime.{" "}
+        <Link href="/privacy" className="underline hover:text-tl-ink">
+          Privacy Policy
+        </Link>
+      </p>
     </form>
   );
 }

@@ -7,6 +7,7 @@ import { newsletterSchema, type NewsletterInput } from "@/features/conversion/sc
 import { subscribeToNewsletter } from "@/features/conversion/actions";
 import { usePostHog } from "posthog-js/react";
 import { toast } from "sonner";
+import Link from "next/link";
 import { cn } from "@/lib/cn";
 
 export interface NewsletterFormProps {
@@ -150,11 +151,17 @@ export function NewsletterForm({
         </p>
       )}
 
-      {!isFooter && (
-        <small className="mt-3 block text-[9px] text-[#829080]">
-          No noise, just the occasional note from TerraLearn.
-        </small>
-      )}
+      <small
+        className={cn(
+          "mt-3 block text-[11px] leading-relaxed",
+          isFooter ? "text-[#aab9aa]" : "text-[#60756e]",
+        )}
+      >
+        We&apos;ll send you newsletter stories and occasional TerraLearn announcements. Unsubscribe anytime.{" "}
+        <Link href="/privacy" className="underline hover:opacity-80">
+          Privacy Policy
+        </Link>
+      </small>
     </form>
   );
 }

@@ -7,6 +7,7 @@ import { waitlistSchema, type WaitlistInput } from "@/features/conversion/schema
 import { joinWaitlist } from "@/features/conversion/actions";
 import posthog from "posthog-js";
 import { toast } from "sonner";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -121,6 +122,13 @@ export function WaitlistForm({ heading = "Join the Waitlist" }: WaitlistFormProp
       >
         Join the Waitlist
       </Button>
+
+      <p className="mt-3 text-xs text-muted-text leading-relaxed">
+        We&apos;ll email you launch updates when new programs and features open. Unsubscribe anytime.{" "}
+        <Link href="/privacy" className="underline hover:text-ink">
+          Privacy Policy
+        </Link>
+      </p>
     </form>
   );
 }

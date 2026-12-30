@@ -19,6 +19,7 @@ import * as migration_20261218_224523_faqs_page from './20261218_224523_faqs_pag
 import * as migration_20261218_230140_home_all_faqs_button from './20261218_230140_home_all_faqs_button';
 import * as migration_20261219_204200_pricing_page from './20261219_204200_pricing_page';
 import * as migration_20261221_153659_learning_library from './20261221_153659_learning_library';
+import * as migration_20261229_020100_email_broadcasts_and_preferences from './20261229_020100_email_broadcasts_and_preferences';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261221_153659_learning_library.up,
     down: migration_20261221_153659_learning_library.down,
-    name: '20261221_153659_learning_library'
+    name: '20261221_153659_learning_library',
+  },
+  {
+    up: migration_20261229_020100_email_broadcasts_and_preferences.up,
+    down: migration_20261229_020100_email_broadcasts_and_preferences.down,
+    name: '20261229_020100_email_broadcasts_and_preferences'
   },
 ];

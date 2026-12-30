@@ -1,5 +1,8 @@
 import { Resend } from "resend";
 
+/** Resend's documented batch limit per API call. */
+export const RESEND_BATCH_LIMIT = 100;
+
 /**
  * Reads a required environment variable.
  * Throws a clear error at runtime rather than silently sending broken emails.
@@ -20,9 +23,25 @@ export interface SendEmailOptions {
   replyTo?: string;
   subject: string;
   html: string;
+  headers?: Record<string, string>;
 }
 
-export async function sendEmail({ to, replyTo, subject, html }: SendEmailOptions) {
+export interface BatchEmailMessage {
+  to: string;
+  subject: string;
+  html: string;
+  headers?: Record<string, string>;
+  replyTo?: string;
+}
+
+export interface BatchEmailResult {
+  to: string;
+  status: "sent" | "failed";
+  resendId?: string;
+  error?: string;
+}
+
+export async function sendEmail({ to, replyTo, subject, html, headers }: SendEmailOptions) {
   if (!resend) {
     console.warn("[Email Mock] to:", to);
     console.warn("[Email Mock] subject:", subject);
@@ -33,6 +52,7 @@ export async function sendEmail({ to, replyTo, subject, html }: SendEmailOptions
     from: getRequiredEnv("EMAIL_FROM"),
     to,
     ...(replyTo ? { replyTo } : {}),
+    ...(headers ? { headers } : {}),
     subject,
     html,
   });
@@ -43,4 +63,52 @@ export async function sendEmail({ to, replyTo, subject, html }: SendEmailOptions
   }
 
   return { success: true, data };
+}
+
+/**
+ * Sends up to 100 individual emails via Resend's batch endpoint.
+ * Attachments are intentionally unsupported (Resend batch API limit).
+ */
+export async function sendEmailBatch(messages: BatchEmailMessage[]): Promise<BatchEmailResult[]> {
+  if (messages.length === 0) return [];
+  if (messages.length > RESEND_BATCH_LIMIT) {
+    throw new Error(`Batch exceeds Resend limit of ${RESEND_BATCH_LIMIT} emails per call.`);
+  }
+
+  if (!resend) {
+    console.warn("[Email Batch Mock] count:", messages.length);
+    return messages.map((msg, idx) => ({
+      to: msg.to,
+      status: "sent" as const,
+      resendId: `mock-${Date.now()}-${idx}`,
+    }));
+  }
+
+  const from = getRequiredEnv("EMAIL_FROM");
+  const payload = messages.map((msg) => ({
+    from,
+    to: msg.to,
+    subject: msg.subject,
+    html: msg.html,
+    ...(msg.replyTo ? { replyTo: msg.replyTo } : {}),
+    ...(msg.headers ? { headers: msg.headers } : {}),
+  }));
+
+  const { data, error } = await resend.batch.send(payload);
+  if (error) {
+    const errorMessage = error.message || "Resend batch send failed";
+    console.error("Failed to send email batch via Resend:", error);
+    return messages.map((msg) => ({
+      to: msg.to,
+      status: "failed" as const,
+      error: errorMessage,
+    }));
+  }
+
+  const ids = Array.isArray(data?.data) ? data.data : [];
+  return messages.map((msg, idx) => ({
+    to: msg.to,
+    status: "sent" as const,
+    resendId: ids[idx]?.id,
+  }));
 }

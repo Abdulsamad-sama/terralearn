@@ -1,12 +1,13 @@
 import type { CollectionConfig, Field, FieldAccess, GlobalConfig } from "payload";
 import type { Role } from "@/payload-types";
 
-export type PermissionAction = "read" | "create" | "update" | "delete" | "publish";
+export type PermissionAction = "read" | "create" | "update" | "delete" | "publish" | "send";
 
 export type PermissionResource = {
   label: string;
   slug: string;
   drafts: boolean;
+  sendable?: boolean;
   kind: "collection" | "global";
   audience: boolean;
 };
@@ -29,6 +30,9 @@ const PERMISSION_RESOURCE_CATALOG = [
   { slug: "subscribers", label: "Subscribers", drafts: false, audience: true },
   { slug: "inquiries", label: "Inquiries", drafts: false, audience: true },
   { slug: "waitlist", label: "Waitlist", drafts: false, audience: true },
+  { slug: "email-preferences", label: "Email Preferences", drafts: false, audience: true },
+  { slug: "broadcasts", label: "Broadcasts", drafts: false, sendable: true },
+  { slug: "broadcast-deliveries", label: "Broadcast Deliveries", drafts: false, audience: true },
   { slug: "home", label: "Home (old sections)", drafts: true, kind: "global" },
   { slug: "homePage", label: "Home", drafts: false, kind: "global" },
   { slug: "aboutPage", label: "About Us", drafts: false, kind: "global" },
@@ -80,10 +84,12 @@ export function buildPermissionResources(
     PERMISSION_RESOURCE_CATALOG.map((resource) => {
       const kind = "kind" in resource && resource.kind === "global" ? "global" : "collection";
       const audience = "audience" in resource && resource.audience === true;
+      const sendable = "sendable" in resource && resource.sendable === true;
       return [resource.slug, {
         label: resource.label,
         slug: resource.slug,
         drafts: resource.drafts,
+        ...(sendable ? { sendable: true } : {}),
         kind,
         audience,
       }];
@@ -97,6 +103,7 @@ export function buildPermissionResources(
       label: known?.label ?? getResourceLabel(collection),
       slug: collection.slug,
       drafts: hasDrafts(collection.versions),
+      ...(known?.sendable ? { sendable: true } : {}),
       kind: "collection",
       audience: known?.audience ?? false,
     });
@@ -147,6 +154,18 @@ export function permissionFields(resources: readonly PermissionResource[], updat
           },
         },
       },
+      {
+        name: "send",
+        type: "checkbox",
+        label: "Send",
+        defaultValue: false,
+        admin: {
+          condition: (_data, siblingData) => {
+            const resourceSlug = siblingData?.resource;
+            return typeof resourceSlug === "string" && resources.some((resource) => resource.slug === resourceSlug && resource.sendable === true);
+          },
+        },
+      },
     ],
   }];
 }
@@ -176,6 +195,7 @@ export function createDefaultPermissions(
       publish: role === "Admin"
         ? resource.drafts
         : (role === "Editor" && EDITOR_CAN_PUBLISH && isEditorContent && resource.drafts),
+      ...(resource.sendable ? { send: role === "Admin" } : {}),
     }];
   });
 }
@@ -193,7 +213,7 @@ export function validatePermissionData(
 ): string | true {
   if (!Array.isArray(value)) return "Permissions must be a list of resource rows.";
   const seenResources = new Set<string>();
-  const allowedActions = ["read", "create", "update", "delete", "publish"] as const;
+  const allowedActions = ["read", "create", "update", "delete", "publish", "send"] as const;
   for (const entry of value) {
     if (!isRecord(entry) || typeof entry.resource !== "string") return "Each permission row needs a resource.";
     const allowedFields = new Set<string>(["id", "resource", ...allowedActions]);
@@ -209,6 +229,9 @@ export function validatePermissionData(
       const enabled = entry[action];
       if (action === "publish" && enabled === true && !resource.drafts) {
         return `Publish permission is not available for ${resource.label}.`;
+      }
+      if (action === "send" && enabled === true && !resource.sendable) {
+        return `Send permission is not available for ${resource.label}.`;
       }
       if (enabled !== undefined && typeof enabled !== "boolean") {
         return `${resource.label} ${action} permission must be true or false.`;

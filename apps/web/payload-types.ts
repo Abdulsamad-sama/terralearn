@@ -83,6 +83,9 @@ export interface Config {
     subscribers: Subscriber;
     inquiries: Inquiry;
     waitlist: Waitlist;
+    'email-preferences': EmailPreference;
+    broadcasts: Broadcast;
+    'broadcast-deliveries': BroadcastDelivery;
     roles: Role;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -111,6 +114,9 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     waitlist: WaitlistSelect<false> | WaitlistSelect<true>;
+    'email-preferences': EmailPreferencesSelect<false> | EmailPreferencesSelect<true>;
+    broadcasts: BroadcastsSelect<false> | BroadcastsSelect<true>;
+    'broadcast-deliveries': BroadcastDeliveriesSelect<false> | BroadcastDeliveriesSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -222,9 +228,12 @@ export interface Role {
         resource:
           | 'aboutPage'
           | 'announcements'
+          | 'broadcast-deliveries'
+          | 'broadcasts'
           | 'campaigns'
           | 'categories'
           | 'courses'
+          | 'email-preferences'
           | 'events'
           | 'faq'
           | 'faqsPage'
@@ -249,6 +258,7 @@ export interface Role {
         update?: boolean | null;
         delete?: boolean | null;
         publish?: boolean | null;
+        send?: boolean | null;
         id?: string | null;
       }[]
     | null;
@@ -2368,6 +2378,100 @@ export interface Waitlist {
   createdAt: string;
 }
 /**
+ * One record per email address tracking opt-ins, opt-outs, and bounce/complaint suppressions. Updated automatically by sign-ups, unsubscribe links, and Resend webhooks.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-preferences".
+ */
+export interface EmailPreference {
+  id: number;
+  email: string;
+  newsletter: {
+    status: 'unset' | 'opted_in' | 'opted_out';
+    updatedAt?: string | null;
+    source?: string | null;
+  };
+  launch: {
+    status: 'unset' | 'opted_in' | 'opted_out';
+    updatedAt?: string | null;
+    source?: string | null;
+  };
+  pricing: {
+    status: 'unset' | 'opted_in' | 'opted_out';
+    updatedAt?: string | null;
+    source?: string | null;
+  };
+  announcements: {
+    status: 'unset' | 'opted_in' | 'opted_out';
+    updatedAt?: string | null;
+    source?: string | null;
+  };
+  unsubscribedAll?: boolean | null;
+  unsubscribedAllAt?: string | null;
+  unsubscribedAllSource?: string | null;
+  suppressed?: boolean | null;
+  suppressedReason?: ('bounced' | 'complained') | null;
+  suppressedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Send one-time email broadcasts to opted-in audiences. Draft and send permissions are separate.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcasts".
+ */
+export interface Broadcast {
+  id: number;
+  emailType: 'newsletter' | 'launch' | 'pricing' | 'announcements';
+  subject: string;
+  /**
+   * Short line shown next to the subject in most email inboxes.
+   */
+  previewText?: string | null;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  status: 'draft' | 'sending' | 'sent' | 'partly_failed' | 'cancelled';
+  recipientCount?: number | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  skippedCount?: number | null;
+  sender?: (number | null) | User;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcast-deliveries".
+ */
+export interface BroadcastDelivery {
+  id: number;
+  broadcast: number | Broadcast;
+  email: string;
+  status: 'sent' | 'failed' | 'skipped';
+  resendId?: string | null;
+  error?: string | null;
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -2454,6 +2558,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'waitlist';
         value: number | Waitlist;
+      } | null)
+    | ({
+        relationTo: 'email-preferences';
+        value: number | EmailPreference;
+      } | null)
+    | ({
+        relationTo: 'broadcasts';
+        value: number | Broadcast;
+      } | null)
+    | ({
+        relationTo: 'broadcast-deliveries';
+        value: number | BroadcastDelivery;
       } | null)
     | ({
         relationTo: 'roles';
@@ -3939,6 +4055,84 @@ export interface WaitlistSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "email-preferences_select".
+ */
+export interface EmailPreferencesSelect<T extends boolean = true> {
+  email?: T;
+  newsletter?:
+    | T
+    | {
+        status?: T;
+        updatedAt?: T;
+        source?: T;
+      };
+  launch?:
+    | T
+    | {
+        status?: T;
+        updatedAt?: T;
+        source?: T;
+      };
+  pricing?:
+    | T
+    | {
+        status?: T;
+        updatedAt?: T;
+        source?: T;
+      };
+  announcements?:
+    | T
+    | {
+        status?: T;
+        updatedAt?: T;
+        source?: T;
+      };
+  unsubscribedAll?: T;
+  unsubscribedAllAt?: T;
+  unsubscribedAllSource?: T;
+  suppressed?: T;
+  suppressedReason?: T;
+  suppressedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcasts_select".
+ */
+export interface BroadcastsSelect<T extends boolean = true> {
+  emailType?: T;
+  subject?: T;
+  previewText?: T;
+  body?: T;
+  status?: T;
+  recipientCount?: T;
+  sentCount?: T;
+  failedCount?: T;
+  skippedCount?: T;
+  sender?: T;
+  startedAt?: T;
+  completedAt?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "broadcast-deliveries_select".
+ */
+export interface BroadcastDeliveriesSelect<T extends boolean = true> {
+  broadcast?: T;
+  email?: T;
+  status?: T;
+  resendId?: T;
+  error?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "roles_select".
  */
 export interface RolesSelect<T extends boolean = true> {
@@ -3954,6 +4148,7 @@ export interface RolesSelect<T extends boolean = true> {
         update?: T;
         delete?: T;
         publish?: T;
+        send?: T;
         id?: T;
       };
   updatedAt?: T;

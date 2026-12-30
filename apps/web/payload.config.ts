@@ -29,6 +29,8 @@ import { Users } from "@/components/payload/collections/users";
 import { Videos } from "@/components/payload/collections/videos";
 import { CollectionDefinitions } from "@/components/payload/collections/programs";
 import { AudienceCollections } from "@/components/payload/collections/audience";
+import { EmailPreferences } from "@/components/payload/collections/email-preferences";
+import { Broadcasts, BroadcastDeliveries } from "@/components/payload/collections/broadcasts";
 import { Home } from "@/components/payload/globals/home";
 import { HomePage } from "@/components/payload/globals/home-page";
 import { AboutPage } from "@/components/payload/globals/about-page";
@@ -43,7 +45,7 @@ import { Footer } from "@/components/payload/globals/footer";
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const phaseFourCollections = [
   Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
-  ...CollectionDefinitions, ...AudienceCollections,
+  ...CollectionDefinitions, ...AudienceCollections, EmailPreferences, Broadcasts, BroadcastDeliveries,
 ];
 const phaseFourGlobals = [Home, HomePage, AboutPage, SchoolsPage, FaqsPage, PricingPage, LibraryPage, SiteSettings, Navigation, Footer];
 const permissionResources = buildPermissionResources(phaseFourCollections, phaseFourGlobals);

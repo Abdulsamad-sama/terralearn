@@ -7,8 +7,8 @@ import {
 
 // ── Email hooks — each wraps send in its own try/catch so email failure never fails the signup ──
 
-const sendNewsletterConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation }) => {
-  if (operation !== "create") return doc;
+const sendNewsletterConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation, context }) => {
+  if (operation !== "create" && context.sendResubscribeEmail !== true) return doc;
   try {
     await sendNewsletterConfirmation(doc.email as string);
   } catch (err) {
@@ -17,10 +17,14 @@ const sendNewsletterConfirmationHook: CollectionAfterChangeHook = async ({ doc, 
   return doc;
 };
 
-const sendWaitlistConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation }) => {
-  if (operation !== "create") return doc;
+const sendWaitlistConfirmationHook: CollectionAfterChangeHook = async ({ doc, operation, context }) => {
+  if (operation !== "create" && context.sendResubscribeEmail !== true) return doc;
   try {
-    await sendWaitlistConfirmation(doc.email as string, (doc.name as string | undefined) ?? "there");
+    await sendWaitlistConfirmation(
+      doc.email as string,
+      (doc.name as string | undefined) ?? "there",
+      { source: typeof doc.source === "string" ? doc.source : undefined },
+    );
   } catch (err) {
     console.error("[waitlist] Failed to send waitlist confirmation email:", err);
   }

@@ -99,5 +99,7 @@ export const env = {
     return `https://${accountId}.r2.cloudflarestorage.com`;
   },
   get RESEND_API_KEY()             { return requireEnv("RESEND_API_KEY"); },
+  get RESEND_WEBHOOK_SECRET()      { return requireEnv("RESEND_WEBHOOK_SECRET"); },
+  get UNSUBSCRIBE_SECRET()         { return process.env.UNSUBSCRIBE_SECRET?.trim() || requireSecret("PAYLOAD_SECRET"); },
   get EMAIL_FROM()                 { return requireEnv("EMAIL_FROM"); },
 } as const;

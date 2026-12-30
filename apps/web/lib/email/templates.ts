@@ -1,17 +1,43 @@
+import { escapeHtml } from "./lexical-to-html";
+import { EMAIL_TYPE_LABELS, type EmailType } from "./types";
+
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://terralearn.org";
 const CURRENT_YEAR = new Date().getFullYear();
+
+interface LayoutOptions {
+  previewText?: string;
+  unsubscribeUrl?: string;
+  emailType?: EmailType;
+}
 
 /**
  * Shared outer shell — every TerraLearn email uses this wrapper.
  * Inner content is injected via `body`.
+ * Unsubscribe footer is rendered ONLY when `unsubscribeUrl` is passed
+ * (broadcasts, newsletter welcome, and waitlist confirmation — never account emails).
  */
-function layout(body: string): string {
+function layout(body: string, options?: LayoutOptions): string {
+  const preheader = options?.previewText?.trim()
+    ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(options.previewText.trim())}</div>`
+    : "";
+
+  const unsubscribeFooter = options?.unsubscribeUrl
+    ? `<p style="text-align:center;color:#7b8580;font-size:12px;line-height:1.5;margin-top:16px;">
+        You are receiving this because you signed up for ${
+          options.emailType ? escapeHtml(EMAIL_TYPE_LABELS[options.emailType]) : "TerraLearn updates"
+        }.<br />
+        <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#31584b;text-decoration:underline;">Unsubscribe or manage email preferences</a>
+      </p>`
+    : "";
+
   return `
 <div style="margin:0;padding:0;background:#f6f8f7;font-family:Arial,Helvetica,sans-serif;color:#17211d;">
+  ${preheader}
   <div style="max-width:600px;margin:0 auto;padding:40px 20px;">
     <div style="background:#ffffff;border-radius:12px;padding:40px 32px;">
       ${body}
     </div>
+    ${unsubscribeFooter}
     <p style="text-align:center;color:#7b8580;font-size:12px;margin-top:24px;">
       &copy; ${CURRENT_YEAR} TerraLearn. All rights reserved.
     </p>
@@ -53,32 +79,62 @@ function sign(): string {
 // Templates
 // ---------------------------------------------------------------------------
 
+export interface BroadcastEmailParams {
+  subject: string;
+  previewText?: string | null;
+  bodyHtml: string;
+  unsubscribeUrl: string;
+  emailType: EmailType;
+}
+
+export function broadcastEmail({
+  previewText,
+  bodyHtml,
+  unsubscribeUrl,
+  emailType,
+}: BroadcastEmailParams): string {
+  return layout(bodyHtml, {
+    previewText: previewText ?? undefined,
+    unsubscribeUrl,
+    emailType,
+  });
+}
+
 export interface WaitlistEmailParams {
   name?: string;
+  unsubscribeUrl?: string;
+  emailType?: EmailType;
 }
-export function waitlistEmail({ name }: WaitlistEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
-  return layout(`
+export function waitlistEmail({ name, unsubscribeUrl, emailType = "launch" }: WaitlistEmailParams): string {
+  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
+  return layout(
+    `
     ${h1("You're on the TerraLearn waitlist 🎉")}
     ${p(greeting)}
     ${p("Thanks for joining the TerraLearn waitlist. We've received your request and will let you know when enrollment opens.")}
     ${p("You don't need to do anything else for now. We'll keep you updated.")}
     ${button("Visit TerraLearn", APP_URL)}
     ${sign()}
-  `);
+  `,
+    unsubscribeUrl ? { unsubscribeUrl, emailType } : undefined,
+  );
 }
 
 export interface NewsletterEmailParams {
-  email: string;
+  email?: string;
+  unsubscribeUrl?: string;
 }
-export function newsletterEmail(): string {
-  return layout(`
+export function newsletterEmail(params?: NewsletterEmailParams): string {
+  return layout(
+    `
     ${h1("Welcome to TerraLearn 👋")}
     ${p("Thanks for subscribing to the TerraLearn newsletter. We share new stories, updates, and ways to get involved.")}
     ${p("You'll hear from us when we publish something new.")}
     ${button("Visit TerraLearn", APP_URL)}
     ${sign()}
-  `);
+  `,
+    params?.unsubscribeUrl ? { unsubscribeUrl: params.unsubscribeUrl, emailType: "newsletter" } : undefined,
+  );
 }
 
 export interface VerificationEmailParams {
@@ -86,7 +142,7 @@ export interface VerificationEmailParams {
   verificationUrl: string;
 }
 export function verificationEmail({ name, verificationUrl }: VerificationEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
+  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
   return layout(`
     ${h1("Verify your email address")}
     ${p(greeting)}
@@ -101,7 +157,7 @@ export interface WelcomeEmailParams {
   name?: string;
 }
 export function welcomeEmail({ name }: WelcomeEmailParams): string {
-  const heading = name?.trim() ? `Welcome to TerraLearn, ${name} 👋` : "Welcome to TerraLearn 👋";
+  const heading = name?.trim() ? `Welcome to TerraLearn, ${escapeHtml(name.trim())} 👋` : "Welcome to TerraLearn 👋";
   return layout(`
     ${h1(heading)}
     ${p("Your TerraLearn account is ready.")}
@@ -116,11 +172,11 @@ export interface LoginEmailParams {
   loginTime: string;
 }
 export function loginEmail({ name, loginTime }: LoginEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
+  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
   return layout(`
     ${h1("New login to your account")}
     ${p(greeting)}
-    ${p(`We noticed a new login to your TerraLearn account on ${loginTime}.`)}
+    ${p(`We noticed a new login to your TerraLearn account on ${escapeHtml(loginTime)}.`)}
     ${p("If this was you, you don't need to do anything. If you didn't log in recently, please secure your account by resetting your password immediately.")}
     ${button("Go to your dashboard", `${APP_URL}/dashboard`)}
     ${sign()}
@@ -132,7 +188,7 @@ export interface PasswordResetEmailParams {
   resetUrl: string;
 }
 export function passwordResetEmail({ name, resetUrl }: PasswordResetEmailParams): string {
-  const greeting = name?.trim() ? `Hi ${name},` : "Hi there,";
+  const greeting = name?.trim() ? `Hi ${escapeHtml(name.trim())},` : "Hi there,";
   return layout(`
     ${h1("Reset your password")}
     ${p(greeting)}
@@ -143,8 +199,6 @@ export function passwordResetEmail({ name, resetUrl }: PasswordResetEmailParams)
   `);
 }
 
-
-
 export interface InquiryNotificationParams {
   name: string;
   email: string;
@@ -154,10 +208,10 @@ export interface InquiryNotificationParams {
 export function inquiryNotificationEmail({ name, email, organization, message }: InquiryNotificationParams): string {
   return layout(`
     <h2 style="margin:0 0 24px;font-size:22px;">New Partner Inquiry</h2>
-    <p style="font-size:16px;line-height:1.7;"><strong>Name:</strong> ${name}</p>
-    <p style="font-size:16px;line-height:1.7;"><strong>Email:</strong> ${email}</p>
-    <p style="font-size:16px;line-height:1.7;"><strong>Organization:</strong> ${organization}</p>
+    <p style="font-size:16px;line-height:1.7;"><strong>Name:</strong> ${escapeHtml(name)}</p>
+    <p style="font-size:16px;line-height:1.7;"><strong>Email:</strong> ${escapeHtml(email)}</p>
+    <p style="font-size:16px;line-height:1.7;"><strong>Organization:</strong> ${escapeHtml(organization)}</p>
     <hr style="border:none;border-top:1px solid #e5ebe8;margin:24px 0;" />
-    <p style="font-size:16px;line-height:1.7;white-space:pre-wrap;">${message}</p>
+    <p style="font-size:16px;line-height:1.7;white-space:pre-wrap;">${escapeHtml(message)}</p>
   `);
 }
