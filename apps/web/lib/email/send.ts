@@ -41,6 +41,14 @@ export interface BatchEmailResult {
   error?: string;
 }
 
+export class ResendRateLimitError extends Error {
+  readonly statusCode = 429;
+  constructor(message = "Resend's sending limit was reached. Press Send again later to continue.") {
+    super(message);
+    this.name = "ResendRateLimitError";
+  }
+}
+
 export async function sendEmail({ to, replyTo, subject, html, headers }: SendEmailOptions) {
   if (!resend) {
     console.warn("[Email Mock] to:", to);
@@ -96,6 +104,9 @@ export async function sendEmailBatch(messages: BatchEmailMessage[]): Promise<Bat
 
   const { data, error } = await resend.batch.send(payload);
   if (error) {
+    if ("statusCode" in error && error.statusCode === 429) {
+      throw new ResendRateLimitError();
+    }
     const errorMessage = error.message || "Resend batch send failed";
     console.error("Failed to send email batch via Resend:", error);
     return messages.map((msg) => ({

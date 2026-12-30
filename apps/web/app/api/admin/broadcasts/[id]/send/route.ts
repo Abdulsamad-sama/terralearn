@@ -3,6 +3,8 @@ import config from "@/payload.config";
 import { canRequest } from "@/components/payload/access/role-access";
 import { cancelBroadcast, sendBroadcastBatch } from "@/lib/email/broadcast-sender";
 
+import { ResendRateLimitError } from "@/lib/email/send";
+
 export const maxDuration = 60;
 
 export async function POST(
@@ -37,6 +39,9 @@ export async function POST(
     const summary = await sendBroadcastBatch(payload, broadcastId, user.id);
     return Response.json({ ok: true, ...summary });
   } catch (err) {
+    if (err instanceof ResendRateLimitError) {
+      return Response.json({ ok: false, error: err.message }, { status: 429 });
+    }
     const message = err instanceof Error ? err.message : "Could not send broadcast.";
     const status = message.includes("already been sent") || message.includes("cancelled") ? 409 : 500;
     return Response.json({ ok: false, error: message }, { status });

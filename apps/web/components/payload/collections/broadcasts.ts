@@ -59,6 +59,20 @@ export const Broadcasts: CollectionConfig = {
   },
   hooks: {
     beforeChange: [enforceBroadcastImmutability],
+    beforeDelete: [
+      async ({ id, req }) => {
+        const doc = await req.payload.findByID({
+          collection: "broadcasts",
+          id,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        });
+        if (doc.status !== "draft") {
+          throw new APIError("Sent or active broadcasts are kept as a record and cannot be deleted.", 409);
+        }
+      },
+    ],
   },
   fields: [
     {

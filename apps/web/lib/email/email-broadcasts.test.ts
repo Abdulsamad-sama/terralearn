@@ -372,11 +372,13 @@ describe("resend webhook signature verification", () => {
       }),
     } as unknown as Payload;
 
-    await handleResendWebhookEvent(payload, { type: "email.bounced", data: { to: ["bounce@example.com"] } });
+    await handleResendWebhookEvent(payload, { type: "email.bounced", data: { to: ["bounce@example.com"], bounce: { type: "Permanent" } } });
+    await handleResendWebhookEvent(payload, { type: "email.bounced", data: { to: ["soft@example.com"], bounce: { type: "Transient" } } });
     await handleResendWebhookEvent(payload, { type: "email.complained", data: { to: ["spam@example.com"] } });
 
     expect(prefs.get("bounce@example.com")?.suppressed).toBe(true);
     expect(prefs.get("bounce@example.com")?.suppressedReason).toBe("bounced");
+    expect(prefs.get("soft@example.com")).toBeUndefined();
     expect(prefs.get("spam@example.com")?.suppressed).toBe(true);
     expect(prefs.get("spam@example.com")?.suppressedReason).toBe("complained");
   });

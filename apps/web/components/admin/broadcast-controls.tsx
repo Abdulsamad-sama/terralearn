@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useDocumentInfo } from "@payloadcms/ui";
+import { useDocumentInfo, useFormModified } from "@payloadcms/ui";
 import { EMAIL_TYPE_LABELS, isEmailType } from "@/lib/email/types";
 
 interface PreviewPayload {
@@ -28,6 +28,7 @@ interface SendResponse {
 
 export function BroadcastControls() {
   const { id } = useDocumentInfo();
+  const modified = useFormModified();
   const [info, setInfo] = useState<PreviewPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -201,7 +202,7 @@ export function BroadcastControls() {
             type="button"
             className="btn btn--style-secondary btn--size-small"
             onClick={() => void handleSendTest()}
-            disabled={!info || testing || sending}
+            disabled={!info || testing || sending || modified}
           >
             {testing ? "Sending test…" : "Send test to myself"}
           </button>
@@ -210,7 +211,7 @@ export function BroadcastControls() {
               type="button"
               className="btn btn--style-primary btn--size-small"
               onClick={() => setShowConfirm(true)}
-              disabled={sending || info.recipientCount === 0}
+              disabled={sending || info.recipientCount === 0 || modified}
             >
               Send broadcast
             </button>
@@ -237,6 +238,12 @@ export function BroadcastControls() {
           ) : null}
         </div>
       </div>
+
+      {modified && info?.status === "draft" ? (
+        <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--theme-warning-700)", fontWeight: 600 }}>
+          Save your changes before testing or sending.
+        </p>
+      ) : null}
 
       {isSent ? (
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--theme-success-700)", fontWeight: 600 }}>

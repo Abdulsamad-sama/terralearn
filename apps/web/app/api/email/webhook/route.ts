@@ -7,6 +7,7 @@ interface ResendWebhookEvent {
   type?: string;
   data?: {
     to?: string | string[];
+    bounce?: { type?: string };
   };
 }
 
@@ -63,12 +64,13 @@ export async function handleResendWebhookEvent(
   payload: Awaited<ReturnType<typeof getPayload>>,
   event: ResendWebhookEvent,
 ): Promise<void> {
-  const reason =
-    event.type === "email.bounced"
-      ? "bounced"
-      : event.type === "email.complained"
-        ? "complained"
-        : null;
+  const isPermanentBounce =
+    event.type === "email.bounced" && event.data?.bounce?.type !== "Transient";
+  const reason = isPermanentBounce
+    ? "bounced"
+    : event.type === "email.complained"
+      ? "complained"
+      : null;
 
   if (!reason) return;
 

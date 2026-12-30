@@ -44,7 +44,7 @@ type PayloadAdminNavProps = Pick<ServerProps, "user"> & {
   visibleEntities?: VisibleEntities;
 };
 
-const AUDIENCE_SLUGS = new Set(["subscribers", "inquiries", "waitlist"]);
+const AUDIENCE_SLUGS = new Set(["subscribers", "inquiries", "waitlist", "broadcasts", "email-preferences"]);
 const SETTINGS_SLUGS = new Set(["users", "roles", "audit-logs"]);
 
 const SLUG_ICONS: Record<string, LucideIcon> = {
@@ -61,6 +61,8 @@ const SLUG_ICONS: Record<string, LucideIcon> = {
   subscribers: Mail,
   inquiries: FileText,
   waitlist: Users,
+  broadcasts: Mail,
+  "email-preferences": Settings,
   home: Home,
   homePage: Home,
   aboutPage: Info,
