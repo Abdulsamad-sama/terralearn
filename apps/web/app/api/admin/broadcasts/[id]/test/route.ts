@@ -1,7 +1,7 @@
 import { getPayload, type PayloadRequest } from "payload";
 import config from "@/payload.config";
 import { canRequest } from "@/components/payload/access/role-access";
-import { isEmailType } from "@/lib/email/types";
+import { isBroadcastType } from "@/lib/email/types";
 import { sendEmail } from "@/lib/email/send";
 import { renderBroadcastForRecipient } from "@/lib/email/broadcast-sender";
 
@@ -29,11 +29,11 @@ export async function POST(
   const broadcast = await payload.findByID({
     collection: "broadcasts",
     id: broadcastId,
-    depth: 0,
+    depth: 1,
     overrideAccess: true,
   }).catch(() => null);
   if (!broadcast) return Response.json({ error: "Broadcast not found." }, { status: 404 });
-  if (!isEmailType(broadcast.emailType)) {
+  if (!isBroadcastType(broadcast.emailType)) {
     return Response.json({ error: "Invalid email type." }, { status: 400 });
   }
 
@@ -43,6 +43,10 @@ export async function POST(
     subject: broadcast.subject,
     previewText: broadcast.previewText,
     body: broadcast.body,
+    topBanner: broadcast.topBanner,
+    topBannerLink: broadcast.topBannerLink,
+    bottomBanner: broadcast.bottomBanner,
+    bottomBannerLink: broadcast.bottomBannerLink,
   });
 
   const result = await sendEmail({

@@ -423,6 +423,10 @@ export interface Category {
  */
 export interface Page {
   id: number;
+  /**
+   * Publishing a change to Privacy or Terms emails everyone. Tick this for typo fixes.
+   */
+  skipPolicyEmail?: boolean | null;
   title: string;
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -2423,12 +2427,14 @@ export interface EmailPreference {
  */
 export interface Broadcast {
   id: number;
-  emailType: 'newsletter' | 'launch' | 'pricing' | 'announcements';
+  emailType: 'newsletter' | 'launch' | 'pricing' | 'announcements' | 'policy';
   subject: string;
   /**
    * Short line shown next to the subject in most email inboxes.
    */
   previewText?: string | null;
+  topBanner?: (number | null) | Media;
+  topBannerLink?: string | null;
   body: {
     root: {
       type: string;
@@ -2444,6 +2450,8 @@ export interface Broadcast {
     };
     [k: string]: unknown;
   };
+  bottomBanner?: (number | null) | Media;
+  bottomBannerLink?: string | null;
   status: 'draft' | 'sending' | 'sent' | 'partly_failed' | 'cancelled';
   recipientCount?: number | null;
   sentCount?: number | null;
@@ -2733,6 +2741,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  skipPolicyEmail?: T;
   title?: T;
   generateSlug?: T;
   slug?: T;
@@ -4104,7 +4113,11 @@ export interface BroadcastsSelect<T extends boolean = true> {
   emailType?: T;
   subject?: T;
   previewText?: T;
+  topBanner?: T;
+  topBannerLink?: T;
   body?: T;
+  bottomBanner?: T;
+  bottomBannerLink?: T;
   status?: T;
   recipientCount?: T;
   sentCount?: T;

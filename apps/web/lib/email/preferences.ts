@@ -1,12 +1,15 @@
 import type { Payload } from "payload";
 import {
+  EMAIL_TYPES,
   buildResubscribePreferencePatch,
   isEligibleForEmailType,
   normalizeEmail,
   type AudienceMembership,
+  type BroadcastType,
   type EmailPreferenceRecord,
   type EmailType,
 } from "./types";
+import { accountEmails } from "./internal";
 
 function toPreferenceRecord(doc: unknown): EmailPreferenceRecord | null {
   if (!doc || typeof doc !== "object") return null;
@@ -177,13 +180,139 @@ async function fetchAllDocs(
 }
 
 /**
+ * Returns a boolean map of each EmailType for preference management UIs
+ * (e.g., /unsubscribe?manage=1 and apps/learn /profile).
+ */
+export async function getPreferenceFlags(
+  payload: Payload,
+  rawEmail: string,
+): Promise<Record<EmailType, boolean>> {
+  const email = normalizeEmail(rawEmail);
+  const [pref, subs, waitlist] = await Promise.all([
+    getEmailPreference(payload, email),
+    payload.find({
+      collection: "subscribers",
+      where: { email: { equals: email } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "waitlist",
+      where: { email: { equals: email } },
+      depth: 0,
+      limit: 1,
+      overrideAccess: true,
+    }),
+  ]);
+
+  const sub = subs.docs[0];
+  const wl = waitlist.docs[0];
+  const membership: AudienceMembership = {
+    isActiveSubscriber: sub?.status === "ACTIVE",
+    isWaitlist: Boolean(wl),
+    isPricingWaitlist: wl?.source === "pricing",
+  };
+
+  return Object.fromEntries(
+    EMAIL_TYPES.map((type) => [type, isEligibleForEmailType(type, pref, membership)]),
+  ) as Record<EmailType, boolean>;
+}
+
+/**
+ * Saves the ticked email types from a preference management UI.
+ * If none are selected, unsubscribes from all broadcast lists.
+ */
+export async function savePreferences(
+  payload: Payload,
+  rawEmail: string,
+  wanted: readonly string[],
+  source = "manage_preferences",
+): Promise<void> {
+  const email = normalizeEmail(rawEmail);
+  const nowIso = new Date().toISOString();
+  const wantedSet = new Set(wanted);
+  const onTypes = EMAIL_TYPES.filter((type) => wantedSet.has(type));
+
+  if (onTypes.length === 0) {
+    await unsubscribeEmail(payload, email, "all", undefined, source);
+    return;
+  }
+
+  const patch: Omit<Partial<EmailPreferenceRecord>, "id" | "email"> = {
+    unsubscribedAll: false,
+    unsubscribedAllAt: null,
+    unsubscribedAllSource: null,
+  };
+  for (const type of EMAIL_TYPES) {
+    patch[type] = {
+      status: wantedSet.has(type) ? "opted_in" : "opted_out",
+      updatedAt: nowIso,
+      source,
+    };
+  }
+  await upsertEmailPreference(payload, email, patch);
+
+  const subs = await payload.find({
+    collection: "subscribers",
+    where: { email: { equals: email } },
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+  });
+  const sub = subs.docs[0];
+  if (sub) {
+    const nextStatus = wantedSet.has("newsletter") ? "ACTIVE" : "UNSUBSCRIBED";
+    if (sub.status !== nextStatus) {
+      await payload.update({
+        collection: "subscribers",
+        id: sub.id,
+        data: {
+          status: nextStatus,
+          ...(nextStatus === "UNSUBSCRIBED" ? { unsubscribedAt: nowIso } : { unsubscribedAt: null }),
+        },
+        overrideAccess: true,
+      });
+    }
+  }
+}
+
+/**
  * Computes the current eligible recipient emails for a given broadcast type.
  * Always re-evaluates `email-preferences` (opt-outs, unsubscribedAll, suppressed).
+ * For `policy` notices, adult account holders from apps/learn are always included,
+ * plus active subscribers and waitlist entries who have not unsubscribed from all or been suppressed.
  */
 export async function getEligibleRecipients(
   payload: Payload,
-  type: EmailType,
+  type: BroadcastType,
 ): Promise<string[]> {
+  if (type === "policy") {
+    const [accounts, subscribers, waitlist, preferences] = await Promise.all([
+      accountEmails(),
+      fetchAllDocs(payload, "subscribers"),
+      fetchAllDocs(payload, "waitlist"),
+      fetchAllDocs(payload, "email-preferences"),
+    ]);
+
+    const prefByEmail = new Map<string, EmailPreferenceRecord>();
+    for (const raw of preferences) {
+      const pref = toPreferenceRecord(raw);
+      if (pref) prefByEmail.set(normalizeEmail(pref.email), pref);
+    }
+
+    const eligible = new Set<string>(accounts.map(normalizeEmail).filter(Boolean));
+    for (const doc of [...subscribers, ...waitlist]) {
+      if (typeof doc.email !== "string") continue;
+      if ("status" in doc && doc.status !== "ACTIVE") continue;
+      const email = normalizeEmail(doc.email);
+      const pref = prefByEmail.get(email);
+      if (pref?.suppressed === true || pref?.unsubscribedAll === true) continue;
+      eligible.add(email);
+    }
+    return [...eligible].sort();
+  }
+
   const [subscribers, waitlist, preferences] = await Promise.all([
     fetchAllDocs(payload, "subscribers"),
     fetchAllDocs(payload, "waitlist"),

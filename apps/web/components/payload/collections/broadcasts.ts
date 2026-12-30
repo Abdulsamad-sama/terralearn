@@ -1,4 +1,5 @@
 import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from "payload";
+import { FixedToolbarFeature, lexicalEditor } from "@payloadcms/richtext-lexical";
 import { EMAIL_TYPES, EMAIL_TYPE_LABELS } from "@/lib/email/types";
 
 const LOCKED_STATUSES = new Set(["sent", "sending", "partly_failed"]);
@@ -90,17 +91,15 @@ export const Broadcasts: CollectionConfig = {
       type: "select",
       required: true,
       defaultValue: "newsletter",
-      options: EMAIL_TYPES.map((value) => ({
-        label: EMAIL_TYPE_LABELS[value],
-        value,
-      })),
+      options: [
+        ...EMAIL_TYPES.map((value) => ({
+          label: EMAIL_TYPE_LABELS[value],
+          value,
+        })),
+        { label: "Policy update (everyone)", value: "policy" },
+      ],
     },
-    {
-      name: "subject",
-      type: "text",
-      required: true,
-      maxLength: 200,
-    },
+    { name: "subject", type: "text", required: true, maxLength: 200 },
     {
       name: "previewText",
       label: "Preview text",
@@ -111,9 +110,40 @@ export const Broadcasts: CollectionConfig = {
       },
     },
     {
+      name: "topBanner",
+      label: "Top banner image",
+      type: "upload",
+      relationTo: "media",
+      filterOptions: { mimeType: { contains: "image" } },
+    },
+    {
+      name: "topBannerLink",
+      label: "Top banner link (optional)",
+      type: "text",
+      validate: (value: unknown) =>
+        !value || /^https?:\/\//i.test(String(value)) || "Start the link with https://",
+    },
+    {
       name: "body",
       type: "richText",
       required: true,
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature()],
+      }),
+    },
+    {
+      name: "bottomBanner",
+      label: "Bottom banner image",
+      type: "upload",
+      relationTo: "media",
+      filterOptions: { mimeType: { contains: "image" } },
+    },
+    {
+      name: "bottomBannerLink",
+      label: "Bottom banner link (optional)",
+      type: "text",
+      validate: (value: unknown) =>
+        !value || /^https?:\/\//i.test(String(value)) || "Start the link with https://",
     },
     {
       name: "status",

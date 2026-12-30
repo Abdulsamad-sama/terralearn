@@ -7,11 +7,14 @@ import {
   type AudienceMembership,
 } from "./types";
 import {
+  buildManagePreferencesUrl,
   buildUnsubscribeHeaders,
   buildUnsubscribeUrl,
   createUnsubscribeToken,
   verifyUnsubscribeToken,
 } from "./unsubscribe";
+import { absolutizeEmailHtml, renderBannerHtml } from "./html";
+import { hasSecret } from "./internal";
 import {
   broadcastEmail,
   loginEmail,
@@ -22,7 +25,7 @@ import {
   welcomeEmail,
 } from "./templates";
 import { lexicalToEmailHtml } from "./lexical-to-html";
-import { sendBroadcastBatch } from "./broadcast-sender";
+import { renderBroadcastForRecipient, sendBroadcastBatch } from "./broadcast-sender";
 import { enforceBroadcastImmutability } from "@/components/payload/collections/broadcasts";
 import {
   buildPermissionResources,
@@ -381,5 +384,55 @@ describe("resend webhook signature verification", () => {
     expect(prefs.get("soft@example.com")).toBeUndefined();
     expect(prefs.get("spam@example.com")?.suppressed).toBe(true);
     expect(prefs.get("spam@example.com")?.suppressedReason).toBe("complained");
+  });
+});
+
+describe("policy notices, banners, and manage=1 links", () => {
+  it("renders policy broadcasts with manage link and Privacy Policy, without unsubscribe link or headers", () => {
+    const rendered = renderBroadcastForRecipient({
+      email: "parent@example.com",
+      emailType: "policy",
+      subject: "We've updated our Privacy Policy",
+      previewText: "Our Privacy Policy has changed.",
+      body: {
+        root: {
+          type: "root",
+          children: [{ type: "paragraph", children: [{ type: "text", text: "Please read." }] }],
+        },
+      },
+      topBanner: { url: "/api/media/file/banner.png", altText: "Banner" },
+      topBannerLink: "https://terralearn.example/about",
+      baseUrl: TEST_BASE,
+      secret: TEST_SECRET,
+    });
+
+    expect(rendered.headers).toBeUndefined();
+    expect(rendered.html).toContain(`${TEST_BASE}/privacy`);
+    expect(rendered.html).toContain("Manage email settings");
+    expect(rendered.html).toContain("manage=1");
+    expect(rendered.html).not.toContain(">Unsubscribe<");
+    expect(rendered.html).toContain(`${TEST_BASE}/api/media/file/banner.png`);
+  });
+
+  it("absolutizes relative image/link URLs and validates banner links", () => {
+    const html = absolutizeEmailHtml('<p><img src="/api/media/file/a.png" alt="A"><a href="/about">About</a></p>');
+    expect(html).toContain('/api/media/file/a.png"');
+    expect(html).toContain("max-width:100%;height:auto;");
+    expect(renderBannerHtml({ url: "/a.png", altText: "A" }, "javascript:alert(1)")).not.toContain("javascript:");
+  });
+
+  it("builds manage=1 URLs and verifies bearer secrets with timingSafeEqual", () => {
+    const manage = buildManagePreferencesUrl("a@example.com", "newsletter", { baseUrl: TEST_BASE, secret: TEST_SECRET });
+    expect(manage).toContain("&manage=1");
+
+    const okReq = new Request("https://terralearn.example/api/cron/broadcasts", {
+      headers: { authorization: "Bearer secret-123" },
+    });
+    const badReq = new Request("https://terralearn.example/api/cron/broadcasts", {
+      headers: { authorization: "Bearer wrong" },
+    });
+    expect(hasSecret(okReq, "secret-123")).toBe(true);
+    expect(hasSecret(badReq, "secret-123")).toBe(false);
+    expect(hasSecret(okReq, undefined)).toBe(false);
   });
 });

@@ -1,34 +1,53 @@
 import { escapeHtml } from "./lexical-to-html";
-import { EMAIL_TYPE_LABELS, type EmailType } from "./types";
+import { EMAIL_TYPE_LABELS, type BroadcastType, type EmailType } from "./types";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://terralearn.org";
 const CURRENT_YEAR = new Date().getFullYear();
 
 interface LayoutOptions {
   previewText?: string;
-  unsubscribeUrl?: string;
-  emailType?: EmailType;
+  unsubscribeUrl?: string | null;
+  manageUrl?: string;
+  siteUrl?: string;
+  reason?: string;
+  emailType?: BroadcastType;
 }
 
 /**
  * Shared outer shell — every TerraLearn email uses this wrapper.
  * Inner content is injected via `body`.
- * Unsubscribe footer is rendered ONLY when `unsubscribeUrl` is passed
- * (broadcasts, newsletter welcome, and waitlist confirmation — never account emails).
+ * Unsubscribe/manage footer is rendered ONLY when `unsubscribeUrl` or `manageUrl`
+ * is passed (broadcasts, newsletter welcome, and waitlist confirmation — never account emails).
  */
 function layout(body: string, options?: LayoutOptions): string {
   const preheader = options?.previewText?.trim()
     ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">${escapeHtml(options.previewText.trim())}</div>`
     : "";
 
-  const unsubscribeFooter = options?.unsubscribeUrl
-    ? `<p style="text-align:center;color:#7b8580;font-size:12px;line-height:1.5;margin-top:16px;">
-        You are receiving this because you signed up for ${
-          options.emailType ? escapeHtml(EMAIL_TYPE_LABELS[options.emailType]) : "TerraLearn updates"
-        }.<br />
-        <a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#31584b;text-decoration:underline;">Unsubscribe or manage email preferences</a>
+  const links: string[] = [];
+  if (options?.siteUrl) {
+    links.push(`<a href="${escapeHtml(options.siteUrl)}/privacy" style="color:#5f6b66;text-decoration:underline;">Privacy Policy</a>`);
+  }
+  if (options?.manageUrl) {
+    links.push(`<a href="${escapeHtml(options.manageUrl)}" style="color:#5f6b66;text-decoration:underline;">Manage email settings</a>`);
+  }
+  if (options?.unsubscribeUrl) {
+    links.push(`<a href="${escapeHtml(options.unsubscribeUrl)}" style="color:#31584b;text-decoration:underline;">Unsubscribe</a>`);
+  }
+
+  const reasonText =
+    options?.reason ??
+    (options?.emailType
+      ? `You are receiving this because you signed up for ${EMAIL_TYPE_LABELS[options.emailType]}.`
+      : "You are receiving this from TerraLearn.");
+
+  const footerLinks =
+    links.length > 0
+      ? `<p style="text-align:center;color:#7b8580;font-size:12px;line-height:1.5;margin-top:16px;">
+        ${escapeHtml(reasonText)}<br />
+        ${links.join(" &nbsp;|&nbsp; ")}
       </p>`
-    : "";
+      : "";
 
   return `
 <div style="margin:0;padding:0;background:#f6f8f7;font-family:Arial,Helvetica,sans-serif;color:#17211d;">
@@ -37,7 +56,7 @@ function layout(body: string, options?: LayoutOptions): string {
     <div style="background:#ffffff;border-radius:12px;padding:40px 32px;">
       ${body}
     </div>
-    ${unsubscribeFooter}
+    ${footerLinks}
     <p style="text-align:center;color:#7b8580;font-size:12px;margin-top:24px;">
       &copy; ${CURRENT_YEAR} TerraLearn. All rights reserved.
     </p>
@@ -83,19 +102,32 @@ export interface BroadcastEmailParams {
   subject: string;
   previewText?: string | null;
   bodyHtml: string;
-  unsubscribeUrl: string;
-  emailType: EmailType;
+  topBannerHtml?: string;
+  bottomBannerHtml?: string;
+  unsubscribeUrl?: string | null;
+  manageUrl?: string;
+  siteUrl?: string;
+  reason?: string;
+  emailType: BroadcastType;
 }
 
 export function broadcastEmail({
   previewText,
   bodyHtml,
+  topBannerHtml = "",
+  bottomBannerHtml = "",
   unsubscribeUrl,
+  manageUrl,
+  siteUrl,
+  reason,
   emailType,
 }: BroadcastEmailParams): string {
-  return layout(bodyHtml, {
+  return layout(`${topBannerHtml}${bodyHtml}${bottomBannerHtml}`, {
     previewText: previewText ?? undefined,
     unsubscribeUrl,
+    manageUrl,
+    siteUrl,
+    reason,
     emailType,
   });
 }

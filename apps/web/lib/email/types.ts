@@ -7,11 +7,15 @@
 export const EMAIL_TYPES = ["newsletter", "launch", "pricing", "announcements"] as const;
 export type EmailType = (typeof EMAIL_TYPES)[number];
 
-export const EMAIL_TYPE_LABELS: Record<EmailType, string> = {
+/** Policy notices are service messages: they are not a list anyone joins or leaves. */
+export type BroadcastType = EmailType | "policy";
+
+export const EMAIL_TYPE_LABELS: Record<BroadcastType, string> = {
   newsletter: "Newsletter",
   launch: "Launch updates",
   pricing: "Offers and pricing",
   announcements: "Announcements",
+  policy: "Policy update",
 };
 
 export const EMAIL_TYPE_DESCRIPTIONS: Record<EmailType, string> = {
@@ -23,6 +27,10 @@ export const EMAIL_TYPE_DESCRIPTIONS: Record<EmailType, string> = {
 
 export function isEmailType(value: unknown): value is EmailType {
   return typeof value === "string" && (EMAIL_TYPES as readonly string[]).includes(value);
+}
+
+export function isBroadcastType(value: unknown): value is BroadcastType {
+  return value === "policy" || isEmailType(value);
 }
 
 export type PreferenceStatus = "unset" | "opted_in" | "opted_out";

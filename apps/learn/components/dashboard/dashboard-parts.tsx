@@ -16,6 +16,7 @@ export function AppHeader({ name }: { name: string }) {
       <Logo />
       <nav aria-label="Main">
         <Link href="/dashboard" className="on" aria-current="page">Home</Link>
+        <Link href="/profile">Profile</Link>
       </nav>
       <div className="me">
         <span>{name}</span>

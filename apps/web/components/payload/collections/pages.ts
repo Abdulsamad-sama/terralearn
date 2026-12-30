@@ -1,4 +1,5 @@
 import { APIError, slugField, type CollectionBeforeChangeHook, type CollectionBeforeValidateHook, type CollectionConfig } from "payload";
+import { detectPolicyChange, sendPolicyNotice } from "@/lib/email/policy";
 import { env } from "@/lib/env";
 import { slugify as slugifyText } from "@/lib/validations/slug";
 import { uniqueCopySlug, validatePageSlugValue, hasRenderablePageHeading } from "@/components/payload/collections/page-validation";
@@ -98,10 +99,22 @@ export const Pages: CollectionConfig = {
   },
   versions: { drafts: { autosave: false, validate: true } },
   hooks: {
-    beforeChange: [requirePageHeading],
+    beforeChange: [requirePageHeading, detectPolicyChange],
+    afterChange: [sendPolicyNotice],
     beforeValidate: [validatePageSlug],
   },
   fields: [
+    {
+      name: "skipPolicyEmail",
+      label: "Minor edit: do not email anyone",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description: "Publishing a change to Privacy or Terms emails everyone. Tick this for typo fixes.",
+        condition: (data) => data?.slug === "privacy" || data?.slug === "terms",
+      },
+    },
     { name: "title", type: "text", required: true, maxLength: 120, admin: { placeholder: "e.g. About TerraLearn" } },
     slugField({
       position: "main",

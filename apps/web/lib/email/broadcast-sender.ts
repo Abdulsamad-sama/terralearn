@@ -1,10 +1,11 @@
 import type { Payload } from "payload";
+import { absolutizeEmailHtml, renderBannerHtml, siteUrl } from "./html";
 import { lexicalToEmailHtml } from "./lexical-to-html";
 import { getEligibleRecipients } from "./preferences";
 import { RESEND_BATCH_LIMIT, sendEmailBatch, type BatchEmailResult } from "./send";
 import { broadcastEmail } from "./templates";
-import { isEmailType, normalizeEmail, type EmailType } from "./types";
-import { buildUnsubscribeHeaders, buildUnsubscribeUrl } from "./unsubscribe";
+import { EMAIL_TYPE_LABELS, isBroadcastType, normalizeEmail, type BroadcastType } from "./types";
+import { buildManagePreferencesUrl, buildUnsubscribeHeaders, buildUnsubscribeUrl } from "./unsubscribe";
 
 export interface BroadcastBatchSummary {
   status: "draft" | "sending" | "sent" | "partly_failed" | "cancelled";
@@ -19,13 +20,13 @@ export interface BroadcastBatchSummary {
 }
 
 export interface BroadcastSenderDeps {
-  getRecipients?: (payload: Payload, type: EmailType) => Promise<string[]>;
+  getRecipients?: (payload: Payload, type: BroadcastType) => Promise<string[]>;
   sendBatch?: typeof sendEmailBatch;
   batchSize?: number;
 }
 
-function getEmailTypeOrThrow(raw: unknown): EmailType {
-  if (!isEmailType(raw)) {
+function getBroadcastTypeOrThrow(raw: unknown): BroadcastType {
+  if (!isBroadcastType(raw)) {
     throw new Error(`Invalid broadcast email type: ${String(raw)}`);
   }
   return raw;
@@ -60,31 +61,58 @@ async function loadExistingDeliveries(
 
 export function renderBroadcastForRecipient(args: {
   email: string;
-  emailType: EmailType;
+  emailType: BroadcastType;
   subject: string;
   previewText?: string | null;
   body: unknown;
+  topBanner?: unknown;
+  topBannerLink?: string | null;
+  bottomBanner?: unknown;
+  bottomBannerLink?: string | null;
   baseUrl?: string;
   secret?: string;
-}): { html: string; headers: Record<string, string> } {
-  const bodyHtml = lexicalToEmailHtml(args.body);
-  const unsubscribeUrl = buildUnsubscribeUrl(args.email, args.emailType, {
-    baseUrl: args.baseUrl,
-    secret: args.secret,
-  });
-  const headers = buildUnsubscribeHeaders(args.email, args.emailType, {
-    baseUrl: args.baseUrl,
-    secret: args.secret,
-  });
+}): { html: string; headers?: Record<string, string> } {
+  const bodyHtml = absolutizeEmailHtml(lexicalToEmailHtml(args.body), args.baseUrl);
+  const topBannerHtml = renderBannerHtml(args.topBanner, args.topBannerLink, args.baseUrl);
+  const bottomBannerHtml = renderBannerHtml(args.bottomBanner, args.bottomBannerLink, args.baseUrl);
+  const unsubscribeUrl =
+    args.emailType === "policy"
+      ? null
+      : buildUnsubscribeUrl(args.email, args.emailType, {
+          baseUrl: args.baseUrl,
+          secret: args.secret,
+        });
+  const manageUrl = buildManagePreferencesUrl(
+    args.email,
+    args.emailType === "policy" ? "newsletter" : args.emailType,
+    { baseUrl: args.baseUrl, secret: args.secret },
+  );
+  const headers =
+    args.emailType === "policy"
+      ? undefined
+      : buildUnsubscribeHeaders(args.email, args.emailType, {
+          baseUrl: args.baseUrl,
+          secret: args.secret,
+        });
+  const reason =
+    args.emailType === "policy"
+      ? "You are receiving this notice because you have an account with TerraLearn or signed up for our emails."
+      : `You are receiving this because you signed up for TerraLearn ${EMAIL_TYPE_LABELS[args.emailType].toLowerCase()}.`;
+
   return {
     html: broadcastEmail({
       subject: args.subject,
       previewText: args.previewText,
       bodyHtml,
+      topBannerHtml,
+      bottomBannerHtml,
       unsubscribeUrl,
+      manageUrl,
+      siteUrl: args.baseUrl ?? siteUrl(),
+      reason,
       emailType: args.emailType,
     }),
-    headers,
+    ...(headers ? { headers } : {}),
   };
 }
 
@@ -107,7 +135,7 @@ export async function sendBroadcastBatch(
   const broadcast = await payload.findByID({
     collection: "broadcasts",
     id: broadcastId,
-    depth: 0,
+    depth: 1,
     overrideAccess: true,
   });
 
@@ -118,7 +146,7 @@ export async function sendBroadcastBatch(
     throw new Error("This broadcast was cancelled and cannot be sent.");
   }
 
-  const emailType = getEmailTypeOrThrow(broadcast.emailType);
+  const emailType = getBroadcastTypeOrThrow(broadcast.emailType);
   const getRecipients = deps?.getRecipients ?? getEligibleRecipients;
   const sendBatch = deps?.sendBatch ?? sendEmailBatch;
   const batchSize = Math.min(Math.max(1, deps?.batchSize ?? RESEND_BATCH_LIMIT), RESEND_BATCH_LIMIT);
@@ -166,12 +194,16 @@ export async function sendBroadcastBatch(
       subject: broadcast.subject,
       previewText: broadcast.previewText,
       body: broadcast.body,
+      topBanner: broadcast.topBanner,
+      topBannerLink: broadcast.topBannerLink,
+      bottomBanner: broadcast.bottomBanner,
+      bottomBannerLink: broadcast.bottomBannerLink,
     });
     return {
       to: email,
       subject: broadcast.subject,
       html: rendered.html,
-      headers: rendered.headers,
+      ...(rendered.headers ? { headers: rendered.headers } : {}),
     };
   });
 

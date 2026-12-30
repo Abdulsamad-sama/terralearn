@@ -87,11 +87,19 @@ export function verifyUnsubscribeToken(
 export function buildUnsubscribeUrl(
   email: string,
   type: EmailType,
-  options?: { baseUrl?: string; secret?: string },
+  options?: { baseUrl?: string; secret?: string; manage?: boolean },
 ): string {
   const token = createUnsubscribeToken(email, type, options?.secret);
   const baseUrl = getBaseUrl(options?.baseUrl);
-  return `${baseUrl}/unsubscribe?token=${encodeURIComponent(token)}`;
+  return `${baseUrl}/unsubscribe?token=${encodeURIComponent(token)}${options?.manage ? "&manage=1" : ""}`;
+}
+
+export function buildManagePreferencesUrl(
+  email: string,
+  type: EmailType,
+  options?: { baseUrl?: string; secret?: string },
+): string {
+  return buildUnsubscribeUrl(email, type, { ...options, manage: true });
 }
 
 /**
