@@ -52555,6 +52555,13 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
+        },
+        "organisation_optional": {
+          "name": "organisation_optional",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         }
       },
       "indexes": {
@@ -70305,6 +70312,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "6a0306bc-b752-4539-be88-23c122686753",
+  "id": "c1b13b8a-e553-495a-a92f-5e11300e11d8",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

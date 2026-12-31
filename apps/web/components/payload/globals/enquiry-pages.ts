@@ -76,7 +76,19 @@ function demoQuestions({ form }: EnquiryPageContent): Field[] {
 function partnerQuestions({ form }: EnquiryPageContent): Field[] {
   return [
     line("interestsLabel", "First question", form.interestsLabel, 60),
-    choices("interests", "Its choices", form.interests, `People can choose any number. ${DRAG}`),
+    {
+      name: "interests",
+      label: "Its choices",
+      type: "array",
+      labels: { singular: "Choice", plural: "Choices" },
+      maxRows: 10,
+      admin: { description: `People can choose any number. ${DRAG}` },
+      defaultValue: () => form.interests.map(({ label, nameBox }) => ({ label, organisationOptional: nameBox === "optional" })),
+      fields: [
+        { name: "label", label: "Text", type: "text", required: true, maxLength: 40 },
+        { name: "organisationOptional", label: "People who pick this can leave out their organisation", type: "checkbox", defaultValue: false },
+      ],
+    },
     line("whoLabel", "Type of organisation: label", form.whoLabel, 60),
     choices("who", "Type of organisation: choices", form.who.map((choice) => choice.label), DRAG),
   ];

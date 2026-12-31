@@ -7915,6 +7915,7 @@ export interface PartnerPage {
     interests?:
       | {
           label: string;
+          organisationOptional?: boolean | null;
           id?: string | null;
         }[]
       | null;
@@ -10087,6 +10088,7 @@ export interface PartnerPageSelect<T extends boolean = true> {
           | T
           | {
               label?: T;
+              organisationOptional?: T;
               id?: T;
             };
         whoLabel?: T;

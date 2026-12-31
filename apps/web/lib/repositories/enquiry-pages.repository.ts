@@ -75,13 +75,14 @@ export function mapPartnerPage(doc: PartnerPage): EnquiryPageContent {
   const d = DEFAULT_PARTNER;
   if (!doc.updatedAt) return d;
   const page = mapShared(doc, d);
+  const optional = new Set((doc.form?.interests ?? []).flatMap((row) => (row.organisationOptional ? [row.label.trim()] : [])));
   return {
     ...page,
     form: {
       ...page.form,
       who: labels(doc.form?.who).map((label) => ({ label, nameBox: "required" })),
       interestsLabel: or(doc.form?.interestsLabel, d.form.interestsLabel),
-      interests: labels(doc.form?.interests),
+      interests: labels(doc.form?.interests).map((label) => ({ label, nameBox: optional.has(label) ? "optional" : "required" })),
     },
   };
 }
