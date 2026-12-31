@@ -60,7 +60,7 @@ function Choices({
         {label}
         {note ? <span className="ml-1.5 font-semibold text-tl-ink-2">{note}</span> : null}
       </legend>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-2">
         {options.map((option, index) => (
           <label key={option} className="cursor-pointer">
             <input
@@ -115,7 +115,7 @@ export function EnquiryForm({
   submit,
 }: {
   form: EnquiryFormContent;
-  whatsApp?: WhatsAppContent;
+  whatsApp: WhatsAppContent;
   submit: (values: EnquiryValues) => Promise<EnquiryResult>;
 }) {
   const [values, setValues] = useState(EMPTY);
@@ -124,12 +124,14 @@ export function EnquiryForm({
   const [problem, setProblem] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
   const who = form.who.map((choice) => choice.label);
-  const nameBox = nameBoxFor(form, values.who);
+  const nameBox = nameBoxFor(form, values);
   const id = (name: string) => `${form.kind}-${name}`;
 
   function set<K extends keyof EnquiryValues>(key: K, value: EnquiryValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
-    setErrors((current) => ({ ...current, [key]: undefined }));
+    // The first question decides whether the organisation is needed, so its old errors go too.
+    const alsoClear = key === "interests" ? { who: undefined, organisation: undefined } : key === "who" ? { organisation: undefined } : {};
+    setErrors((current) => ({ ...current, ...alsoClear, [key]: undefined }));
   }
 
   async function send(event: FormEvent) {
@@ -183,7 +185,7 @@ export function EnquiryForm({
           type="checkbox"
           label={form.interestsLabel}
           note="(choose any)"
-          options={form.interests}
+          options={form.interests.map((choice) => choice.label)}
           selected={values.interests}
           onPick={(value) =>
             set("interests", values.interests.includes(value) ? values.interests.filter((item) => item !== value) : [...values.interests, value])
@@ -214,7 +216,7 @@ export function EnquiryForm({
           <PickOne label={form.learnersLabel} optional options={form.learners} box={field("learners")} />
         ) : null}
         {form.kind === "partner" && who.length > 0 ? (
-          <PickOne label={form.whoLabel} options={who} box={field("who")} error={errors.who} />
+          <PickOne label={form.whoLabel} optional={nameBox === "optional"} options={who} box={field("who")} error={errors.who} />
         ) : null}
         <label className={cn("block", messageSpan(form, nameBox))}>
           <Label optional={form.kind === "demo"}>{form.messageLabel}</Label>
@@ -229,7 +231,7 @@ export function EnquiryForm({
         <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "sm:min-w-64")}>
           {status === "sending" ? "Sending…" : form.buttonLabel}
         </button>
-        {whatsApp ? <WhatsAppButton whatsApp={whatsApp} /> : null}
+        <WhatsAppButton whatsApp={whatsApp} />
       </div>
       <p className="text-center text-sm text-tl-ink-2">
         We use these details to reply to you.{" "}

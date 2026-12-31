@@ -41,6 +41,11 @@ function mapShared(doc: DemoPage | PartnerPage, d: EnquiryPageContent): EnquiryP
       successHeading: or(doc.successHeading, d.form.successHeading),
       successMessage: or(doc.successMessage, d.form.successMessage),
     },
+    whatsApp: {
+      label: or(doc.whatsApp?.label, d.whatsApp.label),
+      number: optional(doc.whatsApp?.number),
+      message: optional(doc.whatsApp?.message),
+    },
     seo: {
       metaTitle: or(doc.seo?.metaTitle, d.seo.metaTitle),
       metaDescription: or(doc.seo?.metaDescription, d.seo.metaDescription),
@@ -62,11 +67,6 @@ export function mapDemoPage(doc: DemoPage): EnquiryPageContent {
       learnersLabel: or(doc.form?.learnersLabel, d.form.learnersLabel),
       learners: labels(doc.form?.learners),
     },
-    whatsApp: {
-      label: or(doc.whatsApp?.label, d.whatsApp?.label ?? ""),
-      number: optional(doc.whatsApp?.number),
-      message: optional(doc.whatsApp?.message),
-    },
   };
 }
 
@@ -75,13 +75,14 @@ export function mapPartnerPage(doc: PartnerPage): EnquiryPageContent {
   const d = DEFAULT_PARTNER;
   if (!doc.updatedAt) return d;
   const page = mapShared(doc, d);
+  const optional = new Set((doc.form?.interests ?? []).flatMap((row) => (row.organisationOptional ? [row.label.trim()] : [])));
   return {
     ...page,
     form: {
       ...page.form,
       who: labels(doc.form?.who).map((label) => ({ label, nameBox: "required" })),
       interestsLabel: or(doc.form?.interestsLabel, d.form.interestsLabel),
-      interests: labels(doc.form?.interests),
+      interests: labels(doc.form?.interests).map((label) => ({ label, nameBox: optional.has(label) ? "optional" : "required" })),
     },
   };
 }
@@ -97,7 +98,7 @@ export async function getDemoPageContent(): Promise<EnquiryPageContent> {
         throw new ContentUnavailableError("Could not load the Book a Demo page from the CMS.", { cause: error });
       }
     },
-    ["payload-demo-page"],
+    ["payload-demo-page", "whatsapp"],
     { tags: [CACHE_TAGS.global("demoPage")] },
   );
 }
@@ -113,7 +114,7 @@ export async function getPartnerPageContent(): Promise<EnquiryPageContent> {
         throw new ContentUnavailableError("Could not load the Partner with Us page from the CMS.", { cause: error });
       }
     },
-    ["payload-partner-page"],
+    ["payload-partner-page", "whatsapp"],
     { tags: [CACHE_TAGS.global("partnerPage")] },
   );
 }

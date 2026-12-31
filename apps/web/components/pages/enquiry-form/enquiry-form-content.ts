@@ -11,15 +11,19 @@ export const NAME_BOX = {
 } as const;
 export type NameBox = keyof typeof NAME_BOX;
 
-/** A choice; `nameBox` is only used by "Who is the demo for?". */
-export type WhoChoice = { label: string; nameBox: NameBox };
+/**
+ * A choice, and what picking it does to the organisation boxes. Used by the
+ * first question of each page: "Who is the demo for?" and "What are you
+ * interested in?" (where someone with only a question needs no organisation).
+ */
+export type Choice = { label: string; nameBox: NameBox };
 
 export type EnquiryKind = "demo" | "partner";
 
 export type EnquiryFormContent = {
   kind: EnquiryKind;
   whoLabel: string;
-  who: WhoChoice[];
+  who: Choice[];
   nameLabel: string;
   emailLabel: string;
   organisationLabel: string;
@@ -28,7 +32,7 @@ export type EnquiryFormContent = {
   learners: string[];
   /** Partner with Us only. */
   interestsLabel: string;
-  interests: string[];
+  interests: Choice[];
   messageLabel: string;
   messagePlaceholder: string;
   buttonLabel: string;
@@ -56,17 +60,21 @@ export type EnquiryResult = { ok: true } | { ok: false; message: string };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Whether to ask for the organisation, given what was chosen. */
-export function nameBoxFor(form: EnquiryFormContent, who: string): NameBox {
-  return form.who.find((choice) => choice.label === who)?.nameBox ?? "required";
+export function nameBoxFor(form: EnquiryFormContent, { who, interests }: Pick<EnquiryValues, "who" | "interests">): NameBox {
+  if (form.kind === "demo") return form.who.find((choice) => choice.label === who)?.nameBox ?? "required";
+  const optional = form.interests.some((choice) => choice.nameBox === "optional" && interests.includes(choice.label));
+  return optional ? "optional" : "required";
 }
 
 /** Quick checks in the browser. The server checks everything again. */
 export function checkEnquiry(form: EnquiryFormContent, values: EnquiryValues): EnquiryErrors {
   const errors: EnquiryErrors = {};
-  if (form.who.length > 0 && !values.who) errors.who = "Please choose one.";
+  const nameBox = nameBoxFor(form, values);
+  const whoOptional = form.kind === "partner" && nameBox === "optional";
+  if (form.who.length > 0 && !values.who && !whoOptional) errors.who = "Please choose one.";
   if (values.name.trim().length < 2) errors.name = "Please enter your name.";
   if (!EMAIL.test(values.email.trim())) errors.email = "Please enter a valid email address.";
-  if (nameBoxFor(form, values.who) === "required" && values.organisation.trim().length < 2) errors.organisation = "Please enter the name.";
+  if (nameBox === "required" && values.organisation.trim().length < 2) errors.organisation = "Please enter the name.";
   if (form.kind === "partner" && values.message.trim().length < 10) errors.message = "Please tell us a little more.";
   return errors;
 }

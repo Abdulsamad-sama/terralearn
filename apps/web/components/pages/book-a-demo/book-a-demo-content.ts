@@ -27,10 +27,9 @@ export const DEFAULT_BOOK_A_DEMO: EnquiryPageContent = {
     messagePlaceholder: "e.g. the best day and time for you",
     buttonLabel: "Book a demo",
     successHeading: "Thank you!",
-    successMessage: "We have your request. Someone from our team will email you to agree a time.",
+    successMessage: "We have received your request. Someone from our team will reach out to you to agree on a time.",
   },
-  // The button stays hidden until TerraLearn's WhatsApp number is filled in.
-  whatsApp: { label: "Reach us on WhatsApp", number: "", message: "Hello TerraLearn, I'd like to book a demo." },
+  whatsApp: { label: "Reach us on WhatsApp", number: "+2347068123665", message: "Hello TerraLearn, I'd like to book a demo." },
   seo: {
     metaTitle: "Book a Demo",
     metaDescription: "Book a TerraLearn demo for your school, organisation or family.",

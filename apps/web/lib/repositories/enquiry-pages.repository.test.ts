@@ -39,6 +39,14 @@ describe("mapDemoPage", () => {
     expect(page.whatsApp).toEqual({ number: "+100 000 000 00", label: "Chat", message: "" });
   });
 
+  it("keeps which Partner with Us choices need no organisation", () => {
+    const page = mapPartnerPage({
+      ...base,
+      form: { interests: [{ label: "A question ", organisationOptional: true }, { label: "Working together" }] },
+    } as PartnerDoc);
+    expect(page.form.interests).toEqual([{ label: "A question", nameBox: "optional" }, { label: "Working together", nameBox: "required" }]);
+  });
+
   it("throws, rather than hiding it, when the CMS can't be read", async () => {
     vi.mocked(getPayload).mockRejectedValueOnce(new Error("db down"));
     await expect(getDemoPageContent()).rejects.toBeInstanceOf(ContentUnavailableError);
