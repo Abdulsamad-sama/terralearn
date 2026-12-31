@@ -33,3 +33,29 @@ export const inquirySchema = z.object({
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;
+
+export const ENQUIRY_KINDS = ["demo", "partner"] as const;
+
+const chosen = z.string().trim().max(40);
+
+/**
+ * Book a Demo and Partner with Us. The choices are the words the visitor
+ * saw: editors can change them in /admin, so only their length is checked.
+ */
+export const enquirySchema = z
+  .object({
+    kind: z.enum(ENQUIRY_KINDS),
+    who: chosen,
+    name: z.string().trim().min(2, "Please enter your name.").max(160),
+    email: z.string().trim().max(254).email("Please enter a valid email address.").transform((email) => email.toLowerCase()),
+    organisation: z.string().trim().max(200),
+    learners: chosen,
+    interests: z.array(chosen).max(10),
+    message: z.string().trim().max(5000),
+  })
+  .refine((data) => data.kind !== "partner" || data.message.length >= 10, {
+    path: ["message"],
+    message: "Please tell us a little more.",
+  });
+
+export type EnquiryInput = z.infer<typeof enquirySchema>;

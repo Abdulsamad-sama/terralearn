@@ -2,7 +2,7 @@ import type { EnquiryPageContent } from "@/components/pages/enquiry-form/enquiry
 import { styledFromText } from "@/components/pages/site-wide/styled-text-data";
 import { DESIGN_STYLE } from "@/components/pages/site-wide/text-style";
 
-/** PARTNER WITH US (/partner-with-us) — the wording the page starts with. */
+/** PARTNER WITH US (/partner-with-us) — the wording it starts with. Edited in /admin → Partner with Us page. */
 export const DEFAULT_PARTNER: EnquiryPageContent = {
   title: styledFromText("Partner with us"),
   titleStyle: DESIGN_STYLE,
@@ -10,28 +10,16 @@ export const DEFAULT_PARTNER: EnquiryPageContent = {
   form: {
     kind: "partner",
     whoLabel: "Type of organisation",
-    who: [
-      { value: "ngo", label: "NGO" },
-      { value: "foundation", label: "Foundation" },
-      { value: "government", label: "Government" },
-      { value: "library", label: "Library" },
-      { value: "company", label: "Company" },
-      { value: "others", label: "Others" },
-    ],
+    who: ["NGO", "Foundation", "Government", "Library", "Company", "Others"].map((label) => ({ label, nameBox: "required" })),
+    nameLabel: "Your name",
+    emailLabel: "Email",
     organisationLabel: "Organisation name",
     learnersLabel: "",
     learners: [],
     interestsLabel: "What are you interested in?",
-    interests: [
-      { value: "community", label: "Community programmes" },
-      { value: "content", label: "Creating stories" },
-      { value: "awareness", label: "Raising awareness" },
-      { value: "scale", label: "Reaching more places" },
-      { value: "others", label: "Others" },
-    ],
+    interests: ["Community programmes", "Creating stories", "Raising awareness", "Reaching more places", "Others"],
     messageLabel: "How would you like to work together?",
     messagePlaceholder: "An early idea is enough",
-    messageRequired: true,
     buttonLabel: "Send message",
     successHeading: "Thank you!",
     successMessage: "We have your message. Someone from our team will email you to talk about it.",

@@ -7,14 +7,13 @@ import { cn } from "@/lib/cn";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import {
   checkEnquiry,
-  FAMILY,
-  organisationOptional,
+  nameBoxFor,
   whatsAppUrl,
-  type Choice,
   type EnquiryErrors,
   type EnquiryFormContent,
   type EnquiryResult,
   type EnquiryValues,
+  type NameBox,
   type WhatsAppContent,
 } from "@/components/pages/enquiry-form/enquiry-form-content";
 
@@ -50,7 +49,7 @@ function Choices({
   type: "radio" | "checkbox";
   label: string;
   note?: string;
-  options: Choice[];
+  options: string[];
   selected: string[];
   error?: string;
   onPick: (value: string) => void;
@@ -63,18 +62,18 @@ function Choices({
       </legend>
       <div className="flex flex-wrap justify-center gap-3">
         {options.map((option, index) => (
-          <label key={option.value} className="cursor-pointer">
+          <label key={option} className="cursor-pointer">
             <input
               id={`${id}-${index}`}
               type={type}
               name={id}
-              value={option.value}
-              checked={selected.includes(option.value)}
-              onChange={() => onPick(option.value)}
+              value={option}
+              checked={selected.includes(option)}
+              onChange={() => onPick(option)}
               className="peer sr-only"
             />
             <span className="inline-flex min-h-12 items-center rounded-full border-2 border-tl-blue bg-white px-5 font-extrabold text-tl-ink transition-colors peer-checked:border-tl-blue peer-checked:bg-tl-blue peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-tl-blue/40 hover:bg-tl-blue-tint">
-              {option.label}
+              {option}
             </span>
           </label>
         ))}
@@ -84,17 +83,24 @@ function Choices({
   );
 }
 
+/** The message box fills what is left of its row of three. */
+function messageSpan(form: EnquiryFormContent, nameBox: NameBox): string {
+  const hasList = form.kind === "demo" ? form.learners.length > 0 : form.who.length > 0;
+  const boxesBefore = 2 + (nameBox === "hidden" ? 0 : 1) + (hasList ? 1 : 0);
+  return boxesBefore % 3 === 1 ? "md:col-span-2" : boxesBefore % 3 === 2 ? "" : "md:col-span-3";
+}
+
 type BoxProps = Pick<ComponentProps<"select">, "id" | "name" | "value" | "onChange" | "aria-invalid" | "aria-describedby">;
 
 /** A drop-down list. "Choose one" is a hint, not one of the choices. */
-function PickOne({ label, optional, options, box, error }: { label: string; optional?: boolean; options: Choice[]; box: BoxProps; error?: string }) {
+function PickOne({ label, optional, options, box, error }: { label: string; optional?: boolean; options: string[]; box: BoxProps; error?: string }) {
   return (
     <label className="block">
       <Label optional={optional}>{label}</Label>
       <select {...box} className={FIELD}>
         <option value="" disabled hidden>Choose one</option>
         {options.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
+          <option key={option} value={option}>{option}</option>
         ))}
       </select>
       <ErrorText id={`${box.id}-error`}>{error}</ErrorText>
@@ -117,6 +123,8 @@ export function EnquiryForm({
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [problem, setProblem] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
+  const who = form.who.map((choice) => choice.label);
+  const nameBox = nameBoxFor(form, values.who);
   const id = (name: string) => `${form.kind}-${name}`;
 
   function set<K extends keyof EnquiryValues>(key: K, value: EnquiryValues[K]) {
@@ -166,9 +174,10 @@ export function EnquiryForm({
 
   return (
     <form ref={formRef} onSubmit={send} noValidate className="space-y-7 text-left">
-      {form.kind === "demo" ? (
-        <Choices id={id("who")} type="radio" label={form.whoLabel} options={form.who} selected={[values.who]} error={errors.who} onPick={(value) => set("who", value)} />
-      ) : (
+      {form.kind === "demo" && who.length > 0 ? (
+        <Choices id={id("who")} type="radio" label={form.whoLabel} options={who} selected={[values.who]} error={errors.who} onPick={(value) => set("who", value)} />
+      ) : null}
+      {form.kind === "partner" && form.interests.length > 0 ? (
         <Choices
           id={id("interests")}
           type="checkbox"
@@ -180,34 +189,35 @@ export function EnquiryForm({
             set("interests", values.interests.includes(value) ? values.interests.filter((item) => item !== value) : [...values.interests, value])
           }
         />
-      )}
+      ) : null}
 
       {/* Two rows of three on laptops: the last box takes the space that is left. */}
       <div className="grid gap-x-6 gap-y-7 md:grid-cols-3">
         <label className="block">
-          <Label>Your name</Label>
+          <Label>{form.nameLabel}</Label>
           <input {...field("name")} type="text" autoComplete="name" maxLength={160} className={FIELD} />
           <ErrorText id={`${id("name")}-error`}>{errors.name}</ErrorText>
         </label>
         <label className="block">
-          <Label>Email</Label>
+          <Label>{form.emailLabel}</Label>
           <input {...field("email")} type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" className={FIELD} />
           <ErrorText id={`${id("email")}-error`}>{errors.email}</ErrorText>
         </label>
-        {values.who !== FAMILY ? (
+        {nameBox !== "hidden" ? (
           <label className="block">
-            <Label optional={organisationOptional(form, values.who)}>{form.organisationLabel}</Label>
+            <Label optional={nameBox === "optional"}>{form.organisationLabel}</Label>
             <input {...field("organisation")} type="text" autoComplete="organization" maxLength={200} className={FIELD} />
             <ErrorText id={`${id("organisation")}-error`}>{errors.organisation}</ErrorText>
           </label>
         ) : null}
-        {form.kind === "demo" ? (
+        {form.kind === "demo" && form.learners.length > 0 ? (
           <PickOne label={form.learnersLabel} optional options={form.learners} box={field("learners")} />
-        ) : (
-          <PickOne label={form.whoLabel} options={form.who} box={field("who")} error={errors.who} />
-        )}
-        <label className={cn("block", values.who === FAMILY ? "md:col-span-3" : "md:col-span-2")}>
-          <Label optional={!form.messageRequired}>{form.messageLabel}</Label>
+        ) : null}
+        {form.kind === "partner" && who.length > 0 ? (
+          <PickOne label={form.whoLabel} options={who} box={field("who")} error={errors.who} />
+        ) : null}
+        <label className={cn("block", messageSpan(form, nameBox))}>
+          <Label optional={form.kind === "demo"}>{form.messageLabel}</Label>
           <textarea {...field("message")} rows={1} maxLength={5000} placeholder={form.messagePlaceholder} className={cn(FIELD, "block py-2.5")} />
           <ErrorText id={`${id("message")}-error`}>{errors.message}</ErrorText>
         </label>

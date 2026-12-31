@@ -19,7 +19,7 @@ describe("Schools & Organisations page", () => {
     expect(page).toContain("Scalable educational resources");
     expect(page).toContain("Designed with educators in mind");
     expect(page).toContain("Request a Meeting");
-    expect(page).toContain('href="/partners#for-organisations"');
+    expect(page).toContain('href="/partner-with-us"');
     expect(page.match(/<h1/g)).toHaveLength(1);
   });
 

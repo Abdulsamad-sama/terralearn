@@ -1,24 +1,36 @@
 /**
  * The form shared by Book a Demo and Partner with Us: what each page asks,
- * and the checks run before it is sent.
+ * and the checks run before it is sent. The words come from /admin.
  */
 
-export type Choice = { value: string; label: string };
+/** What happens to the "School or organisation name" box after a choice. */
+export const NAME_BOX = {
+  required: "Ask for it",
+  optional: "Ask, but optional",
+  hidden: "Hide it",
+} as const;
+export type NameBox = keyof typeof NAME_BOX;
+
+/** A choice; `nameBox` is only used by "Who is the demo for?". */
+export type WhoChoice = { label: string; nameBox: NameBox };
+
+export type EnquiryKind = "demo" | "partner";
 
 export type EnquiryFormContent = {
-  kind: "demo" | "partner";
+  kind: EnquiryKind;
   whoLabel: string;
-  who: Choice[];
+  who: WhoChoice[];
+  nameLabel: string;
+  emailLabel: string;
   organisationLabel: string;
-  /** Book a Demo only; an empty list hides it. */
+  /** Book a Demo only. */
   learnersLabel: string;
-  learners: Choice[];
-  /** Partner with Us only; an empty list hides it. */
+  learners: string[];
+  /** Partner with Us only. */
   interestsLabel: string;
-  interests: Choice[];
+  interests: string[];
   messageLabel: string;
   messagePlaceholder: string;
-  messageRequired: boolean;
   buttonLabel: string;
   successHeading: string;
   successMessage: string;
@@ -27,6 +39,7 @@ export type EnquiryFormContent = {
 /** The "Reach us on WhatsApp" button. The number has the country code, e.g. "+234 …". */
 export type WhatsAppContent = { label: string; number: string; message: string };
 
+/** What the visitor filled in. Choices are kept as the words they saw. */
 export type EnquiryValues = {
   who: string;
   name: string;
@@ -40,31 +53,33 @@ export type EnquiryValues = {
 export type EnquiryErrors = Partial<Record<keyof EnquiryValues, string>>;
 export type EnquiryResult = { ok: true } | { ok: false; message: string };
 
-/** A family booking a demo has no school or organisation to name. */
-export const FAMILY = "family";
-export const OTHERS = "others";
-
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** "Others" booking a demo may not belong to an organisation, so it's optional for them. */
-export function organisationOptional(form: EnquiryFormContent, who: string): boolean {
-  return form.kind === "demo" && who === OTHERS;
+/** Whether to ask for the organisation, given what was chosen. */
+export function nameBoxFor(form: EnquiryFormContent, who: string): NameBox {
+  return form.who.find((choice) => choice.label === who)?.nameBox ?? "required";
 }
 
 /** Quick checks in the browser. The server checks everything again. */
 export function checkEnquiry(form: EnquiryFormContent, values: EnquiryValues): EnquiryErrors {
   const errors: EnquiryErrors = {};
-  if (!values.who) errors.who = "Please choose one.";
+  if (form.who.length > 0 && !values.who) errors.who = "Please choose one.";
   if (values.name.trim().length < 2) errors.name = "Please enter your name.";
   if (!EMAIL.test(values.email.trim())) errors.email = "Please enter a valid email address.";
-  const needsOrganisation = values.who !== FAMILY && !organisationOptional(form, values.who);
-  if (needsOrganisation && values.organisation.trim().length < 2) errors.organisation = "Please enter the name.";
-  if (form.messageRequired && values.message.trim().length < 10) errors.message = "Please tell us a little more.";
+  if (nameBoxFor(form, values.who) === "required" && values.organisation.trim().length < 2) errors.organisation = "Please enter the name.";
+  if (form.kind === "partner" && values.message.trim().length < 10) errors.message = "Please tell us a little more.";
   return errors;
+}
+
+/** Digits only, with the country code: 8 to 15 of them, and never starting with 0. */
+export function whatsAppDigits(number: string): string | null {
+  const digits = number.replace(/\D/g, "").replace(/^00/, "");
+  return /^[1-9]\d{7,14}$/.test(digits) ? digits : null;
 }
 
 /** The WhatsApp chat link, or null until a number is filled in. */
 export function whatsAppUrl({ number, message }: WhatsAppContent): string | null {
-  const digits = number.replace(/\D/g, "");
-  return digits.length >= 8 ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
+  const digits = whatsAppDigits(number);
+  if (!digits) return null;
+  return message ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : `https://wa.me/${digits}`;
 }

@@ -7,6 +7,7 @@ import type {
   SimpleWaitlistInput,
   InquiryInput,
 } from "@/features/conversion/schemas";
+import type { EnquiryKind, EnquiryResult, EnquiryValues } from "@/components/pages/enquiry-form/enquiry-form-content";
 import type { ActionResult } from "@/types/action-result";
 
 export async function subscribeToNewsletter(data: NewsletterInput): Promise<ActionResult<void>> {
@@ -23,4 +24,10 @@ export async function joinWaitlistSimple(data: SimpleWaitlistInput): Promise<Act
 
 export async function submitInquiry(data: InquiryInput): Promise<ActionResult<void>> {
   return conversionActions.submitInquiry(data);
+}
+
+/** The Book a Demo and Partner with Us forms; the page says which one it is. */
+export async function sendEnquiry(kind: EnquiryKind, values: EnquiryValues): Promise<EnquiryResult> {
+  const result = await conversionActions.submitEnquiry({ ...values, kind });
+  return result.ok ? { ok: true } : { ok: false, message: result.error.message };
 }

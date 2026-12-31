@@ -135,6 +135,8 @@ export interface Config {
     faqsPage: FaqsPage;
     pricingPage: PricingPage;
     libraryPage: LibraryPage;
+    demoPage: DemoPage;
+    partnerPage: PartnerPage;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -147,6 +149,8 @@ export interface Config {
     faqsPage: FaqsPageSelect<false> | FaqsPageSelect<true>;
     pricingPage: PricingPageSelect<false> | PricingPageSelect<true>;
     libraryPage: LibraryPageSelect<false> | LibraryPageSelect<true>;
+    demoPage: DemoPageSelect<false> | DemoPageSelect<true>;
+    partnerPage: PartnerPageSelect<false> | PartnerPageSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -228,6 +232,7 @@ export interface Role {
         resource:
           | 'aboutPage'
           | 'announcements'
+          | 'demoPage'
           | 'broadcast-deliveries'
           | 'broadcasts'
           | 'campaigns'
@@ -246,6 +251,7 @@ export interface Role {
           | 'media'
           | 'navigation'
           | 'pages'
+          | 'partnerPage'
           | 'pricingPage'
           | 'schoolsPage'
           | 'siteSettings'
@@ -7688,6 +7694,260 @@ export interface LibraryPage {
   createdAt?: string | null;
 }
 /**
+ * The page at /book-a-demo. Click Save and the website updates within a few seconds. What people send is in Inquiries.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demoPage".
+ */
+export interface DemoPage {
+  id: number;
+  /**
+   * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+   */
+  title: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+   */
+  titleStyle?: {
+    font?:
+      | (
+          | 'design'
+          | 'cabinet'
+          | 'sora'
+          | 'nunito'
+          | 'bricolage'
+          | 'fredoka'
+          | 'baloo'
+          | 'quicksand'
+          | 'poppins'
+          | 'montserrat'
+          | 'inter'
+          | 'spaceGrotesk'
+          | 'geist'
+          | 'gelasio'
+          | 'playfair'
+          | 'lora'
+          | 'dmSerif'
+          | 'caveat'
+          | 'patrickHand'
+        )
+      | null;
+    size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+    weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+    colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+    align?: ('design' | 'left' | 'center' | 'right') | null;
+    italic?: boolean | null;
+    underline?: boolean | null;
+  };
+  /**
+   * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+   */
+  intro: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  form?: {
+    whoLabel?: string | null;
+    /**
+     * Drag ⠿ to reorder.
+     */
+    who?:
+      | {
+          label: string;
+          nameBox: 'required' | 'optional' | 'hidden';
+          id?: string | null;
+        }[]
+      | null;
+    learnersLabel?: string | null;
+    /**
+     * Drag ⠿ to reorder. Remove them all to hide this box.
+     */
+    learners?:
+      | {
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    nameLabel?: string | null;
+    emailLabel?: string | null;
+    organisationLabel?: string | null;
+    messageLabel?: string | null;
+    messagePlaceholder?: string | null;
+  };
+  buttonLabel?: string | null;
+  whatsApp?: {
+    /**
+     * With the country code, e.g. +234 … The button is hidden while this is empty.
+     */
+    number?: string | null;
+    label?: string | null;
+    /**
+     * They can change it before sending.
+     */
+    message?: string | null;
+  };
+  successHeading?: string | null;
+  successMessage?: string | null;
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The page at /partner-with-us. Click Save and the website updates within a few seconds. What people send is in Inquiries.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partnerPage".
+ */
+export interface PartnerPage {
+  id: number;
+  /**
+   * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+   */
+  title: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Changes the whole heading. Leave on “As designed” to keep the design. Sizes adjust themselves for phones.
+   */
+  titleStyle?: {
+    font?:
+      | (
+          | 'design'
+          | 'cabinet'
+          | 'sora'
+          | 'nunito'
+          | 'bricolage'
+          | 'fredoka'
+          | 'baloo'
+          | 'quicksand'
+          | 'poppins'
+          | 'montserrat'
+          | 'inter'
+          | 'spaceGrotesk'
+          | 'geist'
+          | 'gelasio'
+          | 'playfair'
+          | 'lora'
+          | 'dmSerif'
+          | 'caveat'
+          | 'patrickHand'
+        )
+      | null;
+    size?: ('design' | 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl') | null;
+    weight?: ('design' | 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black') | null;
+    colour?: ('design' | 'ink' | 'grey' | 'blue' | 'navy' | 'sea' | 'forest' | 'clay' | 'rust' | 'orange') | null;
+    align?: ('design' | 'left' | 'center' | 'right') | null;
+    italic?: boolean | null;
+    underline?: boolean | null;
+  };
+  /**
+   * Select words, then use the toolbar to make them bold, italic, underlined, or a different colour, font or size.
+   */
+  intro: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  form?: {
+    interestsLabel?: string | null;
+    /**
+     * People can choose any number. Drag ⠿ to reorder.
+     */
+    interests?:
+      | {
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    whoLabel?: string | null;
+    /**
+     * Drag ⠿ to reorder.
+     */
+    who?:
+      | {
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+    nameLabel?: string | null;
+    emailLabel?: string | null;
+    organisationLabel?: string | null;
+    messageLabel?: string | null;
+    messagePlaceholder?: string | null;
+  };
+  buttonLabel?: string | null;
+  successHeading?: string | null;
+  successMessage?: string | null;
+  seo?: {
+    /**
+     * “| TerraLearn” is added automatically.
+     */
+    metaTitle?: string | null;
+    /**
+     * Shown under the page title in Google and in link previews.
+     */
+    metaDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -9677,6 +9937,122 @@ export interface LibraryPageSelect<T extends boolean = true> {
         noMatch?: T;
         emptyText?: T;
       };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "demoPage_select".
+ */
+export interface DemoPageSelect<T extends boolean = true> {
+  title?: T;
+  titleStyle?:
+    | T
+    | {
+        font?: T;
+        size?: T;
+        weight?: T;
+        colour?: T;
+        align?: T;
+        italic?: T;
+        underline?: T;
+      };
+  intro?: T;
+  form?:
+    | T
+    | {
+        whoLabel?: T;
+        who?:
+          | T
+          | {
+              label?: T;
+              nameBox?: T;
+              id?: T;
+            };
+        learnersLabel?: T;
+        learners?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        nameLabel?: T;
+        emailLabel?: T;
+        organisationLabel?: T;
+        messageLabel?: T;
+        messagePlaceholder?: T;
+      };
+  buttonLabel?: T;
+  whatsApp?:
+    | T
+    | {
+        number?: T;
+        label?: T;
+        message?: T;
+      };
+  successHeading?: T;
+  successMessage?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partnerPage_select".
+ */
+export interface PartnerPageSelect<T extends boolean = true> {
+  title?: T;
+  titleStyle?:
+    | T
+    | {
+        font?: T;
+        size?: T;
+        weight?: T;
+        colour?: T;
+        align?: T;
+        italic?: T;
+        underline?: T;
+      };
+  intro?: T;
+  form?:
+    | T
+    | {
+        interestsLabel?: T;
+        interests?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        whoLabel?: T;
+        who?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        nameLabel?: T;
+        emailLabel?: T;
+        organisationLabel?: T;
+        messageLabel?: T;
+        messagePlaceholder?: T;
+      };
+  buttonLabel?: T;
+  successHeading?: T;
+  successMessage?: T;
   seo?:
     | T
     | {

@@ -14,12 +14,14 @@ import {
   waitlistSchema,
   simpleWaitlistSchema,
   inquirySchema,
+  enquirySchema,
   type NewsletterInput,
   type WaitlistInput,
   type SimpleWaitlistInput,
   type InquiryInput,
+  type EnquiryInput,
 } from "./schemas";
-import { createSubscriber, createWaitlistEntry, createInquiry } from "./service";
+import { createSubscriber, createWaitlistEntry, createInquiry, createEnquiry } from "./service";
 
 const RATE_LIMIT_MAX = 3;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -101,3 +103,20 @@ export async function submitInquiry(data: InquiryInput): Promise<ActionResult<vo
   return { ok: true, data: undefined };
 }
 
+/** Book a Demo and Partner with Us. */
+export async function submitEnquiry(data: EnquiryInput): Promise<ActionResult<void>> {
+  const parsed = enquirySchema.safeParse(data);
+  if (!parsed.success) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Please check your answers and try again.", fieldErrors: parsed.error.flatten().fieldErrors } };
+  }
+  const ip = await getClientIp();
+  if (!checkRateLimit(ip, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)) return rateLimited();
+
+  try {
+    await createEnquiry(parsed.data);
+  } catch (err) {
+    console.error("[submitEnquiry] service error", { kind: parsed.data.kind, err });
+    return { ok: false, error: { code: "CREATE_FAILED", message: "Something went wrong. Please try again." } };
+  }
+  return { ok: true, data: undefined };
+}

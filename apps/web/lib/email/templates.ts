@@ -239,10 +239,12 @@ export interface InquiryNotificationParams {
   email: string;
   organization: string;
   message: string;
+  /** Which form it came from, e.g. "Book a demo". */
+  category?: string;
 }
-export function inquiryNotificationEmail({ name, email, organization, message }: InquiryNotificationParams): string {
+export function inquiryNotificationEmail({ name, email, organization, message, category }: InquiryNotificationParams): string {
   return layout(`
-    <h2 style="margin:0 0 24px;font-size:22px;">New Partner Inquiry</h2>
+    <h2 style="margin:0 0 24px;font-size:22px;">${escapeHtml(category || "New Partner Inquiry")}</h2>
     <p style="font-size:16px;line-height:1.7;"><strong>Name:</strong> ${escapeHtml(name)}</p>
     <p style="font-size:16px;line-height:1.7;"><strong>Email:</strong> ${escapeHtml(email)}</p>
     <p style="font-size:16px;line-height:1.7;"><strong>Organization:</strong> ${escapeHtml(organization)}</p>

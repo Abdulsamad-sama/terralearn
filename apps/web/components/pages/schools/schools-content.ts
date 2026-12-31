@@ -123,8 +123,8 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
     text: t(
       "TerraLearn provides schools and organisations with curriculum-linked animated learning series and interactive resources that make Science, Technology, Engineering, Arts, and Mathematics (STEAM) more engaging, accessible and relevant to children's everyday lives.",
     ),
-    primaryButton: { label: "Book a Demo", url: "/contact" },
-    secondaryButton: { label: "Partner with Us", url: `/partners#${SECTION_IDS.organisations}` },
+    primaryButton: { label: "Book a Demo", url: "/book-a-demo" },
+    secondaryButton: { label: "Partner with Us", url: "/partner-with-us" },
   },
   schools: {
     show: true,
@@ -171,7 +171,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
       "Our resources can be integrated into existing teaching programmes without replacing the school curriculum. Teachers can incorporate TerraLearn into regular classroom lessons, science clubs, after-school enrichment programmes and independent learning activities.",
     ),
     picture: DEFAULT_PICTURES.schools,
-    button: { label: "Bring TerraLearn to Your School", url: "/contact" },
+    button: { label: "Bring TerraLearn to Your School", url: "/book-a-demo" },
   },
   organisations: {
     show: true,
@@ -218,7 +218,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
     extraHeading: [],
     extraText: [],
     picture: DEFAULT_PICTURES.organisations,
-    button: { label: "Bring TerraLearn to Your Organisation", url: "/contact" },
+    button: { label: "Bring TerraLearn to Your Organisation", url: "/partner-with-us" },
   },
   closer: {
     show: true,
@@ -227,7 +227,7 @@ export const DEFAULT_SCHOOLS: SchoolsContent = {
     text: t(
       "Our team is here to help you find the right learning solution for your students, educators and communities.",
     ),
-    button: { label: "Request a Meeting", url: "/contact" },
+    button: { label: "Request a Meeting", url: "/book-a-demo" },
   },
   seo: {
     metaTitle: "Schools & Organisations",
