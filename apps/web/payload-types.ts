@@ -577,15 +577,33 @@ export interface SdgGoal {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional quick way in: paste questions with options A., B., C. and save. They're added below; then tick the right answers and save again.
+   */
+  pasteQuestions?: string | null;
+  questions?:
+    | {
+        question: string;
+        answers?:
+          | {
+              text: string;
+              correct?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        why?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   quizzes?:
     | {
-        title: string;
+        title?: string | null;
         questions?:
           | {
-              question: string;
+              question?: string | null;
               answers?:
                 | {
-                    text: string;
+                    text?: string | null;
                     correct?: boolean | null;
                     id?: string | null;
                   }[]
@@ -3046,6 +3064,21 @@ export interface SdgGoalsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
         url?: T;
+        id?: T;
+      };
+  pasteQuestions?: T;
+  questions?:
+    | T
+    | {
+        question?: T;
+        answers?:
+          | T
+          | {
+              text?: T;
+              correct?: T;
+              id?: T;
+            };
+        why?: T;
         id?: T;
       };
   quizzes?:

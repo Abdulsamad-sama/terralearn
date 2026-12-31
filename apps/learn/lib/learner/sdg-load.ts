@@ -8,7 +8,7 @@ export interface SdgSeriesPage {
   series: SdgSeries;
   /** The child's best quiz scores, by quiz key. */
   scores: Record<string, { best: number; total: number }>;
-  /** Goals where the child has finished every quiz. */
+  /** Topics whose quiz the child has done. */
   doneGoals: number[];
 }
 
@@ -24,7 +24,7 @@ export async function loadSdgSeries(slug: string, actor: LmsActor): Promise<SdgS
   if (!series) return null;
   const scores = await getQuizScores(actor);
   const doneGoals = series.goals
-    .filter((goal) => goal.quizzes.length > 0 && goal.quizzes.every((quiz) => scores[quizKey(goal.slug, quiz.key)]))
+    .filter((goal) => goal.questions.length > 0 && scores[quizKey(goal.slug)])
     .map((goal) => goal.number);
   return { series, scores, doneGoals };
 }

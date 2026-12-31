@@ -41,7 +41,7 @@ export async function SubjectTopicsField({ payload, data }: Props) {
         <ol className="subject-topics__list">
           {docs.map((doc) => {
             const style = topicStyle(doc.number, doc, useSdgColours);
-            const live = (doc.videos?.length ?? 0) + (doc.activities?.length ?? 0) + (doc.quizzes?.length ?? 0) > 0;
+            const live = (doc.videos?.length ?? 0) + (doc.activities?.length ?? 0) + (doc.questions?.length ?? 0) > 0;
             return (
               <li key={doc.id}>
                 <Link href={adminPath(`/collections/sdg-goals/${doc.id}`)}>

@@ -4,18 +4,26 @@ import type { LmsActor } from "@terralearn/auth";
 import { lagosDay } from "./learner-journey";
 
 /**
- * SDG Series quizzes in the learning app. The quizzes themselves are made
- * in the website's /admin; the app checks the answers on the server and
+ * Topic quizzes in the learning app (each topic has one: its questions).
+ * The questions are made in the website's /admin; the app checks the answers on the server and
  * keeps each child's best score here.
  */
 
 export interface QuizToMark {
-  questions: { correct: number }[];
+  /** The right options of each question, by position. Several make it “tick all that apply”. */
+  questions: { correct: readonly number[] }[];
 }
 
-/** How many answers are right. Missing or out-of-range answers count as wrong. */
-export function markQuiz(quiz: QuizToMark, answers: readonly number[]): { score: number; total: number; correct: boolean[] } {
-  const correct = quiz.questions.map((question, index) => answers[index] === question.correct);
+/**
+ * How many questions are right. A question is right when the options ticked
+ * are exactly its right ones (for “tick all that apply”: all of them and no
+ * others). Missing answers count as wrong.
+ */
+export function markQuiz(quiz: QuizToMark, answers: readonly (readonly number[])[]): { score: number; total: number; correct: boolean[] } {
+  const correct = quiz.questions.map((question, index) => {
+    const ticked = new Set(answers[index] ?? []);
+    return ticked.size === question.correct.length && question.correct.every((option) => ticked.has(option));
+  });
   return { score: correct.filter(Boolean).length, total: quiz.questions.length, correct };
 }
 

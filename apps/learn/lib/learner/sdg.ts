@@ -13,8 +13,14 @@ import { LibraryUnavailableError } from "./feed";
 const picture = z.object({ url: z.string().url(), alt: z.string() }).nullable();
 const video = z.object({ key: z.string(), title: z.string(), kind: z.enum(["youtube", "file", "embed"]), src: z.string(), picture });
 const link = z.object({ key: z.string(), title: z.string(), description: z.string(), url: z.string().url() });
-const question = z.object({ key: z.string(), question: z.string(), answers: z.array(z.string()).min(2).max(4), correct: z.number().int().min(0), why: z.string() });
-const quiz = z.object({ key: z.string(), title: z.string(), questions: z.array(question).min(1) });
+/** A quiz question. Several right options make it “tick all that apply”. */
+const question = z.object({
+  key: z.string(),
+  question: z.string(),
+  answers: z.array(z.string()).min(2).max(8),
+  correct: z.array(z.number().int().min(0).max(7)).min(1),
+  why: z.string(),
+});
 
 const goalSchema = z.object({
   number: z.number().int(),
@@ -26,7 +32,8 @@ const goalSchema = z.object({
   description: z.string(),
   videos: z.array(video),
   activities: z.array(link),
-  quizzes: z.array(quiz),
+  // A topic has one quiz: these questions. An older website sends none.
+  questions: z.array(question).default([]),
   more: z.object({ html: z.string(), video: video.nullable(), links: z.array(link) }),
   related: z.array(link),
   live: z.boolean(),
@@ -55,20 +62,21 @@ const seriesSchema = z.object({
 });
 
 export type SdgVideo = z.infer<typeof video>;
-export type SdgQuiz = z.infer<typeof quiz>;
+export type SdgQuestion = z.infer<typeof question>;
 export type SdgGoal = z.infer<typeof goalSchema>;
 export type SdgSeries = z.infer<typeof seriesSchema>;
 
-/** A quiz as the browser gets it: no right answers, no explanations. */
-export type QuizForChild = { key: string; title: string; questions: { key: string; question: string; answers: string[] }[] };
-export const withoutAnswers = (q: SdgQuiz): QuizForChild => ({
-  key: q.key,
-  title: q.title,
-  questions: q.questions.map(({ key, question: text, answers }) => ({ key, question: text, answers })),
+/** A question as the browser gets it: no right answers, no explanation; only whether to tick several. */
+export type QuestionForChild = { key: string; question: string; answers: string[]; multiple: boolean };
+export const withoutAnswers = ({ key, question: text, answers, correct }: SdgQuestion): QuestionForChild => ({
+  key,
+  question: text,
+  answers,
+  multiple: correct.length > 1,
 });
 
-/** The quiz's key in the child's saved scores. */
-export const quizKey = (goalSlug: string, key: string) => `${goalSlug}:${key}`;
+/** The topic quiz's key in the child's saved scores. */
+export const quizKey = (goalSlug: string) => `${goalSlug}:quiz`;
 
 /** Every SDG series, cached for five minutes. Throws LibraryUnavailableError if the website can't be read. */
 export async function getSdgFeed(): Promise<SdgSeries[]> {

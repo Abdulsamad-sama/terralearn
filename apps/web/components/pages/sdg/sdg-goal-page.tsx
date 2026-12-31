@@ -5,8 +5,12 @@ import Link from "next/link";
 import { BookOpen, ChevronDown, ChevronRight, CircleHelp, ExternalLink, Gamepad2, Lock, Play, Share2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { SdgPlayer } from "@/components/pages/sdg/sdg-player";
+import { SdgQuestionsPreview } from "@/components/pages/sdg/sdg-questions";
 import { LEARN_APP_URL, SdgSquare } from "@/components/pages/sdg/sdg-visuals";
-import { countLabel, type SdgGoal, type SdgSeriesWords, type SdgVideo } from "@/components/pages/sdg/sdg-content";
+import { countLabel, type SdgGoal, type SdgQuizQuestion, type SdgSeriesWords, type SdgVideo } from "@/components/pages/sdg/sdg-content";
+
+/** A quiz question as visitors see it: no right answers, only whether to tick several. */
+export type VisitorQuestion = Pick<SdgQuizQuestion, "key" | "question" | "answers"> & { multiple: boolean };
 
 /** One fold-out section. Left out by the page when it has nothing in it. */
 function Section({ icon, title, note, open = false, children }: { icon: ReactNode; title: string; note: string; open?: boolean; children: ReactNode }) {
@@ -47,7 +51,7 @@ function VideoCard({ video, onPlay }: { video: SdgVideo; onPlay: () => void }) {
 const pillButton =
   "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-tl-blue px-5 font-extrabold text-white hover:bg-tl-blue-text focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tl-blue/40";
 
-/** A row in a list: an activity, a quiz, a link. */
+/** A row in a list: an activity or a link. */
 function Row({ title, note, action }: { title: string; note?: string; action: ReactNode }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-4 border-t border-tl-line py-5 first:border-t-0 first:pt-1">
@@ -70,13 +74,16 @@ export function SdgGoalPage({
   seriesName,
   backLabel,
   goal,
+  questions,
   words,
   total,
 }: {
   seriesSlug: string;
   seriesName: string;
   backLabel: string;
-  goal: SdgGoal;
+  /** Its quiz without the answers (`goal.questions` is not used here). */
+  goal: Omit<SdgGoal, "questions">;
+  questions: VisitorQuestion[];
   words: SdgSeriesWords;
   /** How many topics the subject has, for “Goal 6 of 17”. */
   total: number;
@@ -91,7 +98,7 @@ export function SdgGoalPage({
   );
   const { more } = goal;
   const hasMore = more.html.length > 0 || more.video !== null || more.links.length > 0;
-  const practise = goal.activities.length > 0 || goal.quizzes.length > 0;
+  const practise = goal.activities.length > 0 || questions.length > 0;
 
   return (
     <div className="bg-white pb-28 font-rounded text-tl-ink">
@@ -135,13 +142,9 @@ export function SdgGoalPage({
           </Section>
         ) : null}
 
-        {goal.quizzes.length > 0 ? (
-          <Section icon={<CircleHelp className="size-6" />} title={words.sections.quizzes} note={countLabel(goal.quizzes.length, "quiz", "quizzes")}>
-            <ul>
-              {goal.quizzes.map((quiz) => (
-                <Row key={quiz.key} title={quiz.title} note={countLabel(quiz.questions.length, "question", "questions")} action={signUp} />
-              ))}
-            </ul>
+        {questions.length > 0 ? (
+          <Section icon={<CircleHelp className="size-6" />} title={words.sections.quizzes} note={countLabel(questions.length, "question", "questions")}>
+            <SdgQuestionsPreview questions={questions} checkLabel="Check my answers" onCheck={() => setSignUpOpen(true)} />
           </Section>
         ) : null}
 

@@ -21,8 +21,11 @@ export type SdgVideo = {
 
 export type SdgLink = { key: string; title: string; description: string; url: string };
 
-export type SdgQuizQuestion = { key: string; question: string; answers: string[]; correct: number; why: string };
-export type SdgQuiz = { key: string; title: string; questions: SdgQuizQuestion[] };
+/**
+ * One quiz question. `correct` lists the right options (by position); more
+ * than one makes it a "tick all that apply" question.
+ */
+export type SdgQuizQuestion = { key: string; question: string; answers: string[]; correct: number[]; why: string };
 
 export type SdgGoal = {
   number: number;
@@ -34,7 +37,8 @@ export type SdgGoal = {
   description: string;
   videos: SdgVideo[];
   activities: SdgLink[];
-  quizzes: SdgQuiz[];
+  /** The topic quiz: its questions, in order. */
+  questions: SdgQuizQuestion[];
   more: { html: string; video: SdgVideo | null; links: SdgLink[] };
   related: SdgLink[];
   /** True once the goal has a video, an activity or a quiz; until then it shows “Coming soon”. */
