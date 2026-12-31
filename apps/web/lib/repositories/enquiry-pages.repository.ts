@@ -41,6 +41,11 @@ function mapShared(doc: DemoPage | PartnerPage, d: EnquiryPageContent): EnquiryP
       successHeading: or(doc.successHeading, d.form.successHeading),
       successMessage: or(doc.successMessage, d.form.successMessage),
     },
+    whatsApp: {
+      label: or(doc.whatsApp?.label, d.whatsApp.label),
+      number: optional(doc.whatsApp?.number),
+      message: optional(doc.whatsApp?.message),
+    },
     seo: {
       metaTitle: or(doc.seo?.metaTitle, d.seo.metaTitle),
       metaDescription: or(doc.seo?.metaDescription, d.seo.metaDescription),
@@ -61,11 +66,6 @@ export function mapDemoPage(doc: DemoPage): EnquiryPageContent {
       who: labels(doc.form?.who).map((label) => ({ label, nameBox: nameBoxes.get(label) ?? "required" })),
       learnersLabel: or(doc.form?.learnersLabel, d.form.learnersLabel),
       learners: labels(doc.form?.learners),
-    },
-    whatsApp: {
-      label: or(doc.whatsApp?.label, d.whatsApp?.label ?? ""),
-      number: optional(doc.whatsApp?.number),
-      message: optional(doc.whatsApp?.message),
     },
   };
 }
@@ -97,7 +97,7 @@ export async function getDemoPageContent(): Promise<EnquiryPageContent> {
         throw new ContentUnavailableError("Could not load the Book a Demo page from the CMS.", { cause: error });
       }
     },
-    ["payload-demo-page"],
+    ["payload-demo-page", "whatsapp"],
     { tags: [CACHE_TAGS.global("demoPage")] },
   );
 }
@@ -113,7 +113,7 @@ export async function getPartnerPageContent(): Promise<EnquiryPageContent> {
         throw new ContentUnavailableError("Could not load the Partner with Us page from the CMS.", { cause: error });
       }
     },
-    ["payload-partner-page"],
+    ["payload-partner-page", "whatsapp"],
     { tags: [CACHE_TAGS.global("partnerPage")] },
   );
 }

@@ -60,7 +60,7 @@ function Choices({
         {label}
         {note ? <span className="ml-1.5 font-semibold text-tl-ink-2">{note}</span> : null}
       </legend>
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap justify-center gap-2">
         {options.map((option, index) => (
           <label key={option} className="cursor-pointer">
             <input
@@ -115,7 +115,7 @@ export function EnquiryForm({
   submit,
 }: {
   form: EnquiryFormContent;
-  whatsApp?: WhatsAppContent;
+  whatsApp: WhatsAppContent;
   submit: (values: EnquiryValues) => Promise<EnquiryResult>;
 }) {
   const [values, setValues] = useState(EMPTY);
@@ -229,7 +229,7 @@ export function EnquiryForm({
         <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "sm:min-w-64")}>
           {status === "sending" ? "Sending…" : form.buttonLabel}
         </button>
-        {whatsApp ? <WhatsAppButton whatsApp={whatsApp} /> : null}
+        <WhatsAppButton whatsApp={whatsApp} />
       </div>
       <p className="text-center text-sm text-tl-ink-2">
         We use these details to reply to you.{" "}

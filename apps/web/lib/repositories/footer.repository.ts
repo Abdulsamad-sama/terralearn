@@ -42,7 +42,7 @@ export const DEFAULT_FOOTER: FooterData = {
       heading: "Get in touch",
       links: [
         { label: "Book a Demo", url: "/book-a-demo" },
-        { label: "General inquiries", url: "/contact" },
+        { label: "General inquiries", url: "/partner-with-us" },
       ],
     },
   ],
@@ -116,7 +116,7 @@ export async function getFooter(): Promise<FooterData> {
         return DEFAULT_FOOTER;
       }
     },
-    ["payload-footer"],
+    ["payload-footer", "general-inquiries"],
     {
       tags: [CACHE_TAGS.global("footer")],
     },

@@ -26,6 +26,11 @@ describe("Book a Demo and Partner with Us", () => {
     expect(DEFAULT_BOOK_A_DEMO.form.learners[0]).toBe("1–50");
   });
 
+  it("offers WhatsApp on both pages, and a question first on Partner with Us", () => {
+    for (const page of [DEFAULT_BOOK_A_DEMO, DEFAULT_PARTNER]) expect(html(page)).toContain("https://wa.me/2347068123665?text=");
+    expect(DEFAULT_PARTNER.form.interests[0]).toBe("I have a question");
+  });
+
   it("shows the WhatsApp button only once there is a number", () => {
     const whatsApp = { label: "Reach us on WhatsApp", number: "+100 000 000 00", message: "Hi there" };
     expect(html({ ...DEFAULT_BOOK_A_DEMO, whatsApp: { ...whatsApp, number: "" } })).not.toContain("wa.me");

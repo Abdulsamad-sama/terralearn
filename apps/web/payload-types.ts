@@ -7935,6 +7935,17 @@ export interface PartnerPage {
     messagePlaceholder?: string | null;
   };
   buttonLabel?: string | null;
+  whatsApp?: {
+    /**
+     * With the country code, e.g. +234 … The button is hidden while this is empty.
+     */
+    number?: string | null;
+    label?: string | null;
+    /**
+     * They can change it before sending.
+     */
+    message?: string | null;
+  };
   successHeading?: string | null;
   successMessage?: string | null;
   seo?: {
@@ -10092,6 +10103,13 @@ export interface PartnerPageSelect<T extends boolean = true> {
         messagePlaceholder?: T;
       };
   buttonLabel?: T;
+  whatsApp?:
+    | T
+    | {
+        number?: T;
+        label?: T;
+        message?: T;
+      };
   successHeading?: T;
   successMessage?: T;
   seo?:

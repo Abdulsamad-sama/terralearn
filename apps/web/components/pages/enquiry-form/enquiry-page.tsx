@@ -14,7 +14,7 @@ export type EnquiryPageContent = {
   titleStyle: TextStyle;
   intro: StyledText;
   form: EnquiryFormContent;
-  whatsApp?: WhatsAppContent;
+  whatsApp: WhatsAppContent;
   seo: { metaTitle: string; metaDescription: string };
 };
 

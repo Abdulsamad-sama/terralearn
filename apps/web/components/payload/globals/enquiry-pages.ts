@@ -94,13 +94,14 @@ function whatsAppFields({ whatsApp }: EnquiryPageContent): Field {
           label: "WhatsApp number",
           type: "text",
           maxLength: 30,
+          defaultValue: () => whatsApp.number,
           admin: { width: "50%", description: "With the country code, e.g. +234 … The button is hidden while this is empty." },
           validate: (value: string | null | undefined) =>
             !value?.trim() || whatsAppDigits(value) ? true : "Start with the country code, e.g. +234 for Nigeria, without the first 0.",
         },
-        line("label", "Button text", whatsApp?.label ?? "", 40),
+        line("label", "Button text", whatsApp.label, 40),
       ),
-      line("message", "Message already typed for them", whatsApp?.message ?? "", 160, "They can change it before sending."),
+      line("message", "Message already typed for them", whatsApp.message, 160, "They can change it before sending."),
     ],
   };
 }
@@ -144,7 +145,7 @@ function enquiryGlobal(kind: EnquiryKind, slug: string, label: string, path: str
             label: "3. Buttons & thank you",
             fields: [
               line("buttonLabel", "Blue button", form.buttonLabel, 40),
-              ...(kind === "demo" ? [whatsAppFields(d)] : []),
+              whatsAppFields(d),
               line("successHeading", "After sending: heading", form.successHeading, 60),
               line("successMessage", "After sending: message", form.successMessage, 200),
             ],
