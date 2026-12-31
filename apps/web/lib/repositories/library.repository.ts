@@ -135,7 +135,7 @@ export function toLibrarySubject(category: Category, episodes: readonly Video[])
   };
 }
 
-async function findSubjects(where: Where): Promise<{ category: Category; episodes: Video[] }[]> {
+export async function findSubjects(where: Where): Promise<{ category: Category; episodes: Video[] }[]> {
   const payload = await getPayload({ config });
   const categories = await payload.find({
     collection: "categories",

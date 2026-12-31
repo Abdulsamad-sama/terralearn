@@ -24,6 +24,7 @@ import * as migration_20261230_124151_add_broadcast_banners_and_policy from './2
 import * as migration_20261231_030313_learner_home from './20261231_030313_learner_home';
 import * as migration_20261231_032744_enquiry_pages from './20261231_032744_enquiry_pages';
 import * as migration_20261231_035508_enquiry_whatsapp_and_wording from './20261231_035508_enquiry_whatsapp_and_wording';
+import * as migration_20261231_052043_sdg_series from './20261231_052043_sdg_series';
 
 export const migrations = [
   {
@@ -154,6 +155,11 @@ export const migrations = [
   {
     up: migration_20261231_035508_enquiry_whatsapp_and_wording.up,
     down: migration_20261231_035508_enquiry_whatsapp_and_wording.down,
-    name: '20261231_035508_enquiry_whatsapp_and_wording'
+    name: '20261231_035508_enquiry_whatsapp_and_wording',
+  },
+  {
+    up: migration_20261231_052043_sdg_series.up,
+    down: migration_20261231_052043_sdg_series.down,
+    name: '20261231_052043_sdg_series'
   },
 ];

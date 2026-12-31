@@ -1,4 +1,6 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, Field, GroupField } from "payload";
+import { videoSourceFields } from "@/components/payload/collections/sdg-goals";
+import { DEFAULT_SDG_WORDS } from "@/components/pages/sdg/sdg-content";
 import { CLASS_LEVELS, SUBJECT_COLOURS, SUBJECT_ICONS } from "@/components/pages/library/library-content";
 
 /** The classes a subject or video is for (Primary 1 – JSS 3), shared with Videos. */
@@ -12,6 +14,90 @@ export const classesField = (description: string) =>
     admin: { description },
   }) as const;
 
+
+const W = DEFAULT_SDG_WORDS;
+type LayoutData = { layout?: string | null } | undefined;
+const isGoalsSeries = (_: unknown, siblingData: LayoutData) => siblingData?.layout === "goals";
+const word = (name: string, label: string, placeholder: string, textarea = false): Field =>
+  textarea
+    ? { name, label, type: "textarea", maxLength: 300, admin: { placeholder } }
+    : { name, label, type: "text", maxLength: 300, admin: { placeholder } };
+
+/**
+ * The SDG Series layout: a series page with “Watch the full series” and the
+ * 17 goals (from /admin → SDG goals). Off for every other subject.
+ */
+const seriesField: GroupField = {
+  name: "series",
+  label: "Series page (SDG layout)",
+  type: "group",
+  admin: {
+    description: "For the Sustainable Development Goals Series. Leave “Page layout” on “List of episodes” for every other subject.",
+  },
+  fields: [
+    {
+      name: "layout",
+      label: "Page layout",
+      type: "select",
+      defaultValue: "episodes",
+      options: [
+        { label: "List of episodes", value: "episodes" },
+        { label: "Goals series (SDG): full series + 17 goals", value: "goals" },
+      ],
+    },
+    {
+      type: "collapsible",
+      label: "Watch the complete series",
+      admin: { condition: isGoalsSeries, initCollapsed: true },
+      fields: [
+        {
+          name: "fullSeries",
+          label: "Videos in the full series",
+          type: "array",
+          labels: { singular: "Video", plural: "Videos" },
+          admin: {
+            initCollapsed: true,
+            description: "Played one after another. Leave empty to play every published episode of this subject in order.",
+          },
+          fields: videoSourceFields(),
+        },
+        {
+          name: "fullSeriesPicture",
+          label: "Picture for the full series",
+          type: "upload",
+          relationTo: "media",
+          filterOptions: { mimeType: { contains: "image" } },
+          admin: { description: "The wide picture with the play button. Leave empty to use the subject's picture." },
+        },
+        word("fullSeriesButton", "Button", W.fullSeriesButton),
+        word("fullSeriesTitle", "Title on the picture", W.fullSeriesTitle),
+        word("fullSeriesNote", "Line on the picture", W.fullSeriesNote),
+      ],
+    },
+    {
+      type: "collapsible",
+      label: "Words on the page",
+      admin: { condition: isGoalsSeries, initCollapsed: true },
+      fields: [
+        word("eyebrow", "Small line above the title", W.eyebrow),
+        word("goalsEyebrow", "Small line above the goals", W.goalsEyebrow),
+        word("goalsHeading", "Goals heading", W.goalsHeading),
+        word("goalsIntro", "Line under the goals heading", W.goalsIntro),
+        word("comingSoon", "Label on goals with no content yet", W.comingSoon),
+        word("watchHeading", "Section: watch", W.sections.watch),
+        word("activitiesHeading", "Section: activities", W.sections.activities),
+        word("quizzesHeading", "Section: quizzes", W.sections.quizzes),
+        word("moreHeading", "Section: more information", W.sections.more),
+        word("relatedHeading", "Section: related", W.sections.related),
+        word("signUpNudge", "Line under the videos (visitors)", W.signUp.nudge),
+        word("signUpTitle", "Sign-up box: title", W.signUp.title),
+        word("signUpText", "Sign-up box: text", W.signUp.text, true),
+        word("signUpButton", "Sign-up box: button", W.signUp.button),
+        word("logInLabel", "Sign-up box: log-in link", W.signUp.logIn),
+      ],
+    },
+  ],
+};
 
 export const Categories: CollectionConfig = {
   slug: "categories",
@@ -92,6 +178,7 @@ export const Categories: CollectionConfig = {
       min: 0,
       admin: { position: "sidebar", description: "Lower numbers come first in the Learning Library." },
     },
+    seriesField,
     {
       name: "videos",
       type: "join",

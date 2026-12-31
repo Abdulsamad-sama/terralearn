@@ -27,6 +27,7 @@ import { seedSystemRoles } from "@/components/payload/collections/seed-system-ro
 import { Testimonials } from "@/components/payload/collections/testimonials";
 import { Users } from "@/components/payload/collections/users";
 import { Videos } from "@/components/payload/collections/videos";
+import { SdgGoals } from "@/components/payload/collections/sdg-goals";
 import { CollectionDefinitions } from "@/components/payload/collections/programs";
 import { AudienceCollections } from "@/components/payload/collections/audience";
 import { EmailPreferences } from "@/components/payload/collections/email-preferences";
@@ -46,7 +47,7 @@ import { Footer } from "@/components/payload/globals/footer";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const phaseFourCollections = [
-  Users, Media, AuditLogs, Videos, Categories, Pages, FAQ, Testimonials, Logos,
+  Users, Media, AuditLogs, Videos, Categories, SdgGoals, Pages, FAQ, Testimonials, Logos,
   ...CollectionDefinitions, ...AudienceCollections, EmailPreferences, Broadcasts, BroadcastDeliveries,
 ];
 const phaseFourGlobals = [Home, HomePage, AboutPage, SchoolsPage, FaqsPage, PricingPage, LibraryPage, DemoPage, PartnerPage, LearnerHome, SiteSettings, Navigation, Footer];

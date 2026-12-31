@@ -6,7 +6,7 @@ import { assertNotLastAdmin, assertRoleMayBeDeleted } from "@/components/payload
 const resources = buildPermissionResources([], []);
 const audienceSlugs = new Set(["subscribers", "inquiries", "waitlist"]);
 const editorContentSlugs = new Set([
-  "videos", "categories", "pages", "faq", "testimonials", "logos",
+  "videos", "categories", "sdg-goals", "pages", "faq", "testimonials", "logos",
   "announcements", "events", "campaigns", "courses", "media", "home", "homePage", "aboutPage", "schoolsPage", "faqsPage", "pricingPage", "libraryPage", "demoPage", "partnerPage", "learnerHome",
 ]);
 

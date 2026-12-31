@@ -27,7 +27,7 @@ export const Media: CollectionConfig = {
     },
   },
   upload: {
-    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"],
+    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "video/mp4", "video/webm"],
   },
   fields: [
     {

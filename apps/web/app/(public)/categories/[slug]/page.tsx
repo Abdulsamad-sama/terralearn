@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SubjectPage } from "@/components/pages/library/subject-page";
+import { SdgSeriesPage } from "@/components/pages/sdg/sdg-series-page";
+import { getSdgSeries } from "@/lib/repositories/sdg.repository";
 import { getLibraryContent, getLibrarySubject, getLibrarySubjects } from "@/lib/repositories/library.repository";
 import { constructMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
@@ -36,7 +38,9 @@ export async function generateStaticParams() {
 
 export default async function SubjectRoute({ params }: SubjectRouteProps) {
   const { slug } = await params;
-  const [content, found] = await Promise.all([getLibraryContent(), getLibrarySubject(slug)]);
+  const [content, found, series] = await Promise.all([getLibraryContent(), getLibrarySubject(slug), getSdgSeries(slug)]);
   if (!found) notFound();
+  // The SDG Series (Categories → “Page layout: Goals series”) has its own page.
+  if (series) return <SdgSeriesPage series={series} backLabel={content.subjectPage.backLabel} />;
   return <SubjectPage subject={found.subject} episodes={found.episodes} content={content} />;
 }

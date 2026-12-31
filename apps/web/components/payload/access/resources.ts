@@ -18,6 +18,7 @@ type RoleResourceSlug = RolePermissionEntry["resource"];
 const PERMISSION_RESOURCE_CATALOG = [
   { slug: "videos", label: "Videos", drafts: true },
   { slug: "categories", label: "Categories", drafts: true },
+  { slug: "sdg-goals", label: "SDG goals", drafts: false },
   { slug: "pages", label: "Pages", drafts: true },
   { slug: "faq", label: "FAQ", drafts: true },
   { slug: "testimonials", label: "Testimonials", drafts: true },
@@ -176,7 +177,7 @@ export function permissionFields(resources: readonly PermissionResource[], updat
 export const EDITOR_CAN_PUBLISH = true;
 
 export const EDITOR_CONTENT_RESOURCES = new Set([
-  "videos", "categories", "pages", "faq", "testimonials", "logos",
+  "videos", "categories", "sdg-goals", "pages", "faq", "testimonials", "logos",
   "announcements", "events", "campaigns", "courses", "media",
   "home", "homePage", "aboutPage", "schoolsPage", "faqsPage", "pricingPage", "libraryPage",
   "demoPage", "partnerPage", "learnerHome",
