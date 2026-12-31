@@ -109,7 +109,7 @@ export const DEFAULT_HOME: HomeContent = {
     leafWord: "beyond",
     headlineStyle: DESIGN_STYLE,
     primaryButton: { label: "Explore TerraLearn", href: "/explore" },
-    secondaryButton: { label: "Book a Demo", href: "/contact" },
+    secondaryButton: { label: "Book a Demo", href: "/book-a-demo" },
     image: DEFAULT_HERO_IMAGE,
     seriesCard: {
       status: "Available now",
@@ -162,7 +162,7 @@ export const DEFAULT_HOME: HomeContent = {
     heading: "Ready to take learning beyond the classroom?",
     headingStyle: DESIGN_STYLE,
     primaryButton: { label: "Get started", href: "/get-involved" },
-    secondaryButton: { label: "Book a demo", href: "/contact" },
+    secondaryButton: { label: "Book a demo", href: "/book-a-demo" },
   },
   seo: {
     metaTitle: "TerraLearn",

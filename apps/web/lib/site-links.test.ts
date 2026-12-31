@@ -41,7 +41,9 @@ describe("validateSiteLink", () => {
     const result = await validateSiteLink("/aboutPage", reqWithPages(["impact"]));
     expect(result).toContain("There is no page at /aboutPage");
     expect(await validateSiteLink("/donate", reqWithPages(["impact"]))).toContain("/donate");
-    expect(await validateSiteLink("/pricing", reqWithPages(["impact"]))).toBe(true);
+    for (const path of ["/pricing", "/book-a-demo", "/partner-with-us"]) {
+      expect(await validateSiteLink(path, reqWithPages(["impact"]))).toBe(true);
+    }
   });
 
   it("refuses links in the wrong format, and does not block saving when Pages can't be read", async () => {

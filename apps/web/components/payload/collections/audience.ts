@@ -39,6 +39,7 @@ const sendInquiryNotificationHook: CollectionAfterChangeHook = async ({ doc, ope
       doc.email as string,
       doc.organization as string,
       doc.message as string,
+      typeof doc.category === "string" ? doc.category : undefined,
     );
   } catch (err) {
     console.error("[inquiries] Failed to send inquiry notification email:", err);

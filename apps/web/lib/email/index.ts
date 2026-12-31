@@ -149,11 +149,12 @@ export async function sendInquiryNotification(
   email: string,
   organization: string,
   message: string,
+  category?: string,
 ) {
   return sendEmail({
     to: getRequiredEnv("INQUIRY_EMAIL"),
     replyTo: email,
-    subject: `New Partner Inquiry from ${organization}`,
-    html: inquiryNotificationEmail({ name, email, organization, message }),
+    subject: category ? `${category}: ${name}` : `New Partner Inquiry from ${organization}`,
+    html: inquiryNotificationEmail({ name, email, organization, message, category }),
   });
 }

@@ -114,7 +114,7 @@ export const DEFAULT_ABOUT: AboutContent = {
   closer: {
     heading: "Supporting learning beyond the classroom",
     text: "We believe meaningful education is a shared responsibility. Our platform is designed to complement classroom instruction and support parents, educators, schools and institutional partners in creating enriching learning experiences for children.",
-    primaryButton: { label: "Book a Demo", url: "/contact" },
+    primaryButton: { label: "Book a Demo", url: "/book-a-demo" },
     secondaryButton: { label: "Explore TerraLearn", url: "/explore" },
   },
   seo: {

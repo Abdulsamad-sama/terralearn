@@ -20,6 +20,8 @@ const nonCmsRootPaths = new Set([
   "partners", // designed Schools & Organisations page (/admin → Schools & Organisations)
   "faqs", // designed FAQs page (/admin → FAQs page)
   "pricing", // designed Pricing page (/admin → Pricing page)
+  "book-a-demo", // designed page (/admin → Book a Demo page)
+  "partner-with-us", // designed page (/admin → Partner with Us page)
   "preview",
   "privacy",
   "reset-password",

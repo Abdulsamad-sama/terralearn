@@ -11,7 +11,7 @@ import { getPayload } from "payload";
 import config from "@/payload.config";
 import { normalizeEmail } from "@/lib/email/types";
 import { getEmailPreference, recordOptIn } from "@/lib/email/preferences";
-import type { NewsletterInput, WaitlistInput, SimpleWaitlistInput, InquiryInput } from "./schemas";
+import type { NewsletterInput, WaitlistInput, SimpleWaitlistInput, InquiryInput, EnquiryInput } from "./schemas";
 
 async function getClient() {
   return getPayload({ config });
@@ -134,6 +134,38 @@ export async function createInquiry(
       email: data.email,
       organization: data.organization,
       message: data.message,
+      status: "PENDING",
+    },
+    overrideAccess: true,
+  });
+  return { created: true };
+}
+
+/** Shown in /admin → Inquiries (Category) and in the email to the team. */
+const ENQUIRY_CATEGORY = { demo: "Book a demo", partner: "Partner with us" } as const;
+
+/** The answers as one readable message, e.g. "Who it's for: A school". Unanswered questions are left out. */
+export function enquiryMessage(data: EnquiryInput): string {
+  const details = [
+    [data.kind === "demo" ? "Who it's for" : "Type of organisation", data.who],
+    ["Learners", data.learners],
+    ["Interested in", data.interests.join(", ")],
+  ].flatMap(([label, value]) => (value ? [`${label}: ${value}`] : []));
+  return [details.join("\n"), data.message].filter(Boolean).join("\n\n") || ENQUIRY_CATEGORY[data.kind];
+}
+
+/** Saves a Book a Demo or Partner with Us message to Inquiries; its afterChange hook emails the team. */
+export async function createEnquiry(data: EnquiryInput): Promise<{ created: true }> {
+  const payload = await getClient();
+  await payload.create({
+    collection: "inquiries",
+    data: {
+      name: data.name,
+      email: data.email,
+      // Inquiries always has an organisation; a family booking a demo has none.
+      organization: data.organisation || data.who || "Not given",
+      category: ENQUIRY_CATEGORY[data.kind],
+      message: enquiryMessage(data),
       status: "PENDING",
     },
     overrideAccess: true,

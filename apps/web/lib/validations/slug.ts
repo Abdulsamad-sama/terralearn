@@ -18,6 +18,8 @@ export const RESERVED_SLUGS = [
   "partners",
   "faqs",
   "pricing",
+  "book-a-demo",
+  "partner-with-us",
   "get-involved",
   "contact",
   "courses",

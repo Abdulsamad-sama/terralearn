@@ -41,7 +41,7 @@ export const DEFAULT_FOOTER: FooterData = {
     {
       heading: "Get in touch",
       links: [
-        { label: "Book a Demo", url: "/contact" },
+        { label: "Book a Demo", url: "/book-a-demo" },
         { label: "General inquiries", url: "/contact" },
       ],
     },

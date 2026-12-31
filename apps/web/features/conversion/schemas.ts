@@ -9,9 +9,11 @@ export {
   waitlistSchema,
   simpleWaitlistSchema,
   inquirySchema,
+  enquirySchema,
   type NewsletterInput,
   type WaitlistInput,
   type SimpleWaitlistInput,
   type InquiryInput,
+  type EnquiryInput,
 } from "@/lib/validations/conversion";
 

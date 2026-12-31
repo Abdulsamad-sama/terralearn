@@ -22,6 +22,7 @@ import * as migration_20261221_153659_learning_library from './20261221_153659_l
 import * as migration_20261229_020100_email_broadcasts_and_preferences from './20261229_020100_email_broadcasts_and_preferences';
 import * as migration_20261230_124151_add_broadcast_banners_and_policy from './20261230_124151_add_broadcast_banners_and_policy';
 import * as migration_20261231_030313_learner_home from './20261231_030313_learner_home';
+import * as migration_20261231_032744_enquiry_pages from './20261231_032744_enquiry_pages';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261231_030313_learner_home.up,
     down: migration_20261231_030313_learner_home.down,
-    name: '20261231_030313_learner_home'
+    name: '20261231_030313_learner_home',
+  },
+  {
+    up: migration_20261231_032744_enquiry_pages.up,
+    down: migration_20261231_032744_enquiry_pages.down,
+    name: '20261231_032744_enquiry_pages'
   },
 ];

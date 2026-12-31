@@ -48,7 +48,7 @@ describe("FAQs page content", () => {
       .flatMap((g) => g.questions)
       .flatMap((q) => q.answer.flat())
       .flatMap((run) => (run.kind === "text" && run.href ? [run.href] : []));
-    expect(links).toEqual(expect.arrayContaining(["/about", "/privacy", "/pricing", "/contact", "https://doi.org/10.3102/0034654315627366"]));
+    expect(links).toEqual(expect.arrayContaining(["/about", "/privacy", "/pricing", "/book-a-demo", "https://doi.org/10.3102/0034654315627366"]));
   });
 
   it("maps saved groups, drops empty questions and falls back where needed", () => {

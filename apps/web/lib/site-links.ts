@@ -21,12 +21,14 @@ export const DESIGNED_PAGE_LINKS: readonly SiteLinkOption[] = [
   { label: "FAQs: Getting Started", url: "/faqs#getting-started" },
   { label: "Pricing", url: "/pricing" },
   { label: "Pricing: Reward & email", url: "/pricing#notify" },
+  { label: "Book a Demo", url: "/book-a-demo" },
+  { label: "Partner with Us", url: "/partner-with-us" },
   { label: "Learning Library", url: "/explore" },
   { label: "Courses", url: "/courses" },
 ];
 
 /** Paths that always exist, plus folders whose sub-pages come from other collections. */
-const DESIGNED_PATHS = new Set(["/", "/about", "/partners", "/faqs", "/pricing", "/explore", "/courses", "/admin", "/login"]);
+const DESIGNED_PATHS = new Set(["/", "/about", "/partners", "/faqs", "/pricing", "/book-a-demo", "/partner-with-us", "/explore", "/courses", "/admin", "/login"]);
 const DESIGNED_PREFIXES = ["/explore/", "/categories/", "/courses/"];
 
 /**

@@ -149,7 +149,7 @@ export const DEFAULT_FAQS: FaqsContent = {
       q("Can I cancel my subscription at any time?", t("Yes. You can cancel your subscription at any time.")),
       q(
         "Can I see how TerraLearn works before signing up?",
-        answer("Yes. You can watch a preview of our animated learning series or ", ["book a demo", "/contact"], " to explore how TerraLearn works."),
+        answer("Yes. You can watch a preview of our animated learning series or ", ["book a demo", "/book-a-demo"], " to explore how TerraLearn works."),
       ),
     ]),
   },
