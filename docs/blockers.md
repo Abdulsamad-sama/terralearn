@@ -52,7 +52,6 @@
 | Add TerraLearn's WhatsApp number. "Reach us on WhatsApp" stays hidden until then | /admin → Book a Demo page → 3. Buttons & thank you | Content |
 | Messages are emailed to the `INQUIRY_EMAIL` address. Confirm it is set in production and is an inbox someone reads | Vercel env | Engineering |
 | "Contact Us" and "General inquiries" still open the older /contact page, whose heading has a typo ("Cotact our team") | /admin → Pages → Contact | Content / Design |
-| Migration `20261231_032744_enquiry_pages` and the learner home's `20261231_030313_learner_home` were made side by side, so neither `.json` snapshot includes the other's tables. When the second one is merged, keep both entries in `migrations/index.ts` in name order and both names in every shared list, run `payload generate:types`, then recreate the later migration's `.json` before making any new migration | `apps/web/migrations` | Engineering |
 
 ## CMS admin mobile drawer scroll (Dec 2026, `apps/web`)
 

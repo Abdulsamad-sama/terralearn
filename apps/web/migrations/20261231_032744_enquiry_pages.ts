@@ -186,8 +186,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "partner_page_form_who" CASCADE;
   DROP TABLE "partner_page" CASCADE;
   ALTER TABLE "roles_permissions" ALTER COLUMN "resource" SET DATA TYPE text;
+  DELETE FROM "roles_permissions" WHERE "resource" IN ('demoPage', 'partnerPage');
   DROP TYPE "public"."enum_roles_permissions_resource";
-  CREATE TYPE "public"."enum_roles_permissions_resource" AS ENUM('aboutPage', 'announcements', 'broadcast-deliveries', 'broadcasts', 'campaigns', 'categories', 'courses', 'email-preferences', 'events', 'faq', 'faqsPage', 'footer', 'homePage', 'home', 'inquiries', 'libraryPage', 'logos', 'media', 'navigation', 'pages', 'pricingPage', 'schoolsPage', 'siteSettings', 'subscribers', 'testimonials', 'videos', 'waitlist');
+  CREATE TYPE "public"."enum_roles_permissions_resource" AS ENUM('aboutPage', 'announcements', 'broadcast-deliveries', 'broadcasts', 'campaigns', 'categories', 'courses', 'email-preferences', 'events', 'faq', 'faqsPage', 'footer', 'homePage', 'home', 'inquiries', 'learnerHome', 'libraryPage', 'logos', 'media', 'navigation', 'pages', 'pricingPage', 'schoolsPage', 'siteSettings', 'subscribers', 'testimonials', 'videos', 'waitlist');
   ALTER TABLE "roles_permissions" ALTER COLUMN "resource" SET DATA TYPE "public"."enum_roles_permissions_resource" USING "resource"::"public"."enum_roles_permissions_resource";
   ALTER TABLE "home_page" ALTER COLUMN "hero_secondary_url" SET DEFAULT '/contact';
   ALTER TABLE "home_page" ALTER COLUMN "closer_secondary_url" SET DEFAULT '/contact';

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Nunito } from "next/font/google";
 import { APP_URL } from "@/lib/seo";
 import "./globals.css";
+import "./learner.css";
 
 const nunito = Nunito({
   subsets: ["latin"],

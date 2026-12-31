@@ -52861,6 +52861,128 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.learner_home": {
+      "name": "learner_home",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "greeting_line": {
+          "name": "greeting_line",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "challenge_show": {
+          "name": "challenge_show",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "challenge_label": {
+          "name": "challenge_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "challenge_prompt": {
+          "name": "challenge_prompt",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "challenge_button_label": {
+          "name": "challenge_button_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "challenge_done_message": {
+          "name": "challenge_done_message",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_continue_label": {
+          "name": "headings_continue_label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_library": {
+          "name": "headings_library",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_library_intro": {
+          "name": "headings_library_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_recommended": {
+          "name": "headings_recommended",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_journey": {
+          "name": "headings_journey",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_badges": {
+          "name": "headings_badges",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_favourites": {
+          "name": "headings_favourites",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_favourites_empty": {
+          "name": "headings_favourites_empty",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "headings_progress_intro": {
+          "name": "headings_progress_intro",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.site_settings_social_links": {
       "name": "site_settings_social_links",
       "schema": "",
@@ -61888,6 +62010,7 @@
         "homePage",
         "home",
         "inquiries",
+        "learnerHome",
         "libraryPage",
         "logos",
         "media",
@@ -70164,6 +70287,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "fb9e7dab-f919-4367-a30c-4377bb45069e",
+  "id": "7acc19ef-1ad2-45a2-9892-bd794f7ff658",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

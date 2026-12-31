@@ -137,6 +137,7 @@ export interface Config {
     libraryPage: LibraryPage;
     demoPage: DemoPage;
     partnerPage: PartnerPage;
+    learnerHome: LearnerHome;
     siteSettings: SiteSetting;
     navigation: Navigation;
     footer: Footer;
@@ -151,6 +152,7 @@ export interface Config {
     libraryPage: LibraryPageSelect<false> | LibraryPageSelect<true>;
     demoPage: DemoPageSelect<false> | DemoPageSelect<true>;
     partnerPage: PartnerPageSelect<false> | PartnerPageSelect<true>;
+    learnerHome: LearnerHomeSelect<false> | LearnerHomeSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
@@ -246,6 +248,7 @@ export interface Role {
           | 'homePage'
           | 'home'
           | 'inquiries'
+          | 'learnerHome'
           | 'libraryPage'
           | 'logos'
           | 'media'
@@ -7948,6 +7951,44 @@ export interface PartnerPage {
   createdAt?: string | null;
 }
 /**
+ * The words children see on their home in the learning app (learn.terralearn.org), and the Challenge of the week. Subjects and episodes come from Categories and Videos. Click Save and the app updates within a few minutes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "learnerHome".
+ */
+export interface LearnerHome {
+  id: number;
+  greeting?: {
+    line?: string | null;
+  };
+  challenge?: {
+    /**
+     * Leave unticked until there is a challenge to show.
+     */
+    show?: boolean | null;
+    label?: string | null;
+    /**
+     * One or two short sentences, e.g. “Find three things at home that could be used again instead of being thrown away.”
+     */
+    prompt?: string | null;
+    buttonLabel?: string | null;
+    doneMessage?: string | null;
+  };
+  headings?: {
+    continueLabel?: string | null;
+    library?: string | null;
+    libraryIntro?: string | null;
+    recommended?: string | null;
+    journey?: string | null;
+    badges?: string | null;
+    favourites?: string | null;
+    favouritesEmpty?: string | null;
+    progressIntro?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "siteSettings".
  */
@@ -10058,6 +10099,42 @@ export interface PartnerPageSelect<T extends boolean = true> {
     | {
         metaTitle?: T;
         metaDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "learnerHome_select".
+ */
+export interface LearnerHomeSelect<T extends boolean = true> {
+  greeting?:
+    | T
+    | {
+        line?: T;
+      };
+  challenge?:
+    | T
+    | {
+        show?: T;
+        label?: T;
+        prompt?: T;
+        buttonLabel?: T;
+        doneMessage?: T;
+      };
+  headings?:
+    | T
+    | {
+        continueLabel?: T;
+        library?: T;
+        libraryIntro?: T;
+        recommended?: T;
+        journey?: T;
+        badges?: T;
+        favourites?: T;
+        favouritesEmpty?: T;
+        progressIntro?: T;
       };
   updatedAt?: T;
   createdAt?: T;

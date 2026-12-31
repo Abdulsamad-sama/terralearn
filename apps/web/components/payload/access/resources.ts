@@ -42,6 +42,7 @@ const PERMISSION_RESOURCE_CATALOG = [
   { slug: "libraryPage", label: "Learning Library page", drafts: false, kind: "global" },
   { slug: "demoPage", label: "Book a Demo page", drafts: false, kind: "global" },
   { slug: "partnerPage", label: "Partner with Us page", drafts: false, kind: "global" },
+  { slug: "learnerHome", label: "Learning app home", drafts: false, kind: "global" },
   { slug: "siteSettings", label: "Site Settings", drafts: false, kind: "global" },
   { slug: "navigation", label: "Navigation", drafts: false, kind: "global" },
   { slug: "footer", label: "Footer", drafts: false, kind: "global" },
@@ -178,7 +179,7 @@ export const EDITOR_CONTENT_RESOURCES = new Set([
   "videos", "categories", "pages", "faq", "testimonials", "logos",
   "announcements", "events", "campaigns", "courses", "media",
   "home", "homePage", "aboutPage", "schoolsPage", "faqsPage", "pricingPage", "libraryPage",
-  "demoPage", "partnerPage",
+  "demoPage", "partnerPage", "learnerHome",
 ]);
 
 export function createDefaultPermissions(
