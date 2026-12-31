@@ -8,9 +8,10 @@ import { mediaSrc } from "@/lib/cms/media-url";
 import { parseYouTubeUrl } from "@/lib/video/youtube-shared";
 import { findSubjects } from "@/lib/repositories/library.repository";
 import type { LibraryPicture } from "@/components/pages/library/library-content";
-import { SDG_GOALS, sdgStyle } from "@/components/pages/sdg/sdg-goals";
+import { SDG_GOALS, sdgStyle, topicStyle } from "@/components/pages/sdg/sdg-goals";
 import {
   DEFAULT_SDG_WORDS,
+  DEFAULT_TOPIC_WORDS,
   type SdgGoal,
   type SdgLink,
   type SdgQuiz,
@@ -138,17 +139,22 @@ function richTextHtml(data: SdgGoalDoc["moreText"]): string {
   }
 }
 
-export function toSdgGoal(doc: SdgGoalDoc): SdgGoal | null {
-  const style = sdgStyle(doc.number);
+/** A topic as the pages show it. With the UN colours, numbers outside 1–17 are left out. */
+export function toSdgGoal(doc: SdgGoalDoc, useSdgColours = true): SdgGoal | null {
+  const style = topicStyle(doc.number, doc, useSdgColours);
+  const fallback = useSdgColours ? sdgStyle(doc.number) : undefined;
   if (!style) return null;
+  const slug = clean(doc.slug) ?? fallback?.slug;
+  const name = clean(doc.name) ?? fallback?.name;
+  if (!slug || !name) return null;
   const goalVideos = videos(doc.videos, `v${doc.number}`);
   const activities = links(doc.activities, `a${doc.number}`);
   const quizzes = toSdgQuizzes(doc.quizzes);
   const moreVideo = doc.moreVideo?.show === true ? toSdgVideo(doc.moreVideo, `m${doc.number}`) : null;
   return {
-    number: style.number,
-    slug: clean(doc.slug) ?? style.slug,
-    name: clean(doc.name) ?? style.name,
+    number: doc.number,
+    slug,
+    name,
     colour: style.colour,
     darkText: style.darkText,
     icon: style.icon,
@@ -179,9 +185,10 @@ function emptyGoal(number: number): SdgGoal | null {
 }
 
 export function seriesWords(saved: Category["series"]): SdgSeriesWords {
-  const d = DEFAULT_SDG_WORDS;
+  const d = saved?.useSdgColours === true ? DEFAULT_SDG_WORDS : DEFAULT_TOPIC_WORDS;
   const w = (value: string | null | undefined, fallback: string) => clean(value) ?? fallback;
   return {
+    topicWord: w(saved?.topicWord, d.topicWord),
     eyebrow: w(saved?.eyebrow, d.eyebrow),
     fullSeriesButton: w(saved?.fullSeriesButton, d.fullSeriesButton),
     fullSeriesTitle: w(saved?.fullSeriesTitle, d.fullSeriesTitle),
@@ -217,26 +224,32 @@ export function fullSeriesVideos(category: Category, episodes: readonly Video[])
   });
 }
 
-async function loadGoals(): Promise<SdgGoal[]> {
+/**
+ * The subject's topics in order. The SDG Series always shows all 17 goals
+ * (a goal missing from /admin shows as Coming soon).
+ */
+async function loadGoals(subjectId: number, useSdgColours: boolean): Promise<SdgGoal[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: "sdg-goals",
+    where: { subject: { equals: subjectId } },
     depth: 2,
-    limit: 50,
+    limit: 200,
     pagination: false,
     overrideAccess: false,
     sort: "number",
   });
+  if (!useSdgColours) return docs.flatMap((doc) => toSdgGoal(doc, false) ?? []);
   return SDG_GOALS.flatMap(({ number }) => {
     const doc = docs.find((entry) => entry.number === number);
-    const goal = doc ? toSdgGoal(doc) : emptyGoal(number);
+    const goal = doc ? toSdgGoal(doc, true) : emptyGoal(number);
     return goal ? [goal] : [];
   });
 }
 
 /**
- * The series page's content, or null when the subject doesn't exist or
- * doesn't use the goals layout (it then keeps the list of episodes).
+ * A subject page with the Topics layout, or null when the subject doesn't
+ * exist or keeps the list of episodes.
  */
 export async function getSdgSeries(slug: string): Promise<SdgSeries | null> {
   return withCache(
@@ -256,7 +269,7 @@ export async function getSdgSeries(slug: string): Promise<SdgSeries | null> {
           words: seriesWords(full.series),
           fullSeries: fullSeriesVideos(full, episodes),
           fullSeriesPicture: picture(full.series?.fullSeriesPicture, category.name) ?? picture(category.cover, category.name) ?? firstPicture,
-          goals: await loadGoals(),
+          goals: await loadGoals(category.id, full.series?.useSdgColours === true),
         };
       } catch (error) {
         throw new ContentUnavailableError(`Could not load the series "${slug}" from the CMS.`, { cause: error });
@@ -274,7 +287,7 @@ export async function getSdgSeries(slug: string): Promise<SdgSeries | null> {
   );
 }
 
-/** Every subject that uses the goals layout, for the learning app. */
+/** Every subject that uses the Topics layout, for the learning app and the topic pages. */
 export async function getSdgSeriesList(): Promise<SdgSeries[]> {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({

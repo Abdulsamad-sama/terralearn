@@ -1,11 +1,14 @@
-import type { ArrayField, CollectionConfig, Field, Validate } from "payload";
+import type { ArrayField, CollectionBeforeValidateHook, CollectionConfig, Field, Validate } from "payload";
+import { TOPIC_COLOURS, TOPIC_ICONS } from "@/components/pages/sdg/sdg-goals";
 
 /**
- * SDG goals: one entry per Sustainable Development Goal (all 17 are made
- * ready by the migration). Shown on the SDG Series page and each goal's
- * own page. A goal shows “Coming soon” until it has a video, an activity
- * or a quiz. Colours and icons are fixed by the goal number
- * (components/pages/sdg/sdg-goals.ts).
+ * Topics: the boxes on a subject page that uses the “Topics” layout, each
+ * with its own page (videos, activities, quizzes, more information,
+ * related). Edited from the subject (/admin → Categories → a subject →
+ * Topics), so this list has no menu entry of its own. For the SDG Series
+ * the topics are the 17 goals (made ready by a migration) with the UN
+ * colours and icons; other subjects pick a colour and icon per topic.
+ * The slug stays "sdg-goals" because the tables already exist.
  */
 
 const httpsUrl: Validate<string | null | undefined> = (value) => {
@@ -95,40 +98,100 @@ const oneCorrectAnswer: Validate<unknown[] | null | undefined> = (value) => {
   return correct === 1 ? true : "Tick exactly one answer as the correct one.";
 };
 
+/** The topic's web address from its name, when the slug box is left empty. */
+export function topicSlug(name: string): string {
+  return (
+    name
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "topic"
+  );
+}
+
+const fillSlug: CollectionBeforeValidateHook = ({ data }) => {
+  if (data && typeof data.name === "string" && !(typeof data.slug === "string" && data.slug.trim())) {
+    return { ...data, slug: topicSlug(data.name) };
+  }
+  return data;
+};
+
 export const SdgGoals: CollectionConfig = {
   slug: "sdg-goals",
-  labels: { singular: "SDG goal", plural: "SDG goals" },
+  labels: { singular: "Topic", plural: "Topics" },
   defaultSort: "number",
   admin: {
     group: "Content Manager",
     useAsTitle: "name",
     description:
-      "The 17 goals of the SDG Series. Add videos, activities and quizzes to a goal; “Coming soon” goes away by itself once it has one. Empty sections don't show.",
-    defaultColumns: ["number", "name", "updatedAt"],
+      "Topics are edited from their subject: Categories → the subject → Topics. A topic shows “Coming soon” until it has a video, an activity or a quiz; empty sections don't show.",
+    defaultColumns: ["number", "name", "subject", "updatedAt"],
     listSearchableFields: ["name"],
-    pagination: { defaultLimit: 25 },
+    pagination: { defaultLimit: 50 },
   },
+  hooks: { beforeValidate: [fillSlug] },
   fields: [
+    {
+      name: "subject",
+      type: "relationship",
+      relationTo: "categories",
+      required: true,
+      index: true,
+      admin: { position: "sidebar", description: "The subject this topic belongs to." },
+    },
     {
       type: "row",
       fields: [
-        { name: "number", type: "number", required: true, unique: true, min: 1, max: 17, admin: { width: "20%", readOnly: true } },
+        {
+          name: "number",
+          type: "number",
+          required: true,
+          min: 1,
+          max: 99,
+          admin: { width: "20%", description: "Its place in the list. For the SDG Series, the goal number." },
+        },
         { name: "name", type: "text", required: true, maxLength: 120, admin: { width: "50%" } },
-        { name: "slug", type: "text", required: true, unique: true, index: true, admin: { width: "30%", description: "The end of the goal's web address." } },
+        {
+          name: "slug",
+          type: "text",
+          required: true,
+          index: true,
+          admin: { width: "30%", description: "The end of the web address. Leave empty to make it from the name." },
+        },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "colour",
+          type: "select",
+          defaultValue: "blue",
+          options: Object.entries(TOPIC_COLOURS).map(([value, { label }]) => ({ label, value })),
+          admin: { width: "50%", description: "Not used for the SDG Series (it keeps the UN colours)." },
+        },
+        {
+          name: "icon",
+          type: "select",
+          defaultValue: "book",
+          options: Object.entries(TOPIC_ICONS).map(([value, label]) => ({ label, value })),
+          admin: { width: "50%", description: "Not used for the SDG Series (it keeps the UN icons)." },
+        },
       ],
     },
     {
       name: "description",
       type: "textarea",
       maxLength: 600,
-      admin: { description: "One or two sentences under the goal's name." },
+      admin: { description: "One or two sentences under the topic's name." },
     },
     {
       type: "tabs",
       tabs: [
         {
           label: "Watch",
-          description: "Videos side by side. Add as many as the goal needs.",
+          description: "Videos side by side. Add as many as the topic needs.",
           fields: [
             {
               name: "videos",

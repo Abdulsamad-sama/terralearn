@@ -45,7 +45,7 @@ export function SdgSeriesView({ series, doneGoals }: { series: SdgSeries; doneGo
           {series.goals.map((goal) => (
             <li key={goal.number}>
               {goal.live ? (
-                <Link className="lgoal" href={`/library/${series.slug}/${goal.slug}`} aria-label={`Goal ${goal.number}: ${goal.name}`}>
+                <Link className="lgoal" href={`/library/${series.slug}/${goal.slug}`} aria-label={`${words.topicWord} ${goal.number}: ${goal.name}`}>
                   <SdgSquare goal={goal} />
                   <b>{goal.name}</b>
                   <small>
@@ -54,7 +54,7 @@ export function SdgSeriesView({ series, doneGoals }: { series: SdgSeries; doneGo
                 </Link>
               ) : (
                 <div className="lgoal soon">
-                  <span className="sr-only">Goal {goal.number}:</span>
+                  <span className="sr-only">{words.topicWord} {goal.number}:</span>
                   <SdgSquare goal={goal} />
                   <b>{goal.name}</b>
                   <span className="lgsoon">{words.comingSoon}</span>

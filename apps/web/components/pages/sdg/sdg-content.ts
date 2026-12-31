@@ -1,11 +1,12 @@
 import type { LibraryPicture } from "@/components/pages/library/library-content";
 
 /**
- * The SDG Series pages: a series page (/categories/<series>) with the full
- * series to watch and the 17 goals, and a page per goal
- * (/categories/<series>/<goal>) with fold-out sections. A section with
- * nothing in it is left out. The words are edited on the series' Category
- * in /admin; the goals in /admin → SDG goals.
+ * The Topics layout, first made for the SDG Series: a subject page
+ * (/categories/<subject>) with the full series to watch and a box per
+ * topic, and a page per topic (/categories/<subject>/<topic>) with
+ * fold-out sections. A section with nothing in it is left out. The words
+ * and the topics are edited on the subject in /admin → Categories.
+ * (Types keep the SDG names: a topic is an SdgGoal.)
  */
 
 /** A video to watch: a YouTube video, an uploaded file, or another page to embed (Vimeo). */
@@ -41,6 +42,8 @@ export type SdgGoal = {
 };
 
 export type SdgSeriesWords = {
+  /** What a topic is called: “Goal” for the SDG Series, “Topic” by default. */
+  topicWord: string;
   eyebrow: string;
   fullSeriesButton: string;
   fullSeriesTitle: string;
@@ -64,6 +67,7 @@ export type SdgSeries = {
 };
 
 export const DEFAULT_SDG_WORDS: SdgSeriesWords = {
+  topicWord: "Goal",
   eyebrow: "A TerraLearn series",
   fullSeriesButton: "Watch the full series",
   fullSeriesTitle: "Watch the complete series",
@@ -86,6 +90,16 @@ export const DEFAULT_SDG_WORDS: SdgSeriesWords = {
     button: "Sign up free",
     logIn: "I already have an account",
   },
+};
+
+/** The designed words for a subject that isn't the SDG Series. */
+export const DEFAULT_TOPIC_WORDS: SdgSeriesWords = {
+  ...DEFAULT_SDG_WORDS,
+  topicWord: "Topic",
+  eyebrow: "A TerraLearn subject",
+  goalsEyebrow: "Topics",
+  goalsHeading: "Explore the topics",
+  goalsIntro: "Each topic has its own stories, an activity and quizzes.",
 };
 
 /** How many words a count needs: “1 story”, “2 stories”. */

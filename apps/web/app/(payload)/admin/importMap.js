@@ -2,6 +2,7 @@ import { InviteUserAction as InviteUserAction_50a0381f7e9005ee568b4470110ed320 }
 import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6 } from '@/components/admin/cms-guide-help-button'
 import { BackToCollectionList as BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df } from '@/components/admin/back-to-collection-list'
 import { FetchVideoThumbnailButton as FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb } from '@/components/admin/fetch-video-thumbnail-button'
+import { SubjectTopicsField as SubjectTopicsField_0e5459cb2824613d143a5c4aa41fe93a } from '@/components/admin/subject-topics-field'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -57,6 +58,7 @@ export const importMap = {
   "@/components/admin/cms-guide-help-button#CMSGuideHelpButton": CMSGuideHelpButton_46a24c7151eb11363655448d19fabba6,
   "@/components/admin/back-to-collection-list#BackToCollectionList": BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df,
   "@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton": FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb,
+  "@/components/admin/subject-topics-field#SubjectTopicsField": SubjectTopicsField_0e5459cb2824613d143a5c4aa41fe93a,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

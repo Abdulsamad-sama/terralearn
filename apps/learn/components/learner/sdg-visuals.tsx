@@ -1,4 +1,4 @@
-/** A goal's line icon and its square in the UN colour. Same drawings as the website (apps/web/components/pages/sdg/sdg-goals.ts). */
+/** A topic's line icon and its coloured square. Same drawings as the website (apps/web/components/pages/sdg/sdg-goals.ts). */
 export const SDG_ICONS: Record<string, string> = {
   home: '<path d="M3 11 12 3l9 8M5 9v12h14V9M10 21v-6h4v6"/>',
   wheat: '<path d="M12 22V9M12 9c-2-1-3-3-3-5 2 0 3 1 3 3 0-2 1-3 3-3 0 2-1 4-3 5zM12 15c-2-1-4-1-5-3 2-1 4 0 5 1M12 15c2-1 4-1 5-3-2-1-4 0-5 1"/>',
@@ -17,6 +17,14 @@ export const SDG_ICONS: Record<string, string> = {
   tree: '<path d="M12 22v-6M7 16h10l-5-7 4 1-4-7-4 7 4-1z"/>',
   scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM12 3l-2 4h4z"/>',
   link: '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',
+  calculator: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  flask: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',
+  palette: '<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.4 3.4A1.5 1.5 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  laptop: '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-10-1 10-4 16-10 16zM4 21c3-5 6-8 11-11"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  puzzle: '<path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z"/>',
 };
 
 export function SdgIcon({ icon }: { icon: string }) {

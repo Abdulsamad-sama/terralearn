@@ -163,7 +163,7 @@ export function SdgGoalView({
       <header className="lghd">
         <SdgSquare goal={goal} large />
         <div>
-          <p className="leye">Goal {goal.number} of 17</p>
+          <p className="leye">{series.words.topicWord} {goal.number} of {series.goals.length}</p>
           <h1>{goal.name}</h1>
           {goal.description ? <p>{goal.description}</p> : null}
           {quizzes.length > 0 ? <p className="lcount">{done} of {quizzes.length} quizzes done</p> : null}

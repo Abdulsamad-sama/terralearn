@@ -37,6 +37,8 @@ const seriesSchema = z.object({
   name: z.string(),
   description: z.string(),
   words: z.object({
+    // Older websites don't send it.
+    topicWord: z.string().default("Goal"),
     eyebrow: z.string(),
     fullSeriesButton: z.string(),
     fullSeriesTitle: z.string(),
