@@ -88,7 +88,7 @@ export function SdgSeriesPage({ series, backLabel }: { series: SdgSeries; backLa
                     {goal.videos.length > 0 ? countLabel(goal.videos.length, "story", "stories") : "Explore"}
                   </span>
                 ) : (
-                  <span className="mt-1 self-start rounded-full border-2 border-tl-ink px-2 py-0.5 text-xs font-extrabold tracking-widest text-tl-ink uppercase">
+                  <span className="mt-1 self-start rounded-full border-2 border-tl-ink px-1.5 py-0.5 text-xs font-extrabold tracking-wide whitespace-nowrap text-tl-ink uppercase sm:px-2 sm:tracking-widest">
                     {words.comingSoon}
                   </span>
                 )}
