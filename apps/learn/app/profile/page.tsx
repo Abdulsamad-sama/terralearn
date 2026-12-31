@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
+import { prisma } from "@terralearn/db";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/dashboard/dashboard-parts";
 import { requireAccount } from "@/lib/account";
 import { EMAIL_CHOICES, loadEmailPreferences } from "@/lib/email-preferences";
 import { saveEmailPreferences } from "./actions";
+import { ChangePictureButton } from "@/components/learner/episode-card";
+import { LearnerShell } from "@/components/learner/learner-shell";
+import { characterSrc } from "@/components/learner/picture";
+import { loadLearnerPage } from "@/lib/learner/load";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -13,6 +18,8 @@ async function Profile({ searchParams }: { searchParams: Promise<{ result?: stri
   const learner = account.actor.role === "LEARNER";
   const current = learner ? null : await loadEmailPreferences(account.email);
   const { result } = await searchParams;
+
+  if (learner) return <LearnerProfile />;
 
   return (
     <div className="app">
@@ -42,6 +49,34 @@ async function Profile({ searchParams }: { searchParams: Promise<{ result?: stri
         )}
       </main>
     </div>
+  );
+}
+
+/** A child's profile: their name, class, code and picture (learners get no emails). */
+async function LearnerProfile() {
+  const { account, activity, picture } = await loadLearnerPage();
+  const code = await prisma.learnerProfile.findUnique({ where: { id: activity.learnerProfileId }, select: { learnerCode: true } });
+  return (
+    <LearnerShell name={account.name} picture={picture}>
+      <section className="lpagehd lprofile">
+        <div className="lme-pic">
+          <div className="lme-pic-img">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {picture.kind === "photo" ? <img className="photo" src={picture.src} alt="Your picture" /> : <img className="char" src={characterSrc(picture.character)} alt="" />}
+          </div>
+          <ChangePictureButton />
+        </div>
+        <div>
+          <h1>My profile</h1>
+          <dl className="ldl">
+            <dt>Name</dt><dd>{account.name}</dd>
+            {activity.classLevel ? <><dt>Class</dt><dd>{activity.classLevel}</dd></> : null}
+            {code?.learnerCode ? <><dt>Learner code</dt><dd>{code.learnerCode}</dd></> : null}
+          </dl>
+          <p className="lnote">Ask a grown-up if any of this needs changing. Learners don’t get emails from us.</p>
+        </div>
+      </section>
+    </LearnerShell>
   );
 }
 

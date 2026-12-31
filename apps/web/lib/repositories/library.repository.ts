@@ -211,3 +211,28 @@ export async function getLibrarySubject(slug: string): Promise<{ subject: Librar
     },
   );
 }
+
+/** A subject with its episodes, as the learning app needs it. */
+export type LibraryFeedSubject = LibrarySubject & { episodes: LibraryEpisode[] };
+
+/**
+ * Every Learning Library subject with its episodes, for the learning app
+ * (served at /api/learn/home). Throws ContentUnavailableError if the CMS cannot be read.
+ */
+export async function getLibraryFeed(): Promise<LibraryFeedSubject[]> {
+  return withCache(
+    async () => {
+      try {
+        const found = await findSubjects({ showInLibrary: { not_equals: false } });
+        return found.map(({ category, episodes }) => ({
+          ...toLibrarySubject(category, episodes),
+          episodes: episodes.map(toLibraryEpisode),
+        }));
+      } catch (error) {
+        throw new ContentUnavailableError("Could not load the Learning Library for the learning app.", { cause: error });
+      }
+    },
+    ["payload-library-feed"],
+    { tags: [CACHE_TAGS.collection("categories"), CACHE_TAGS.collection("videos"), CACHE_TAGS.collection("media")] },
+  );
+}

@@ -247,6 +247,11 @@ model LearnerProfile {
   classEnrollments  ClassLearner[]
   parentLinks       ParentLink[]
   parentInviteCodes ParentInviteCode[]
+  avatar            LearnerAvatar?
+  episodeProgress   EpisodeProgress[]
+  favouriteEpisodes FavouriteEpisode[]
+  learningDays      LearningDay[]
+  challengesDone    ChallengeDone[]
 
   @@unique([importKey, importRowIndex])
   @@index([createdByUserId])
@@ -354,5 +359,78 @@ model LmsAuditLog {
 
   @@index([actorUserId])
   @@index([targetType, targetId])
+  @@schema("lms")
+}
+
+// ---------------------------------------------------------------------------
+// Learner home: picture, progress, favourites, days learnt, weekly challenges.
+// Episodes are the website's Learning Library videos, referred to by their
+// CMS id (never joined to the website's tables).
+// ---------------------------------------------------------------------------
+
+/// The picture a child chose: one of the TerraLearn characters, or their own
+/// photo or drawing (a small JPEG, PNG or WebP, served only to people who may
+/// see the child).
+model LearnerAvatar {
+  learnerProfileId String   @id
+  character        String?
+  photo            Bytes?
+  photoType        String?
+  updatedAt        DateTime @updatedAt
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@schema("lms")
+}
+
+/// How far a child has watched one episode. percent only ever goes up.
+model EpisodeProgress {
+  id               String    @id @default(cuid())
+  learnerProfileId String
+  episodeId        Int
+  subjectSlug      String
+  percent          Int       @default(0)
+  completedAt      DateTime?
+  lastWatchedAt    DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([learnerProfileId, episodeId])
+  @@index([learnerProfileId, lastWatchedAt])
+  @@schema("lms")
+}
+
+model FavouriteEpisode {
+  learnerProfileId String
+  episodeId        Int
+  createdAt        DateTime @default(now())
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@id([learnerProfileId, episodeId])
+  @@schema("lms")
+}
+
+/// One row per day (Nigerian time) on which a child watched something, for "days in a row".
+model LearningDay {
+  learnerProfileId String
+  day              DateTime @db.Date
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@id([learnerProfileId, day])
+  @@schema("lms")
+}
+
+/// A Challenge of the week the child ticked off. challengeKey changes whenever the challenge's words do.
+model ChallengeDone {
+  learnerProfileId String
+  challengeKey     String
+  createdAt        DateTime @default(now())
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@id([learnerProfileId, challengeKey])
   @@schema("lms")
 }

@@ -69,3 +69,16 @@ export {
   type OrganisationOverview,
 } from "./organisation-details";
 export * from "./signup-options";
+export {
+  getAvatarPhoto,
+  getLearnerActivity,
+  markChallengeDone,
+  MAX_AVATAR_BYTES,
+  recordEpisodeProgress,
+  setAvatarCharacter,
+  setAvatarPhoto,
+  sniffImageType,
+  toggleFavouriteEpisode,
+  type LearnerActivity,
+} from "./learner-activity";
+export * from "./learner-journey";
