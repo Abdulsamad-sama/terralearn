@@ -72,6 +72,7 @@ export interface Config {
     'audit-logs': AuditLog;
     videos: Video;
     categories: Category;
+    'sdg-goals': SdgGoal;
     pages: Page;
     faq: Faq;
     testimonials: Testimonial;
@@ -103,6 +104,7 @@ export interface Config {
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    'sdg-goals': SdgGoalsSelect<false> | SdgGoalsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     faq: FaqSelect<false> | FaqSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
@@ -257,6 +259,7 @@ export interface Role {
           | 'partnerPage'
           | 'pricingPage'
           | 'schoolsPage'
+          | 'sdg-goals'
           | 'siteSettings'
           | 'subscribers'
           | 'testimonials'
@@ -415,6 +418,57 @@ export interface Category {
    * Lower numbers come first in the Learning Library.
    */
   sortOrder: number;
+  /**
+   * For the Sustainable Development Goals Series. Leave “Page layout” on “List of episodes” for every other subject.
+   */
+  series?: {
+    layout?: ('episodes' | 'goals') | null;
+    /**
+     * Played one after another. Leave empty to play every published episode of this subject in order.
+     */
+    fullSeries?:
+      | {
+          source?: ('episode' | 'url' | 'upload') | null;
+          episode?: (number | null) | Video;
+          url?: string | null;
+          /**
+           * MP4 or WebM.
+           */
+          file?: (number | null) | Media;
+          /**
+           * Leave empty to use the episode's title.
+           */
+          title?: string | null;
+          /**
+           * Shown before it plays. Leave empty to use the episode's or YouTube's picture.
+           */
+          picture?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The wide picture with the play button. Leave empty to use the subject's picture.
+     */
+    fullSeriesPicture?: (number | null) | Media;
+    fullSeriesButton?: string | null;
+    fullSeriesTitle?: string | null;
+    fullSeriesNote?: string | null;
+    eyebrow?: string | null;
+    goalsEyebrow?: string | null;
+    goalsHeading?: string | null;
+    goalsIntro?: string | null;
+    comingSoon?: string | null;
+    watchHeading?: string | null;
+    activitiesHeading?: string | null;
+    quizzesHeading?: string | null;
+    moreHeading?: string | null;
+    relatedHeading?: string | null;
+    signUpNudge?: string | null;
+    signUpTitle?: string | null;
+    signUpText?: string | null;
+    signUpButton?: string | null;
+    logInLabel?: string | null;
+  };
   videos?: {
     docs?: (number | Video)[];
     hasNextPage?: boolean;
@@ -423,6 +477,133 @@ export interface Category {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * The 17 goals of the SDG Series. Add videos, activities and quizzes to a goal; “Coming soon” goes away by itself once it has one. Empty sections don't show.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sdg-goals".
+ */
+export interface SdgGoal {
+  id: number;
+  number: number;
+  name: string;
+  /**
+   * The end of the goal's web address.
+   */
+  slug: string;
+  /**
+   * One or two sentences under the goal's name.
+   */
+  description?: string | null;
+  videos?:
+    | {
+        source?: ('episode' | 'url' | 'upload') | null;
+        episode?: (number | null) | Video;
+        url?: string | null;
+        /**
+         * MP4 or WebM.
+         */
+        file?: (number | null) | Media;
+        /**
+         * Leave empty to use the episode's title.
+         */
+        title?: string | null;
+        /**
+         * Shown before it plays. Leave empty to use the episode's or YouTube's picture.
+         */
+        picture?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Links to interactive activities. Visitors who aren't signed in are asked to sign up first.
+   */
+  activities?:
+    | {
+        title: string;
+        description?: string | null;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  quizzes?:
+    | {
+        title: string;
+        questions?:
+          | {
+              question: string;
+              answers?:
+                | {
+                    text: string;
+                    correct?: boolean | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              why?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  moreText?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  moreVideo?: {
+    show?: boolean | null;
+    source?: ('episode' | 'url' | 'upload') | null;
+    episode?: (number | null) | Video;
+    url?: string | null;
+    /**
+     * MP4 or WebM.
+     */
+    file?: (number | null) | Media;
+    /**
+     * Leave empty to use the episode's title.
+     */
+    title?: string | null;
+    /**
+     * Shown before it plays. Leave empty to use the episode's or YouTube's picture.
+     */
+    picture?: (number | null) | Media;
+  };
+  /**
+   * Websites to read more.
+   */
+  moreLinks?:
+    | {
+        title: string;
+        description?: string | null;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Another episode, video or page to watch next. Paste its link.
+   */
+  related?:
+    | {
+        title: string;
+        description?: string | null;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Build public pages from approved, accessible sections.
@@ -2533,6 +2714,10 @@ export interface PayloadLockedDocument {
         value: number | Category;
       } | null)
     | ({
+        relationTo: 'sdg-goals';
+        value: number | SdgGoal;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -2740,10 +2925,124 @@ export interface CategoriesSelect<T extends boolean = true> {
   cover?: T;
   showInLibrary?: T;
   sortOrder?: T;
+  series?:
+    | T
+    | {
+        layout?: T;
+        fullSeries?:
+          | T
+          | {
+              source?: T;
+              episode?: T;
+              url?: T;
+              file?: T;
+              title?: T;
+              picture?: T;
+              id?: T;
+            };
+        fullSeriesPicture?: T;
+        fullSeriesButton?: T;
+        fullSeriesTitle?: T;
+        fullSeriesNote?: T;
+        eyebrow?: T;
+        goalsEyebrow?: T;
+        goalsHeading?: T;
+        goalsIntro?: T;
+        comingSoon?: T;
+        watchHeading?: T;
+        activitiesHeading?: T;
+        quizzesHeading?: T;
+        moreHeading?: T;
+        relatedHeading?: T;
+        signUpNudge?: T;
+        signUpTitle?: T;
+        signUpText?: T;
+        signUpButton?: T;
+        logInLabel?: T;
+      };
   videos?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sdg-goals_select".
+ */
+export interface SdgGoalsSelect<T extends boolean = true> {
+  number?: T;
+  name?: T;
+  slug?: T;
+  description?: T;
+  videos?:
+    | T
+    | {
+        source?: T;
+        episode?: T;
+        url?: T;
+        file?: T;
+        title?: T;
+        picture?: T;
+        id?: T;
+      };
+  activities?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        url?: T;
+        id?: T;
+      };
+  quizzes?:
+    | T
+    | {
+        title?: T;
+        questions?:
+          | T
+          | {
+              question?: T;
+              answers?:
+                | T
+                | {
+                    text?: T;
+                    correct?: T;
+                    id?: T;
+                  };
+              why?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  moreText?: T;
+  moreVideo?:
+    | T
+    | {
+        show?: T;
+        source?: T;
+        episode?: T;
+        url?: T;
+        file?: T;
+        title?: T;
+        picture?: T;
+      };
+  moreLinks?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        url?: T;
+        id?: T;
+      };
+  related?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -10,9 +10,10 @@ const PRIVATE_SYSTEM_COLLECTIONS = new Set(["users", "roles", "audit-logs"]);
 /**
  * Collections that must be readable by anonymous visitors without authentication.
  * Public Media read access is necessary for anonymous public pages to populate
- * Media relationships and serve associated files.
+ * Media relationships and serve associated files. SDG goals have no drafts;
+ * what is saved is shown on the public SDG Series pages.
  */
-const PUBLIC_READ_COLLECTIONS = new Set(["media"]);
+const PUBLIC_READ_COLLECTIONS = new Set(["media", "sdg-goals"]);
 
 const CONTENT_MANAGER_BACK_LINK = "@/components/admin/back-to-collection-list#BackToCollectionList";
 

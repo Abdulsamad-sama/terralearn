@@ -252,6 +252,7 @@ model LearnerProfile {
   favouriteEpisodes FavouriteEpisode[]
   learningDays      LearningDay[]
   challengesDone    ChallengeDone[]
+  quizScores        QuizScore[]
 
   @@unique([importKey, importRowIndex])
   @@index([createdByUserId])
@@ -432,5 +433,20 @@ model ChallengeDone {
   learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
 
   @@id([learnerProfileId, challengeKey])
+  @@schema("lms")
+}
+
+/// A child's best score on an SDG Series quiz. quizKey is "<goal slug>:<quiz id>".
+model QuizScore {
+  learnerProfileId String
+  quizKey          String
+  best             Int
+  total            Int
+  attempts         Int      @default(1)
+  lastTakenAt      DateTime @default(now())
+
+  learnerProfile LearnerProfile @relation(fields: [learnerProfileId], references: [id], onDelete: Cascade)
+
+  @@id([learnerProfileId, quizKey])
   @@schema("lms")
 }

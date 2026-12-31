@@ -82,3 +82,4 @@ export {
   type LearnerActivity,
 } from "./learner-activity";
 export * from "./learner-journey";
+export { markQuiz, recordQuizScore, getQuizScores, type QuizToMark } from "./quiz-scores";

@@ -12,6 +12,7 @@ export const PAGE_SECTION_COLLECTIONS = [
   "pages",
   "videos",
   "categories",
+  "sdg-goals",
   "events",
   "campaigns",
   "announcements",

@@ -74,7 +74,7 @@ Code is organized strictly into five layers (see `docs/ARCHITECTURE.md`):
      - `service.ts`: Data access, deduplication, and database operations.
      - `actions.ts`: Server Actions parsing input, enforcing rate limits, invoking services, and returning `ActionResult<T>`.
 4. **`cms/` & `components/payload/` (CMS Platform)**:
-   - Collections: `pages`, `videos`, `categories`, `programs`, `media`, `users`, `roles`, `audit-logs`, `audience` (`subscribers`, `inquiries`, `waitlist`), `faq`, `testimonials`, `logos`.
+   - Collections: `pages`, `videos`, `categories` (a subject; its `series.layout` "goals" gives the SDG Series page), `sdg-goals` (the 17 SDG goals: videos, activities, quizzes, more information, related; /categories/<series>/<goal>), `programs`, `media`, `users`, `roles`, `audit-logs`, `audience` (`subscribers`, `inquiries`, `waitlist`), `faq`, `testimonials`, `logos`.
    - Globals: `homePage` (the homepage), `aboutPage`, `schoolsPage` (Schools & Organisations, /partners), `faqsPage` (/faqs), `pricingPage` (/pricing), `libraryPage` (Learning Library words, /explore and /categories/<slug>; subjects are `categories`), `demoPage` (/book-a-demo), `partnerPage` (/partner-with-us), `siteSettings`, `navigation`, `footer`; `home` (old CMS-sections homepage) is hidden and kept.
    - Blocks: `page-sections.ts` catalog.
    - Access control: `components/payload/access/` with granular permissions (`can`, `publishGate`, `isSystemAdminRequest`).

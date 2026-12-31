@@ -26,8 +26,7 @@ import {
   Smile,
   Users,
   Video,
-  type LucideIcon,
-} from "lucide-react";
+  type LucideIcon, Target } from "lucide-react";
 import { formatAdminURL } from "payload/shared";
 import type { ServerProps, VisibleEntities } from "payload";
 import { Account, Logout, useConfig } from "@payloadcms/ui";
@@ -53,6 +52,7 @@ const SETTINGS_SLUGS = new Set(["users", "roles", "audit-logs"]);
 const SLUG_ICONS: Record<string, LucideIcon> = {
   videos: Video,
   categories: FolderTree,
+  "sdg-goals": Target,
   pages: LayoutTemplate,
   faq: FileText,
   testimonials: Users,
