@@ -24,15 +24,16 @@ const word = (name: string, label: string, placeholder: string, textarea = false
     : { name, label, type: "text", maxLength: 300, admin: { placeholder } };
 
 /**
- * The SDG Series layout: a series page with “Watch the full series” and the
- * 17 goals (from /admin → SDG goals). Off for every other subject.
+ * The Topics layout (first made for the SDG Series): a subject page with
+ * “Watch the full series” and a box per topic, each with its own page.
+ * Other subjects keep the list of episodes until switched over.
  */
 const seriesField: GroupField = {
   name: "series",
-  label: "Series page (SDG layout)",
+  label: "Subject page layout",
   type: "group",
   admin: {
-    description: "For the Sustainable Development Goals Series. Leave “Page layout” on “List of episodes” for every other subject.",
+    description: "“List of episodes” is the usual subject page. “Topics” shows Watch the full series and a box per topic (like the SDG Series); add the topics under Topics below.",
   },
   fields: [
     {
@@ -42,8 +43,17 @@ const seriesField: GroupField = {
       defaultValue: "episodes",
       options: [
         { label: "List of episodes", value: "episodes" },
-        { label: "Goals series (SDG): full series + 17 goals", value: "goals" },
+        { label: "Topics: full series + a box per topic (like the SDG Series)", value: "goals" },
       ],
+    },
+    {
+      name: "useSdgColours",
+      label: "Use the UN goal colours and icons (SDG Series)",
+      type: "checkbox",
+      admin: {
+        condition: isGoalsSeries,
+        description: "Ticked for the SDG Series: topic 1 is Goal 1, and so on. Untick for other subjects to pick each topic's colour and icon.",
+      },
     },
     {
       type: "collapsible",
@@ -79,6 +89,7 @@ const seriesField: GroupField = {
       label: "Words on the page",
       admin: { condition: isGoalsSeries, initCollapsed: true },
       fields: [
+        word("topicWord", "What a topic is called (e.g. Goal, Topic, Unit)", "Goal / Topic"),
         word("eyebrow", "Small line above the title", W.eyebrow),
         word("goalsEyebrow", "Small line above the goals", W.goalsEyebrow),
         word("goalsHeading", "Goals heading", W.goalsHeading),
@@ -179,6 +190,15 @@ export const Categories: CollectionConfig = {
       admin: { position: "sidebar", description: "Lower numbers come first in the Learning Library." },
     },
     seriesField,
+    {
+      name: "topicsList",
+      type: "ui",
+      label: "Topics",
+      admin: {
+        condition: (data) => data?.series?.layout === "goals",
+        components: { Field: "@/components/admin/subject-topics-field#SubjectTopicsField" },
+      },
+    },
     {
       name: "videos",
       type: "join",

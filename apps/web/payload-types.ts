@@ -419,10 +419,14 @@ export interface Category {
    */
   sortOrder: number;
   /**
-   * For the Sustainable Development Goals Series. Leave “Page layout” on “List of episodes” for every other subject.
+   * “List of episodes” is the usual subject page. “Topics” shows Watch the full series and a box per topic (like the SDG Series); add the topics under Topics below.
    */
   series?: {
     layout?: ('episodes' | 'goals') | null;
+    /**
+     * Ticked for the SDG Series: topic 1 is Goal 1, and so on. Untick for other subjects to pick each topic's colour and icon.
+     */
+    useSdgColours?: boolean | null;
     /**
      * Played one after another. Leave empty to play every published episode of this subject in order.
      */
@@ -453,6 +457,7 @@ export interface Category {
     fullSeriesButton?: string | null;
     fullSeriesTitle?: string | null;
     fullSeriesNote?: string | null;
+    topicWord?: string | null;
     eyebrow?: string | null;
     goalsEyebrow?: string | null;
     goalsHeading?: string | null;
@@ -479,21 +484,66 @@ export interface Category {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * The 17 goals of the SDG Series. Add videos, activities and quizzes to a goal; “Coming soon” goes away by itself once it has one. Empty sections don't show.
+ * Topics are edited from their subject: Categories → the subject → Topics. A topic shows “Coming soon” until it has a video, an activity or a quiz; empty sections don't show.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sdg-goals".
  */
 export interface SdgGoal {
   id: number;
+  /**
+   * The subject this topic belongs to.
+   */
+  subject: number | Category;
+  /**
+   * Its place in the list. For the SDG Series, the goal number.
+   */
   number: number;
   name: string;
   /**
-   * The end of the goal's web address.
+   * The end of the web address. Leave empty to make it from the name.
    */
   slug: string;
   /**
-   * One or two sentences under the goal's name.
+   * Not used for the SDG Series (it keeps the UN colours).
+   */
+  colour?:
+    | ('blue' | 'navy' | 'sky' | 'teal' | 'green' | 'lime' | 'yellow' | 'orange' | 'red' | 'pink' | 'purple' | 'clay')
+    | null;
+  /**
+   * Not used for the SDG Series (it keeps the UN icons).
+   */
+  icon?:
+    | (
+        | 'book'
+        | 'calculator'
+        | 'flask'
+        | 'palette'
+        | 'laptop'
+        | 'leaf'
+        | 'people'
+        | 'star'
+        | 'puzzle'
+        | 'globe'
+        | 'heart'
+        | 'drop'
+        | 'sun'
+        | 'tree'
+        | 'fish'
+        | 'home'
+        | 'city'
+        | 'gear'
+        | 'growth'
+        | 'recycle'
+        | 'scale'
+        | 'equal'
+        | 'arrows'
+        | 'wheat'
+        | 'link'
+      )
+    | null;
+  /**
+   * One or two sentences under the topic's name.
    */
   description?: string | null;
   videos?:
@@ -2929,6 +2979,7 @@ export interface CategoriesSelect<T extends boolean = true> {
     | T
     | {
         layout?: T;
+        useSdgColours?: T;
         fullSeries?:
           | T
           | {
@@ -2944,6 +2995,7 @@ export interface CategoriesSelect<T extends boolean = true> {
         fullSeriesButton?: T;
         fullSeriesTitle?: T;
         fullSeriesNote?: T;
+        topicWord?: T;
         eyebrow?: T;
         goalsEyebrow?: T;
         goalsHeading?: T;
@@ -2970,9 +3022,12 @@ export interface CategoriesSelect<T extends boolean = true> {
  * via the `definition` "sdg-goals_select".
  */
 export interface SdgGoalsSelect<T extends boolean = true> {
+  subject?: T;
   number?: T;
   name?: T;
   slug?: T;
+  colour?: T;
+  icon?: T;
   description?: T;
   videos?:
     | T

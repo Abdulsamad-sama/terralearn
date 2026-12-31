@@ -71,12 +71,15 @@ export function SdgGoalPage({
   backLabel,
   goal,
   words,
+  total,
 }: {
   seriesSlug: string;
   seriesName: string;
   backLabel: string;
   goal: SdgGoal;
   words: SdgSeriesWords;
+  /** How many topics the subject has, for “Goal 6 of 17”. */
+  total: number;
 }) {
   const [playing, setPlaying] = useState<{ list: SdgVideo[]; index: number } | null>(null);
   const [signUpOpen, setSignUpOpen] = useState(false);
@@ -97,13 +100,13 @@ export function SdgGoalPage({
         <ChevronRight aria-hidden="true" className="size-4 self-center" />
         <Link href={`/categories/${seriesSlug}`} className="text-tl-ink-2 hover:text-tl-blue-dark">{seriesName}</Link>
         <ChevronRight aria-hidden="true" className="size-4 self-center" />
-        <span aria-current="page">Goal {goal.number}</span>
+        <span aria-current="page">{words.topicWord} {goal.number}</span>
       </nav>
 
       <header className="mx-auto mt-10 flex max-w-5xl flex-col gap-6 px-6 sm:flex-row sm:items-center md:gap-10">
         <SdgSquare goal={goal} size="large" className="w-28 shrink-0 md:w-40" />
         <div className="min-w-0">
-          <p className="text-tl-eyebrow text-tl-ink-2">Goal {goal.number} of 17</p>
+          <p className="text-tl-eyebrow text-tl-ink-2">{words.topicWord} {goal.number} of {total}</p>
           <h1 className="mt-3 font-display text-5xl leading-none font-extrabold tracking-tight md:text-6xl">{goal.name}</h1>
           {goal.description ? <p className="mt-4 max-w-2xl text-xl leading-relaxed font-semibold text-tl-ink-2">{goal.description}</p> : null}
         </div>

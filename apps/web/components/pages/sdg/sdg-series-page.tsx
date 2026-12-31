@@ -99,14 +99,14 @@ export function SdgSeriesPage({ series, backLabel }: { series: SdgSeries; backLa
                 {goal.live ? (
                   <Link
                     href={`/categories/${series.slug}/${goal.slug}`}
-                    aria-label={`Goal ${goal.number}: ${goal.name}`}
+                    aria-label={`${words.topicWord} ${goal.number}: ${goal.name}`}
                     className="group flex w-full flex-col items-start gap-1 rounded-3xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tl-blue/40"
                   >
                     {body}
                   </Link>
                 ) : (
                   <div className="flex w-full flex-col items-start gap-1">
-                    <span className="sr-only">Goal {goal.number}:</span>
+                    <span className="sr-only">{words.topicWord} {goal.number}:</span>
                     {body}
                   </div>
                 )}

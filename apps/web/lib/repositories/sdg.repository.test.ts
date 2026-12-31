@@ -11,7 +11,7 @@ vi.mock("@/lib/cms/revalidate", () => ({
 }));
 
 const goalDoc = (doc: Partial<SdgGoal>): SdgGoal => ({
-  id: 1, number: 6, name: "Clean Water and Sanitation", slug: "clean-water-and-sanitation", updatedAt: "", createdAt: "", ...doc,
+  id: 1, subject: 1, number: 6, name: "Clean Water and Sanitation", slug: "clean-water-and-sanitation", updatedAt: "", createdAt: "", ...doc,
 });
 
 const episode = (doc: Partial<Video>): Video => ({
@@ -74,11 +74,17 @@ describe("toSdgGoal", () => {
     expect(toSdgGoal(goalDoc({}))).toMatchObject({ colour: "#26bde2", icon: "drop", darkText: true });
     expect(toSdgGoal(goalDoc({ number: 99 }))).toBeNull();
   });
+
+  it("uses the picked colour and icon for other subjects", () => {
+    const topic = toSdgGoal(goalDoc({ number: 3, name: "Fractions", slug: "fractions", colour: "yellow", icon: "calculator" }), false);
+    expect(topic).toMatchObject({ number: 3, name: "Fractions", colour: "#fcc30b", darkText: true, icon: "calculator" });
+  });
 });
 
 describe("seriesWords", () => {
   it("falls back to the designed words for empty boxes", () => {
-    expect(seriesWords(undefined)).toEqual(DEFAULT_SDG_WORDS);
+    expect(seriesWords({ useSdgColours: true })).toEqual(DEFAULT_SDG_WORDS);
+    expect(seriesWords(undefined).goalsHeading).toBe("Explore the topics");
     expect(seriesWords({ goalsHeading: " The goals " }).goalsHeading).toBe("The goals");
   });
 });

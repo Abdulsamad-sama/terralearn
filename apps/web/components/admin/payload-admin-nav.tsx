@@ -165,7 +165,8 @@ export function PayloadAdminNav({ user, visibleEntities }: PayloadAdminNavProps)
     const builtSettings: NavigationItem[] = [];
 
     for (const col of collections) {
-      if (!visibleCollectionSet.has(col.slug) || col.slug === "media") continue;
+      // Topics (sdg-goals) are edited from their subject in Categories.
+      if (!visibleCollectionSet.has(col.slug) || col.slug === "media" || col.slug === "sdg-goals") continue;
       const label = resolveEntityLabel(col.labels?.plural, col.slug);
       const icon = SLUG_ICONS[col.slug] ?? FileText;
       if (SETTINGS_SLUGS.has(col.slug)) {

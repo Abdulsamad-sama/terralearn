@@ -1,9 +1,10 @@
 /**
  * The 17 Sustainable Development Goals with their official UN colours and
- * TerraLearn's line icons. Fixed by goal number, so editors only add the
- * content in /admin → SDG goals. `darkText` marks the light colours, where
+ * TerraLearn's line icons, fixed by goal number, and the colours and icons
+ * editors can pick for the topics of other subjects (/admin → Categories →
+ * a subject → Topics). `darkText` marks the light colours, where
  * the number and icon are dark for readability. The learning app keeps a
- * copy of this list (apps/learn/lib/learner/sdg-goals.ts).
+ * copy of the icons (apps/learn/components/learner/sdg-visuals.tsx).
  */
 export type SdgGoalStyle = { number: number; name: string; slug: string; colour: string; darkText: boolean; icon: string };
 
@@ -25,6 +26,38 @@ export const SDG_ICONS: Record<string, string> = {
   tree: '<path d="M12 22v-6M7 16h10l-5-7 4 1-4-7-4 7 4-1z"/>',
   scale: '<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM12 3l-2 4h4z"/>',
   link: '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',
+  calculator: '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  flask: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/>',
+  palette: '<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.4 3.4A1.5 1.5 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+  laptop: '<rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-10-1 10-4 16-10 16zM4 21c3-5 6-8 11-11"/>',
+  people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  puzzle: '<path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3z"/>',
+};
+
+/** Icons an editor can pick for a topic (subjects other than the SDG Series). */
+export const TOPIC_ICONS: Record<string, string> = {
+  book: "Open book", calculator: "Calculator", flask: "Science flask", palette: "Paint palette", laptop: "Laptop",
+  leaf: "Leaf", people: "People", star: "Star", puzzle: "Puzzle", globe: "Globe", heart: "Heart", drop: "Water drop",
+  sun: "Sun", tree: "Tree", fish: "Fish", home: "House", city: "City", gear: "Gear", growth: "Growth chart",
+  recycle: "Recycle", scale: "Scales", equal: "Equal sign", arrows: "Arrows", wheat: "Plant", link: "Rings",
+};
+
+/** Colours an editor can pick for a topic. `darkText` for light colours. */
+export const TOPIC_COLOURS: Record<string, { label: string; hex: string; darkText: boolean }> = {
+  blue: { label: "Blue", hex: "#4677b7", darkText: false },
+  navy: { label: "Navy", hex: "#19486a", darkText: false },
+  sky: { label: "Sky", hex: "#26bde2", darkText: true },
+  teal: { label: "Teal", hex: "#1f8a8a", darkText: false },
+  green: { label: "Green", hex: "#4c9f38", darkText: false },
+  lime: { label: "Lime", hex: "#56c02b", darkText: true },
+  yellow: { label: "Yellow", hex: "#fcc30b", darkText: true },
+  orange: { label: "Orange", hex: "#fd6925", darkText: false },
+  red: { label: "Red", hex: "#e5243b", darkText: false },
+  pink: { label: "Pink", hex: "#dd1367", darkText: false },
+  purple: { label: "Purple", hex: "#7b4fa0", darkText: false },
+  clay: { label: "Clay", hex: "#bf8b2e", darkText: false },
 };
 
 const g = (number: number, name: string, slug: string, colour: string, icon: string, darkText = false): SdgGoalStyle => ({
@@ -53,4 +86,16 @@ export const SDG_GOALS: readonly SdgGoalStyle[] = [
 
 export function sdgStyle(number: number): SdgGoalStyle | undefined {
   return SDG_GOALS.find((goal) => goal.number === number);
+}
+
+/** A topic's colour and icon: the UN ones for the SDG Series, otherwise the ones picked in /admin. */
+export function topicStyle(
+  number: number,
+  picked: { colour?: string | null; icon?: string | null },
+  useSdgColours: boolean,
+): { colour: string; darkText: boolean; icon: string } | undefined {
+  if (useSdgColours) return sdgStyle(number);
+  const colour = TOPIC_COLOURS[picked.colour ?? ""] ?? TOPIC_COLOURS.blue;
+  const icon = picked.icon && SDG_ICONS[picked.icon] ? picked.icon : "book";
+  return colour ? { colour: colour.hex, darkText: colour.darkText, icon } : undefined;
 }

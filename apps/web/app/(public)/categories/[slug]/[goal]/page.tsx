@@ -13,9 +13,10 @@ interface GoalRouteProps {
 export const revalidate = 3600;
 
 /**
- * One goal of the SDG Series: its videos, activities, quizzes, more
- * information and related links, from /admin → SDG goals. Goals with
- * nothing in them yet (“Coming soon”) have no page.
+ * One topic of a subject with the Topics layout (a goal of the SDG Series):
+ * its videos, activities, quizzes, more information and related links,
+ * from /admin → Categories → the subject → Topics. Topics with nothing in
+ * them yet (“Coming soon”) have no page.
  */
 async function findGoal(slug: string, goalSlug: string) {
   const series = await getSdgSeries(slug);
@@ -26,10 +27,10 @@ async function findGoal(slug: string, goalSlug: string) {
 export async function generateMetadata({ params }: GoalRouteProps): Promise<Metadata> {
   const { slug, goal } = await params;
   const found = await findGoal(slug, goal);
-  if (!found) return { title: "Goal not found" };
+  if (!found) return { title: "Topic not found" };
   return {
-    ...constructMetadata({ description: found.goal.description || `Goal ${found.goal.number}: ${found.goal.name}, in ${found.series.name} on TerraLearn.` }),
-    title: `Goal ${found.goal.number}: ${found.goal.name}`,
+    ...constructMetadata({ description: found.goal.description || `${found.series.words.topicWord} ${found.goal.number}: ${found.goal.name}, in ${found.series.name} on TerraLearn.` }),
+    title: `${found.series.words.topicWord} ${found.goal.number}: ${found.goal.name}`,
     alternates: { canonical: new URL(`/categories/${slug}/${found.goal.slug}`, env.NEXT_PUBLIC_SERVER_URL).toString() },
   };
 }
@@ -50,6 +51,7 @@ export default async function GoalRoute({ params }: GoalRouteProps) {
       backLabel={content.subjectPage.backLabel}
       goal={found.goal}
       words={found.series.words}
+      total={found.series.goals.length}
     />
   );
 }
