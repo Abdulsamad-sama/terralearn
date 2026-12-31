@@ -8,23 +8,26 @@ import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import {
   checkEnquiry,
   FAMILY,
+  organisationOptional,
+  whatsAppUrl,
   type Choice,
   type EnquiryErrors,
   type EnquiryFormContent,
   type EnquiryResult,
   type EnquiryValues,
+  type WhatsAppContent,
 } from "@/components/pages/enquiry-form/enquiry-form-content";
 
 const FIELD =
-  "min-h-13 w-full rounded-xl border-2 border-tl-stone-dark bg-white px-4 text-lg font-semibold text-tl-ink placeholder:font-medium placeholder:text-tl-ink-3 focus:border-tl-blue focus:ring-4 focus:ring-tl-blue/25 focus:outline-none aria-invalid:border-tl-rust";
+  "min-h-11 w-full rounded-xl border-2 border-tl-ink bg-white px-3.5 text-base font-semibold text-tl-ink placeholder:font-medium placeholder:text-tl-ink-3 focus:border-tl-blue focus:ring-4 focus:ring-tl-blue/25 focus:outline-none aria-invalid:border-tl-rust";
 
 const EMPTY: EnquiryValues = {
-  who: "", name: "", email: "", organisation: "", phone: "", interests: [], learners: "", time: "", message: "",
+  who: "", name: "", email: "", organisation: "", learners: "", interests: [], message: "",
 };
 
 function Label({ children, optional }: { children: ReactNode; optional?: boolean }) {
   return (
-    <span className="mb-2 block font-extrabold text-tl-ink">
+    <span className="mb-1.5 block font-extrabold text-tl-ink">
       {children}
       {optional ? <span className="ml-1.5 font-semibold text-tl-ink-2">(optional)</span> : null}
     </span>
@@ -33,7 +36,7 @@ function Label({ children, optional }: { children: ReactNode; optional?: boolean
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   return children ? (
-    <span id={id} className="mt-2 block text-sm font-bold text-tl-rust">
+    <span id={id} className="mt-1 block text-sm font-bold text-tl-rust">
       {children}
     </span>
   ) : null;
@@ -54,11 +57,11 @@ function Choices({
 }) {
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="mb-3 font-extrabold text-tl-ink">
+      <legend className="mb-2 font-extrabold text-tl-ink">
         {label}
         {note ? <span className="ml-1.5 font-semibold text-tl-ink-2">{note}</span> : null}
       </legend>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2">
         {options.map((option, index) => (
           <label key={option.value} className="cursor-pointer">
             <input
@@ -70,7 +73,7 @@ function Choices({
               onChange={() => onPick(option.value)}
               className="peer sr-only"
             />
-            <span className="inline-flex min-h-12 items-center rounded-full border-2 border-tl-stone-dark bg-white px-5 font-extrabold text-tl-ink transition-colors peer-checked:border-tl-blue peer-checked:bg-tl-blue peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-tl-blue/40 hover:border-tl-blue">
+            <span className="inline-flex min-h-11 items-center rounded-full border-2 border-tl-ink bg-white px-4 font-extrabold text-tl-ink transition-colors peer-checked:border-tl-blue peer-checked:bg-tl-blue peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-tl-blue/40 hover:bg-tl-blue-tint">
               {option.label}
             </span>
           </label>
@@ -84,9 +87,11 @@ function Choices({
 /** BOOK A DEMO and PARTNER WITH US › the form. */
 export function EnquiryForm({
   form,
+  whatsApp,
   submit,
 }: {
   form: EnquiryFormContent;
+  whatsApp?: WhatsAppContent;
   submit: (values: EnquiryValues) => Promise<EnquiryResult>;
 }) {
   const [values, setValues] = useState(EMPTY);
@@ -122,7 +127,7 @@ export function EnquiryForm({
   }
 
   /** What every text box needs: its id, value, error state and change handler. */
-  const field = (name: "name" | "email" | "organisation" | "phone" | "learners" | "time" | "message") => ({
+  const field = (name: "name" | "email" | "organisation" | "learners" | "message") => ({
     id: id(name),
     name,
     value: values[name],
@@ -142,10 +147,10 @@ export function EnquiryForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={send} noValidate className="space-y-7 text-left">
+    <form ref={formRef} onSubmit={send} noValidate className="space-y-4 text-left">
       <Choices id={id("who")} type="radio" label={form.whoLabel} options={form.who} selected={[values.who]} error={errors.who} onPick={(value) => set("who", value)} />
 
-      <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
+      <div className={cn("grid gap-4", form.kind === "partner" ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         <label className="block">
           <Label>Your name</Label>
           <input {...field("name")} type="text" autoComplete="name" maxLength={160} className={FIELD} />
@@ -158,30 +163,20 @@ export function EnquiryForm({
         </label>
         {values.who !== FAMILY ? (
           <label className="block">
-            <Label>{form.organisationLabel}</Label>
+            <Label optional={organisationOptional(form, values.who)}>{form.organisationLabel}</Label>
             <input {...field("organisation")} type="text" autoComplete="organization" maxLength={200} className={FIELD} />
             <ErrorText id={`${id("organisation")}-error`}>{errors.organisation}</ErrorText>
           </label>
         ) : null}
-        <label className="block">
-          <Label optional>Phone or WhatsApp</Label>
-          <input {...field("phone")} type="tel" autoComplete="tel" maxLength={40} className={FIELD} />
-        </label>
         {form.learners.length > 0 ? (
-          <label className="block">
+          <label className={cn("block", values.who === FAMILY && "sm:col-span-2")}>
             <Label optional>{form.learnersLabel}</Label>
             <select {...field("learners")} className={FIELD}>
-              <option value="">Choose one</option>
+              <option value="" disabled hidden>Choose one</option>
               {form.learners.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
-          </label>
-        ) : null}
-        {form.timeLabel ? (
-          <label className={cn("block", values.who === FAMILY && "sm:col-span-2")}>
-            <Label optional>{form.timeLabel}</Label>
-            <input {...field("time")} type="text" maxLength={160} placeholder={form.timePlaceholder} className={FIELD} />
           </label>
         ) : null}
       </div>
@@ -202,21 +197,37 @@ export function EnquiryForm({
 
       <label className="block">
         <Label optional={!form.messageRequired}>{form.messageLabel}</Label>
-        <textarea {...field("message")} rows={4} maxLength={5000} placeholder={form.messagePlaceholder} className={cn(FIELD, "py-3")} />
+        <textarea {...field("message")} rows={2} maxLength={5000} placeholder={form.messagePlaceholder} className={cn(FIELD, "block py-2.5")} />
         <ErrorText id={`${id("message")}-error`}>{errors.message}</ErrorText>
       </label>
 
       {problem ? <p role="alert" className="font-bold text-tl-rust">{problem}</p> : null}
 
-      <div className="text-center">
-        <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "w-full sm:w-auto sm:min-w-64")}>
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+        <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "sm:flex-1")}>
           {status === "sending" ? "Sending…" : form.buttonLabel}
         </button>
-        <p className="mt-5 text-sm text-tl-ink-2">
-          We use these details to reply to you.{" "}
-          <Link href="/privacy" className="underline underline-offset-2 hover:text-tl-ink">Privacy Policy</Link>
-        </p>
+        {whatsApp ? <WhatsAppButton whatsApp={whatsApp} /> : null}
       </div>
+      <p className="text-center text-sm text-tl-ink-2">
+        We use these details to reply to you.{" "}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-tl-ink">Privacy Policy</Link>
+      </p>
     </form>
+  );
+}
+
+/** Opens a WhatsApp chat with the team. Hidden until a number is filled in. */
+function WhatsAppButton({ whatsApp }: { whatsApp: WhatsAppContent }) {
+  const url = whatsAppUrl(whatsApp);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className={cn(tactileButton({ tone: "secondary" }), "sm:flex-1")}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5 shrink-0 text-tl-success-text">
+        <path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z" />
+        <path d="M9 8.2c-.6 3.600 3.200 7.400 6.800 6.800l.4-1.700-2-1-1 .9c-1-.5-1.900-1.400-2.400-2.400l.9-1-1-2z" fill="currentColor" stroke="none" />
+      </svg>
+      {whatsApp.label}
+    </a>
   );
 }

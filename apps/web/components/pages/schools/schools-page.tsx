@@ -1,15 +1,38 @@
 import Link from "next/link";
+import {
+  Atom,
+  BookOpen,
+  Calculator,
+  ChartLine,
+  Film,
+  FlaskConical,
+  Globe,
+  GraduationCap,
+  HeartHandshake,
+  Laptop,
+  Layers,
+  Lightbulb,
+  Megaphone,
+  Palette,
+  Puzzle,
+  Recycle,
+  School,
+  Sprout,
+  Star,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 import { HomeIllustration } from "@/components/pages/home/home-illustration";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
 import { ClosingBox } from "@/components/pages/site-wide/closing-box";
 import { StyledLine, StyledParagraphs } from "@/components/pages/site-wide/styled-text";
 import { styledText } from "@/components/pages/site-wide/text-style";
-import { POINT_ICON_COMPONENTS } from "@/components/pages/schools/point-icons";
 import {
   ICON_COLOURS,
   SECTION_IDS,
   type AudienceSection,
+  type PointIcon,
   type SchoolsContent,
   type SchoolsLink,
   type SchoolsPoint,
@@ -36,6 +59,29 @@ export function SchoolsPage({ content }: { content: SchoolsContent }) {
     </div>
   );
 }
+
+const ICONS: Record<PointIcon, LucideIcon> = {
+  book: BookOpen,
+  flask: FlaskConical,
+  bulb: Lightbulb,
+  chart: ChartLine,
+  globe: Globe,
+  people: Users,
+  film: Film,
+  layers: Layers,
+  school: School,
+  graduation: GraduationCap,
+  heart: HeartHandshake,
+  sprout: Sprout,
+  puzzle: Puzzle,
+  palette: Palette,
+  calculator: Calculator,
+  atom: Atom,
+  laptop: Laptop,
+  megaphone: Megaphone,
+  recycle: Recycle,
+  star: Star,
+};
 
 function ButtonLink({ link, tone }: { link: SchoolsLink; tone: "primary" | "secondary" }) {
   return (
@@ -113,7 +159,7 @@ function Audience({ id, section, pictureSide }: { id: string; section: AudienceS
 
 /** One point: a coloured line icon, a title and a sentence. No box around it. */
 function Point({ point }: { point: SchoolsPoint }) {
-  const Icon = POINT_ICON_COMPONENTS[point.icon];
+  const Icon = ICONS[point.icon];
   return (
     <li className="flex gap-5">
       <Icon aria-hidden="true" strokeWidth={2.25} className={cn("mt-1 size-11 shrink-0", ICON_COLOURS[point.colour].className)} />
