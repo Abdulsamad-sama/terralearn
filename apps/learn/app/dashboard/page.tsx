@@ -3,13 +3,14 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getOrganisationOverview, listOwnClassesWithCounts, listParentChildren } from "@terralearn/lms";
 import { AppHeader } from "@/components/dashboard/dashboard-parts";
+import { LearnerHomePage } from "@/components/learner/learner-home-page";
 import {
-  LearnerHome,
   OrganisationDashboard,
   ParentDashboard,
   TeacherWithoutSchool,
 } from "@/components/dashboard/dashboards";
 import { requireAccount } from "@/lib/account";
+import { loadLearnerPage } from "@/lib/learner/load";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -25,8 +26,9 @@ async function Dashboard() {
       body = <ParentDashboard name={name} items={await listParentChildren(actor)} />;
       break;
     case "LEARNER":
-      body = <LearnerHome name={name} />;
-      break;
+      // The child's own Home (Learning Library, progress, picture). The old
+      // one is kept as LearnerHome in components/dashboard/dashboards.tsx.
+      return <LearnerHomePage page={await loadLearnerPage()} />;
     default: {
       const overview = await getOrganisationOverview(actor);
       body = overview ? (

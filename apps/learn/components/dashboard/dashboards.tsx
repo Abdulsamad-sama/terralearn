@@ -101,6 +101,7 @@ export function TeacherWithoutSchool({ name, classes }: { name: string; classes:
   );
 }
 
+/** Backup: the first learner home (hero and one card), replaced by components/learner/learner-home-page.tsx. */
 export function LearnerHome({ name }: { name: string }) {
   return (
     <>
