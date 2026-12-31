@@ -6,7 +6,7 @@ import { Icon } from "@/components/learner/learner-icons";
 import { LearnerShell } from "@/components/learner/learner-shell";
 import { SdgGoalView } from "@/components/learner/sdg-goal";
 import { loadLearnerPage } from "@/lib/learner/load";
-import { withoutAnswers } from "@/lib/learner/sdg";
+import { quizKey, withoutAnswers } from "@/lib/learner/sdg";
 import { loadSdgSeries } from "@/lib/learner/sdg-load";
 
 export const metadata: Metadata = { title: "SDG Series" };
@@ -20,7 +20,7 @@ async function Goal({ params }: { params: Promise<{ slug: string; goal: string }
   return (
     <LearnerShell name={page.account.name} picture={page.picture}>
       <Link className="lback" href={`/library/${slug}`}><Icon name="back" />{sdg.series.name}</Link>
-      <SdgGoalView series={sdg.series} goal={goal} quizzes={goal.quizzes.map(withoutAnswers)} bestScores={sdg.scores} />
+      <SdgGoalView series={sdg.series} goal={goal} questions={goal.questions.map(withoutAnswers)} best={sdg.scores[quizKey(goal.slug)]} />
     </LearnerShell>
   );
 }

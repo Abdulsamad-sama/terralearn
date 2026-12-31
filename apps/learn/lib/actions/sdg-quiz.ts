@@ -9,35 +9,37 @@ import { toActionError, validationError, type ActionResult } from "./types";
 const submissionSchema = z.object({
   seriesSlug: z.string().trim().min(1).max(160),
   goalSlug: z.string().trim().min(1).max(160),
-  quizKey: z.string().trim().min(1).max(80),
-  answers: z.array(z.number().int().min(-1).max(3)).max(200),
+  /** The options ticked for each question, in order. */
+  answers: z.array(z.array(z.number().int().min(0).max(7)).max(8)).max(200),
 });
 
 export type QuizResult = {
   score: number;
   total: number;
   best: number;
-  questions: { correct: boolean; rightAnswer: number; why: string }[];
+  questions: { correct: boolean; rightAnswers: number[]; why: string }[];
 };
 
-/** Marks a child's quiz on the server (against the quiz in /admin) and saves their best score. */
+/** Marks a child's topic quiz on the server (against the questions in /admin) and saves their best score. */
 export async function submitSdgQuiz(input: z.input<typeof submissionSchema>): Promise<ActionResult<QuizResult>> {
   try {
     const data = submissionSchema.parse(input);
     const actor = await requireLmsActor();
     const series = await findSdgSeries(data.seriesSlug);
     const goal = series?.goals.find((entry) => entry.slug === data.goalSlug);
-    const quiz = goal?.quizzes.find((entry) => entry.key === data.quizKey);
-    if (!quiz) return validationError("This quiz has changed. Please reload the page.");
-    const marked = markQuiz(quiz, data.answers);
-    const saved = await recordQuizScore(actor, { quizKey: quizKey(data.goalSlug, quiz.key), score: marked.score, total: marked.total });
+    const questions = goal?.questions ?? [];
+    if (!goal || questions.length === 0 || data.answers.length !== questions.length) {
+      return validationError("This quiz has changed. Please reload the page.");
+    }
+    const marked = markQuiz({ questions }, data.answers);
+    const saved = await recordQuizScore(actor, { quizKey: quizKey(goal.slug), score: marked.score, total: marked.total });
     return {
       ok: true,
       data: {
         score: marked.score,
         total: marked.total,
         best: saved.best,
-        questions: quiz.questions.map((question, index) => ({ correct: marked.correct[index] === true, rightAnswer: question.correct, why: question.why })),
+        questions: questions.map((question, index) => ({ correct: marked.correct[index] === true, rightAnswers: question.correct, why: question.why })),
       },
     };
   } catch (error) {

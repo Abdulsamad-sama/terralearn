@@ -14,7 +14,7 @@ import {
   DEFAULT_TOPIC_WORDS,
   type SdgGoal,
   type SdgLink,
-  type SdgQuiz,
+  type SdgQuizQuestion,
   type SdgSeries,
   type SdgSeriesWords,
   type SdgVideo,
@@ -109,22 +109,21 @@ function links(list: readonly SavedLink[] | null | undefined, prefix: string): S
   });
 }
 
-/** The quizzes with at least one question that has 2–4 answers and exactly one ticked right. */
-export function toSdgQuizzes(saved: SdgGoalDoc["quizzes"]): SdgQuiz[] {
-  return (saved ?? []).flatMap((quiz, quizIndex) => {
-    const questions = (quiz.questions ?? []).flatMap((question, index) => {
-      const answers = (question.answers ?? []).flatMap((answer) => {
-        const text = clean(answer.text);
-        return text ? [{ text, correct: answer.correct === true }] : [];
-      });
-      const correct = answers.findIndex((answer) => answer.correct);
-      const ticked = answers.filter((answer) => answer.correct).length;
-      const text = clean(question.question);
-      if (!text || answers.length < 2 || answers.length > 4 || ticked !== 1) return [];
-      return [{ key: question.id ?? String(index), question: text, answers: answers.map((answer) => answer.text), correct, why: clean(question.why) ?? "" }];
+/**
+ * The topic's quiz questions that are ready: a question, at least two
+ * options and at least one ticked right (several make it "tick all that
+ * apply"). A question still waiting for its right answer is left out.
+ */
+export function toSdgQuestions(saved: SdgGoalDoc["questions"]): SdgQuizQuestion[] {
+  return (saved ?? []).flatMap((question, index) => {
+    const answers = (question.answers ?? []).flatMap((answer) => {
+      const text = clean(answer.text);
+      return text ? [{ text, correct: answer.correct === true }] : [];
     });
-    const title = clean(quiz.title);
-    return title && questions.length > 0 ? [{ key: quiz.id ?? String(quizIndex), title, questions }] : [];
+    const correct = answers.flatMap((answer, position) => (answer.correct ? [position] : []));
+    const text = clean(question.question);
+    if (!text || answers.length < 2 || correct.length === 0) return [];
+    return [{ key: question.id ?? String(index), question: text, answers: answers.map((answer) => answer.text), correct, why: clean(question.why) ?? "" }];
   });
 }
 
@@ -149,7 +148,7 @@ export function toSdgGoal(doc: SdgGoalDoc, useSdgColours = true): SdgGoal | null
   if (!slug || !name) return null;
   const goalVideos = videos(doc.videos, `v${doc.number}`);
   const activities = links(doc.activities, `a${doc.number}`);
-  const quizzes = toSdgQuizzes(doc.quizzes);
+  const questions = toSdgQuestions(doc.questions);
   const moreVideo = doc.moreVideo?.show === true ? toSdgVideo(doc.moreVideo, `m${doc.number}`) : null;
   return {
     number: doc.number,
@@ -161,10 +160,10 @@ export function toSdgGoal(doc: SdgGoalDoc, useSdgColours = true): SdgGoal | null
     description: clean(doc.description) ?? "",
     videos: goalVideos,
     activities,
-    quizzes,
+    questions,
     more: { html: richTextHtml(doc.moreText), video: moreVideo, links: links(doc.moreLinks, `l${doc.number}`) },
     related: links(doc.related, `r${doc.number}`),
-    live: goalVideos.length > 0 || activities.length > 0 || quizzes.length > 0,
+    live: goalVideos.length > 0 || activities.length > 0 || questions.length > 0,
   };
 }
 
@@ -177,7 +176,7 @@ function emptyGoal(number: number): SdgGoal | null {
     description: "",
     videos: [],
     activities: [],
-    quizzes: [],
+    questions: [],
     more: { html: "", video: null, links: [] },
     related: [],
     live: false,

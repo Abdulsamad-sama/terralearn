@@ -44,12 +44,16 @@ export default async function GoalRoute({ params }: GoalRouteProps) {
   const { slug, goal } = await params;
   const [content, found] = await Promise.all([getLibraryContent(), findGoal(slug, goal)]);
   if (!found) notFound();
+  // The right answers stay on the server: visitors sign up to have them marked.
+  const { questions, ...goalWithoutQuiz } = found.goal;
+  const visitorQuestions = questions.map(({ key, question: text, answers, correct }) => ({ key, question: text, answers, multiple: correct.length > 1 }));
   return (
     <SdgGoalPage
       seriesSlug={found.series.slug}
       seriesName={found.series.name}
       backLabel={content.subjectPage.backLabel}
-      goal={found.goal}
+      goal={goalWithoutQuiz}
+      questions={visitorQuestions}
       words={found.series.words}
       total={found.series.goals.length}
     />

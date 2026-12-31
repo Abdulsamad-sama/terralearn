@@ -3,6 +3,8 @@ import { CMSGuideHelpButton as CMSGuideHelpButton_46a24c7151eb11363655448d19fabb
 import { BackToCollectionList as BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df } from '@/components/admin/back-to-collection-list'
 import { FetchVideoThumbnailButton as FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb } from '@/components/admin/fetch-video-thumbnail-button'
 import { SubjectTopicsField as SubjectTopicsField_0e5459cb2824613d143a5c4aa41fe93a } from '@/components/admin/subject-topics-field'
+import { OptionRowLabel as OptionRowLabel_8b413361ad437e6ec784feaaa402cd14 } from '@/components/admin/quiz-row-labels'
+import { QuestionRowLabel as QuestionRowLabel_8b413361ad437e6ec784feaaa402cd14 } from '@/components/admin/quiz-row-labels'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -59,6 +61,8 @@ export const importMap = {
   "@/components/admin/back-to-collection-list#BackToCollectionList": BackToCollectionList_407e328af72bc2a3b4e486d2d0c9f2df,
   "@/components/admin/fetch-video-thumbnail-button#FetchVideoThumbnailButton": FetchVideoThumbnailButton_215dd02a24c347fcf895e3b0ec3b80bb,
   "@/components/admin/subject-topics-field#SubjectTopicsField": SubjectTopicsField_0e5459cb2824613d143a5c4aa41fe93a,
+  "@/components/admin/quiz-row-labels#OptionRowLabel": OptionRowLabel_8b413361ad437e6ec784feaaa402cd14,
+  "@/components/admin/quiz-row-labels#QuestionRowLabel": QuestionRowLabel_8b413361ad437e6ec784feaaa402cd14,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { seriesWords, toSdgGoal, toSdgQuizzes, toSdgVideo, videoFromLink } from "@/lib/repositories/sdg.repository";
+import { seriesWords, toSdgGoal, toSdgQuestions, toSdgVideo, videoFromLink } from "@/lib/repositories/sdg.repository";
 import { DEFAULT_SDG_WORDS } from "@/components/pages/sdg/sdg-content";
 import type { Media, SdgGoal, Video } from "@/payload-types";
 
@@ -44,26 +44,24 @@ describe("toSdgVideo", () => {
   });
 });
 
-describe("toSdgQuizzes", () => {
-  it("keeps questions with 2–4 answers and one right answer", () => {
-    const quizzes = toSdgQuizzes([
-      {
-        title: "Water",
-        questions: [
-          { question: "Safe water?", answers: [{ text: "Boiled", correct: true }, { text: "Pond" }], why: "Boiling kills germs." },
-          { question: "Two right?", answers: [{ text: "A", correct: true }, { text: "B", correct: true }] },
-          { question: "One answer", answers: [{ text: "A", correct: true }] },
-        ],
-      },
-      { title: "Empty", questions: [] },
+describe("toSdgQuestions", () => {
+  it("keeps questions with two or more options and at least one ticked right", () => {
+    const questions = toSdgQuestions([
+      { question: "Safe water?", answers: [{ text: "Boiled", correct: true }, { text: "Pond" }], why: "Boiling kills germs." },
+      { question: "Tick all that apply", answers: [{ text: "A", correct: true }, { text: "B" }, { text: "C", correct: true }] },
+      { question: "Not ticked yet", answers: [{ text: "A" }, { text: "B" }] },
+      { question: "One option", answers: [{ text: "A", correct: true }] },
     ]);
-    expect(quizzes).toHaveLength(1);
-    expect(quizzes[0]?.questions).toEqual([{ key: "0", question: "Safe water?", answers: ["Boiled", "Pond"], correct: 0, why: "Boiling kills germs." }]);
+    expect(questions).toEqual([
+      { key: "0", question: "Safe water?", answers: ["Boiled", "Pond"], correct: [0], why: "Boiling kills germs." },
+      { key: "1", question: "Tick all that apply", answers: ["A", "B", "C"], correct: [0, 2], why: "" },
+    ]);
   });
 });
 
 describe("toSdgGoal", () => {
-  it("is Coming soon until it has a video, an activity or a quiz", () => {
+  it("is Coming soon until it has a video, an activity or a quiz question", () => {
+    expect(toSdgGoal(goalDoc({ questions: [{ question: "Q?", answers: [{ text: "A", correct: true }, { text: "B" }] }] }))?.live).toBe(true);
     expect(toSdgGoal(goalDoc({}))?.live).toBe(false);
     expect(toSdgGoal(goalDoc({ moreLinks: [{ title: "UN", url: "https://un.org" }] }))?.live).toBe(false);
     expect(toSdgGoal(goalDoc({ activities: [{ title: "Water hunt", url: "https://example.org/game" }] }))?.live).toBe(true);

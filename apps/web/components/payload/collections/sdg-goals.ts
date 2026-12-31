@@ -1,5 +1,6 @@
 import type { ArrayField, CollectionBeforeValidateHook, CollectionConfig, Field, Validate } from "payload";
 import { TOPIC_COLOURS, TOPIC_ICONS } from "@/components/pages/sdg/sdg-goals";
+import { parsePastedQuestions } from "./parse-questions";
 
 /**
  * Topics: the boxes on a subject page that uses the “Topics” layout, each
@@ -91,13 +92,6 @@ function linksField(name: string, label: string, singular: string, description: 
   };
 }
 
-const isCorrect = (answer: unknown): boolean =>
-  typeof answer === "object" && answer !== null && Reflect.get(answer, "correct") === true;
-const oneCorrectAnswer: Validate<unknown[] | null | undefined> = (value) => {
-  const correct = (value ?? []).filter(isCorrect).length;
-  return correct === 1 ? true : "Tick exactly one answer as the correct one.";
-};
-
 /** The topic's web address from its name, when the slug box is left empty. */
 export function topicSlug(name: string): string {
   return (
@@ -117,6 +111,14 @@ const fillSlug: CollectionBeforeValidateHook = ({ data }) => {
   return data;
 };
 
+/** “Paste questions”: adds the pasted questions after the ones already there, then empties the box. */
+const addPastedQuestions: CollectionBeforeValidateHook = ({ data }) => {
+  const pasted = typeof data?.pasteQuestions === "string" ? parsePastedQuestions(data.pasteQuestions) : [];
+  if (!data || pasted.length === 0) return data;
+  const existing: unknown[] = Array.isArray(data.questions) ? data.questions : [];
+  return { ...data, questions: [...existing, ...pasted], pasteQuestions: "" };
+};
+
 export const SdgGoals: CollectionConfig = {
   slug: "sdg-goals",
   labels: { singular: "Topic", plural: "Topics" },
@@ -130,7 +132,7 @@ export const SdgGoals: CollectionConfig = {
     listSearchableFields: ["name"],
     pagination: { defaultLimit: 50 },
   },
-  hooks: { beforeValidate: [fillSlug] },
+  hooks: { beforeValidate: [fillSlug, addPastedQuestions] },
   fields: [
     {
       name: "subject",
@@ -208,40 +210,70 @@ export const SdgGoals: CollectionConfig = {
         },
         {
           label: "Quizzes",
-          description: "Add as many quizzes as you like. Each answer choice is a line; tick the right one.",
+          description:
+            "The questions children answer on this topic's page, in order. Tick the right answer for each; tick more than one for a “tick all that apply” question. A question shows on the site once it has a ticked answer.",
           fields: [
             {
+              name: "pasteQuestions",
+              label: "Paste questions",
+              type: "textarea",
+              admin: {
+                rows: 6,
+                placeholder: "QUESTION 1\nWhy could the flood push her family into difficulty?\nA. Because all businesses must close\nB. Because she may lose her goods and income\nC. Because customers no longer need her products",
+                description:
+                  "Optional quick way in: paste questions with options A., B., C. and save. They're added below; then tick the right answers and save again.",
+              },
+            },
+            {
+              name: "questions",
+              type: "array",
+              labels: { singular: "Question", plural: "Questions" },
+              admin: { initCollapsed: true, components: { RowLabel: "@/components/admin/quiz-row-labels#QuestionRowLabel" } },
+              fields: [
+                { name: "question", type: "text", required: true, maxLength: 300 },
+                {
+                  name: "answers",
+                  label: "Options",
+                  type: "array",
+                  minRows: 2,
+                  maxRows: 8,
+                  labels: { singular: "Option", plural: "Options" },
+                  admin: { components: { RowLabel: "@/components/admin/quiz-row-labels#OptionRowLabel" } },
+                  fields: [
+                    {
+                      type: "row",
+                      fields: [
+                        { name: "text", label: "Option", type: "text", required: true, maxLength: 200, admin: { width: "75%" } },
+                        { name: "correct", label: "Right answer", type: "checkbox", admin: { width: "25%" } },
+                      ],
+                    },
+                  ],
+                },
+                { name: "why", label: "Why (shown after checking, optional)", type: "textarea", maxLength: 400 },
+              ],
+            },
+            {
+              // Kept from the first version (quizzes holding questions) so no data is lost;
+              // the migration copied its questions into “questions” above.
               name: "quizzes",
               type: "array",
-              labels: { singular: "Quiz", plural: "Quizzes" },
-              admin: { initCollapsed: true },
+              admin: { hidden: true },
               fields: [
-                { name: "title", type: "text", required: true, maxLength: 120 },
+                { name: "title", type: "text", maxLength: 120 },
                 {
                   name: "questions",
                   type: "array",
-                  minRows: 1,
-                  labels: { singular: "Question", plural: "Questions" },
                   fields: [
-                    { name: "question", type: "text", required: true, maxLength: 300 },
+                    { name: "question", type: "text", maxLength: 300 },
                     {
                       name: "answers",
                       type: "array",
-                      minRows: 2,
-                      maxRows: 4,
-                      validate: oneCorrectAnswer,
-                      labels: { singular: "Answer", plural: "Answers" },
                       fields: [
-                        {
-                          type: "row",
-                          fields: [
-                            { name: "text", type: "text", required: true, maxLength: 160, admin: { width: "75%" } },
-                            { name: "correct", label: "Correct answer", type: "checkbox", admin: { width: "25%" } },
-                          ],
-                        },
+                        { name: "text", type: "text", maxLength: 160 },
+                        { name: "correct", type: "checkbox" },
                       ],
                     },
-                    { name: "why", label: "Why (shown after answering)", type: "textarea", maxLength: 400 },
+                    { name: "why", type: "textarea", maxLength: 400 },
                   ],
                 },
               ],

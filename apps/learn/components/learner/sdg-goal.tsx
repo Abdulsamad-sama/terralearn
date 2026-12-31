@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { submitSdgQuiz, type QuizResult } from "@/lib/actions/sdg-quiz";
-import type { QuizForChild, SdgGoal, SdgSeries, SdgVideo } from "@/lib/learner/sdg";
+import type { QuestionForChild, SdgGoal, SdgSeries, SdgVideo } from "@/lib/learner/sdg";
 import { Icon } from "./learner-icons";
 import { SdgPlayer } from "./sdg-player";
 import { SdgSquare } from "./sdg-visuals";
@@ -37,95 +37,102 @@ function VideoCard({ video, onPlay }: { video: SdgVideo; onPlay: () => void }) {
 }
 
 type Best = { best: number; total: number } | undefined;
+const LETTERS = "ABCDEFGH";
 
-/** One quiz: a question at a time is too slow for a class, so all questions show; Check marks them on the server. */
-function Quiz({ seriesSlug, goalSlug, quiz, best, number }: { seriesSlug: string; goalSlug: string; quiz: QuizForChild; best: Best; number: number }) {
-  const [open, setOpen] = useState(false);
-  const [answers, setAnswers] = useState<number[]>(() => quiz.questions.map(() => -1));
+/**
+ * The topic's quiz: every question one under another (quicker for a class
+ * than one at a time). “Check my answers” marks them on the server, shows
+ * the right options and each explanation, and saves the best score.
+ */
+function Quiz({ seriesSlug, goalSlug, questions }: { seriesSlug: string; goalSlug: string; questions: QuestionForChild[] }) {
+  const empty = () => questions.map((): number[] => []);
+  const [answers, setAnswers] = useState<number[][]>(empty);
   const [result, setResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [bestNow, setBestNow] = useState(best);
   const router = useRouter();
-  const allAnswered = answers.every((answer) => answer >= 0);
+  const allAnswered = answers.every((picked) => picked.length > 0);
 
+  const pick = (qi: number, ai: number, multiple: boolean) =>
+    setAnswers((list) =>
+      list.map((picked, index) => {
+        if (index !== qi) return picked;
+        if (!multiple) return [ai];
+        return picked.includes(ai) ? picked.filter((entry) => entry !== ai) : [...picked, ai].sort((x, y) => x - y);
+      }),
+    );
   const check = async () => {
     setBusy(true);
     setError("");
-    const response = await submitSdgQuiz({ seriesSlug, goalSlug, quizKey: quiz.key, answers });
+    const response = await submitSdgQuiz({ seriesSlug, goalSlug, answers });
     setBusy(false);
     if (!response.ok) return setError(response.message);
     setResult(response.data);
-    setBestNow({ best: response.data.best, total: response.data.total });
-    // Updates “quizzes done” at the top and on the series page.
+    // Updates the best score here and “Quiz done” on the series page.
     router.refresh();
   };
   const again = () => {
-    setAnswers(quiz.questions.map(() => -1));
+    setAnswers(empty());
     setResult(null);
   };
 
   return (
-    <li className="lquiz">
-      <div className="lline">
-        <span className="lquiz-n" aria-hidden="true">{number}</span>
-        <span className="lline-t">
-          <b>{quiz.title}</b>
-          <small>{count(quiz.questions.length, "question", "questions")}{bestNow ? ` · Best: ${bestNow.best} of ${bestNow.total}` : ""}</small>
-        </span>
-        <button type="button" className={`btn ${open ? "sec" : "pri"}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Close" : bestNow ? "Try again" : "Start quiz"}
-        </button>
+    <div className="lqz">
+      {questions.map((question, qi) => {
+        const marked = result?.questions[qi];
+        return (
+          <fieldset key={question.key} className="lq" disabled={result !== null}>
+            <legend>
+              <span className="lq-n">Question {qi + 1}</span>
+              <span className="lq-q">{question.question}</span>
+              {question.multiple ? <span className="lq-hint">Tick all that apply.</span> : null}
+            </legend>
+            <div className="lq-opts">
+              {question.answers.map((answer, ai) => {
+                const picked = (answers[qi] ?? []).includes(ai);
+                const right = marked?.rightAnswers.includes(ai) === true;
+                const state = marked ? (right ? "right" : picked ? "wrong" : "") : "";
+                return (
+                  <label key={ai} className={`lopt ${state}`}>
+                    <input
+                      type={question.multiple ? "checkbox" : "radio"}
+                      name={`${goalSlug}-${question.key}`}
+                      checked={picked}
+                      onChange={() => pick(qi, ai, question.multiple)}
+                    />
+                    <span className={`lopt-box${question.multiple ? " sq" : ""}`} aria-hidden="true">
+                      {state === "wrong" ? <Icon name="close" /> : picked || state === "right" ? <Icon name="check" /> : null}
+                    </span>
+                    <span className="lopt-t">{LETTERS[ai]}. {answer}</span>
+                    {state === "right" ? <span className="lopt-mark">{picked ? "Your answer, right" : "Right answer"}</span> : null}
+                    {state === "wrong" ? <span className="lopt-mark">Your answer</span> : null}
+                  </label>
+                );
+              })}
+            </div>
+            {marked ? (
+              <p className={`lq-fb ${marked.correct ? "good" : "bad"}`} role="status">
+                {marked.correct ? "Correct!" : "Not quite."} {marked.why}
+              </p>
+            ) : null}
+          </fieldset>
+        );
+      })}
+      <div className="lquiz-foot">
+        {result ? (
+          <>
+            <p className="lscore" role="status"><Icon name="star" />You got {result.score} of {result.total}{result.score === result.total ? ". Brilliant!" : "."}</p>
+            <button type="button" className="btn sec" onClick={again}>Try again</button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="btn pri" disabled={!allAnswered || busy} onClick={check}>{busy ? "Checking…" : "Check my answers"}</button>
+            {!allAnswered ? <p className="lnote">Answer every question to check.</p> : null}
+          </>
+        )}
+        {error ? <p className="err" role="alert">{error}</p> : null}
       </div>
-      {open ? (
-        <div className="lquiz-body">
-          {quiz.questions.map((question, qi) => {
-            const marked = result?.questions[qi];
-            return (
-              <fieldset key={question.key} className="lq" disabled={result !== null}>
-                <legend><span>{qi + 1}.</span> {question.question}</legend>
-                <div className="lq-opts">
-                  {question.answers.map((answer, ai) => {
-                    const state = marked ? (ai === marked.rightAnswer ? "right" : ai === answers[qi] ? "wrong" : "") : "";
-                    return (
-                      <label key={answer} className={`lopt ${state}`}>
-                        <input
-                          type="radio"
-                          name={`${quiz.key}-${question.key}`}
-                          checked={answers[qi] === ai}
-                          onChange={() => setAnswers((list) => list.map((value, index) => (index === qi ? ai : value)))}
-                        />
-                        <span>{answer}</span>
-                        {state === "right" ? <Icon name="check" /> : null}
-                      </label>
-                    );
-                  })}
-                </div>
-                {marked ? (
-                  <p className={`lq-fb ${marked.correct ? "good" : "bad"}`} role="status">
-                    {marked.correct ? "Correct!" : "Not quite."} {marked.why}
-                  </p>
-                ) : null}
-              </fieldset>
-            );
-          })}
-          <div className="lquiz-foot">
-            {result ? (
-              <>
-                <p className="lscore" role="status"><Icon name="star" />You got {result.score} of {result.total}{result.score === result.total ? ". Brilliant!" : "."}</p>
-                <button type="button" className="btn sec" onClick={again}>Try again</button>
-              </>
-            ) : (
-              <>
-                <button type="button" className="btn pri" disabled={!allAnswered || busy} onClick={check}>{busy ? "Checking…" : "Check my answers"}</button>
-                {!allAnswered ? <p className="lnote">Answer every question to check.</p> : null}
-              </>
-            )}
-            {error ? <p className="err" role="alert">{error}</p> : null}
-          </div>
-        </div>
-      ) : null}
-    </li>
+    </div>
   );
 }
 
@@ -144,19 +151,19 @@ function LinkRow({ title, note, url, label, external }: { title: string; note: s
 export function SdgGoalView({
   series,
   goal,
-  quizzes,
-  bestScores,
+  questions,
+  best,
 }: {
   series: SdgSeries;
   goal: SdgGoal;
-  quizzes: QuizForChild[];
-  bestScores: Record<string, { best: number; total: number }>;
+  questions: QuestionForChild[];
+  /** The child's best score on this topic's quiz, if they have done it. */
+  best: Best;
 }) {
   const [playing, setPlaying] = useState<{ list: SdgVideo[]; index: number } | null>(null);
   const { sections } = series.words;
   const { more } = goal;
   const hasMore = more.html.length > 0 || more.video !== null || more.links.length > 0;
-  const done = quizzes.filter((quiz) => bestScores[`${goal.slug}:${quiz.key}`]).length;
 
   return (
     <>
@@ -166,7 +173,7 @@ export function SdgGoalView({
           <p className="leye">{series.words.topicWord} {goal.number} of {series.goals.length}</p>
           <h1>{goal.name}</h1>
           {goal.description ? <p>{goal.description}</p> : null}
-          {quizzes.length > 0 ? <p className="lcount">{done} of {quizzes.length} quizzes done</p> : null}
+          {best ? <p className="lcount">Quiz done · best {best.best} of {best.total}</p> : null}
         </div>
       </header>
 
@@ -187,13 +194,13 @@ export function SdgGoalView({
           </Section>
         ) : null}
 
-        {quizzes.length > 0 ? (
-          <Section icon={<Icon name="star" />} title={sections.quizzes} note={count(quizzes.length, "quiz", "quizzes")}>
-            <ul className="lrows">
-              {quizzes.map((quiz, index) => (
-                <Quiz key={quiz.key} seriesSlug={series.slug} goalSlug={goal.slug} quiz={quiz} best={bestScores[`${goal.slug}:${quiz.key}`]} number={index + 1} />
-              ))}
-            </ul>
+        {questions.length > 0 ? (
+          <Section
+            icon={<Icon name="star" />}
+            title={sections.quizzes}
+            note={`${count(questions.length, "question", "questions")}${best ? ` · Best: ${best.best} of ${best.total}` : ""}`}
+          >
+            <Quiz seriesSlug={series.slug} goalSlug={goal.slug} questions={questions} />
           </Section>
         ) : null}
 
