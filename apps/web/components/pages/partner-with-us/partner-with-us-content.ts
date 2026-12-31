@@ -9,7 +9,7 @@ export const DEFAULT_PARTNER: EnquiryPageContent = {
   intro: styledFromText("We welcome NGOs, foundations, government institutions, libraries and others who care about children's education."),
   form: {
     kind: "partner",
-    whoLabel: "What kind of organisation are you?",
+    whoLabel: "Type of organisation",
     who: [
       { value: "ngo", label: "NGO" },
       { value: "foundation", label: "Foundation" },

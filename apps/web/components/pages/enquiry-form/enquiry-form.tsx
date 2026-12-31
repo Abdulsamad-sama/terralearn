@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { tactileButton } from "@/components/pages/site-wide/button-styles";
@@ -19,7 +19,7 @@ import {
 } from "@/components/pages/enquiry-form/enquiry-form-content";
 
 const FIELD =
-  "min-h-11 w-full rounded-xl border-2 border-tl-ink bg-white px-3.5 text-base font-semibold text-tl-ink placeholder:font-medium placeholder:text-tl-ink-3 focus:border-tl-blue focus:ring-4 focus:ring-tl-blue/25 focus:outline-none aria-invalid:border-tl-rust";
+  "min-h-12 w-full rounded-xl border-2 border-tl-blue bg-white px-4 text-base font-semibold text-tl-ink placeholder:font-medium placeholder:text-tl-ink-3 focus:border-tl-blue focus:ring-4 focus:ring-tl-blue/25 focus:outline-none aria-invalid:border-tl-rust";
 
 const EMPTY: EnquiryValues = {
   who: "", name: "", email: "", organisation: "", learners: "", interests: [], message: "",
@@ -27,7 +27,7 @@ const EMPTY: EnquiryValues = {
 
 function Label({ children, optional }: { children: ReactNode; optional?: boolean }) {
   return (
-    <span className="mb-1.5 block font-extrabold text-tl-ink">
+    <span className="mb-2 block font-extrabold text-tl-ink">
       {children}
       {optional ? <span className="ml-1.5 font-semibold text-tl-ink-2">(optional)</span> : null}
     </span>
@@ -36,7 +36,7 @@ function Label({ children, optional }: { children: ReactNode; optional?: boolean
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   return children ? (
-    <span id={id} className="mt-1 block text-sm font-bold text-tl-rust">
+    <span id={id} className="mt-1.5 block text-sm font-bold text-tl-rust">
       {children}
     </span>
   ) : null;
@@ -57,11 +57,11 @@ function Choices({
 }) {
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>
-      <legend className="mb-2 font-extrabold text-tl-ink">
+      <legend className="mx-auto mb-3 text-center font-extrabold text-tl-ink">
         {label}
         {note ? <span className="ml-1.5 font-semibold text-tl-ink-2">{note}</span> : null}
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-3">
         {options.map((option, index) => (
           <label key={option.value} className="cursor-pointer">
             <input
@@ -73,7 +73,7 @@ function Choices({
               onChange={() => onPick(option.value)}
               className="peer sr-only"
             />
-            <span className="inline-flex min-h-11 items-center rounded-full border-2 border-tl-ink bg-white px-4 font-extrabold text-tl-ink transition-colors peer-checked:border-tl-blue peer-checked:bg-tl-blue peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-tl-blue/40 hover:bg-tl-blue-tint">
+            <span className="inline-flex min-h-12 items-center rounded-full border-2 border-tl-blue bg-white px-5 font-extrabold text-tl-ink transition-colors peer-checked:border-tl-blue peer-checked:bg-tl-blue peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-tl-blue/40 hover:bg-tl-blue-tint">
               {option.label}
             </span>
           </label>
@@ -81,6 +81,24 @@ function Choices({
       </div>
       <ErrorText id={`${id}-error`}>{error}</ErrorText>
     </fieldset>
+  );
+}
+
+type BoxProps = Pick<ComponentProps<"select">, "id" | "name" | "value" | "onChange" | "aria-invalid" | "aria-describedby">;
+
+/** A drop-down list. "Choose one" is a hint, not one of the choices. */
+function PickOne({ label, optional, options, box, error }: { label: string; optional?: boolean; options: Choice[]; box: BoxProps; error?: string }) {
+  return (
+    <label className="block">
+      <Label optional={optional}>{label}</Label>
+      <select {...box} className={FIELD}>
+        <option value="" disabled hidden>Choose one</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>{option.label}</option>
+        ))}
+      </select>
+      <ErrorText id={`${box.id}-error`}>{error}</ErrorText>
+    </label>
   );
 }
 
@@ -112,7 +130,7 @@ export function EnquiryForm({
     setErrors(found);
     const first = (["who", "name", "email", "organisation", "message"] as const).find((key) => found[key]);
     if (first) {
-      formRef.current?.querySelector<HTMLElement>(`#${id(first === "who" ? "who-0" : first)}`)?.focus();
+      formRef.current?.querySelector<HTMLElement>(`#${id(first === "who" && form.kind === "demo" ? "who-0" : first)}`)?.focus();
       return;
     }
     setProblem("");
@@ -127,7 +145,7 @@ export function EnquiryForm({
   }
 
   /** What every text box needs: its id, value, error state and change handler. */
-  const field = (name: "name" | "email" | "organisation" | "learners" | "message") => ({
+  const field = (name: "who" | "name" | "email" | "organisation" | "learners" | "message") => ({
     id: id(name),
     name,
     value: values[name],
@@ -147,10 +165,25 @@ export function EnquiryForm({
   }
 
   return (
-    <form ref={formRef} onSubmit={send} noValidate className="space-y-4 text-left">
-      <Choices id={id("who")} type="radio" label={form.whoLabel} options={form.who} selected={[values.who]} error={errors.who} onPick={(value) => set("who", value)} />
+    <form ref={formRef} onSubmit={send} noValidate className="space-y-7 text-left">
+      {form.kind === "demo" ? (
+        <Choices id={id("who")} type="radio" label={form.whoLabel} options={form.who} selected={[values.who]} error={errors.who} onPick={(value) => set("who", value)} />
+      ) : (
+        <Choices
+          id={id("interests")}
+          type="checkbox"
+          label={form.interestsLabel}
+          note="(choose any)"
+          options={form.interests}
+          selected={values.interests}
+          onPick={(value) =>
+            set("interests", values.interests.includes(value) ? values.interests.filter((item) => item !== value) : [...values.interests, value])
+          }
+        />
+      )}
 
-      <div className={cn("grid gap-4", form.kind === "partner" ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
+      {/* Two rows of three on laptops: the last box takes the space that is left. */}
+      <div className="grid gap-x-6 gap-y-7 md:grid-cols-3">
         <label className="block">
           <Label>Your name</Label>
           <input {...field("name")} type="text" autoComplete="name" maxLength={160} className={FIELD} />
@@ -168,43 +201,22 @@ export function EnquiryForm({
             <ErrorText id={`${id("organisation")}-error`}>{errors.organisation}</ErrorText>
           </label>
         ) : null}
-        {form.learners.length > 0 ? (
-          <label className={cn("block", values.who === FAMILY && "sm:col-span-2")}>
-            <Label optional>{form.learnersLabel}</Label>
-            <select {...field("learners")} className={FIELD}>
-              <option value="" disabled hidden>Choose one</option>
-              {form.learners.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </label>
-        ) : null}
+        {form.kind === "demo" ? (
+          <PickOne label={form.learnersLabel} optional options={form.learners} box={field("learners")} />
+        ) : (
+          <PickOne label={form.whoLabel} options={form.who} box={field("who")} error={errors.who} />
+        )}
+        <label className={cn("block", values.who === FAMILY ? "md:col-span-3" : "md:col-span-2")}>
+          <Label optional={!form.messageRequired}>{form.messageLabel}</Label>
+          <textarea {...field("message")} rows={1} maxLength={5000} placeholder={form.messagePlaceholder} className={cn(FIELD, "block py-2.5")} />
+          <ErrorText id={`${id("message")}-error`}>{errors.message}</ErrorText>
+        </label>
       </div>
-
-      {form.interests.length > 0 ? (
-        <Choices
-          id={id("interests")}
-          type="checkbox"
-          label={form.interestsLabel}
-          note="(choose any)"
-          options={form.interests}
-          selected={values.interests}
-          onPick={(value) =>
-            set("interests", values.interests.includes(value) ? values.interests.filter((item) => item !== value) : [...values.interests, value])
-          }
-        />
-      ) : null}
-
-      <label className="block">
-        <Label optional={!form.messageRequired}>{form.messageLabel}</Label>
-        <textarea {...field("message")} rows={2} maxLength={5000} placeholder={form.messagePlaceholder} className={cn(FIELD, "block py-2.5")} />
-        <ErrorText id={`${id("message")}-error`}>{errors.message}</ErrorText>
-      </label>
 
       {problem ? <p role="alert" className="font-bold text-tl-rust">{problem}</p> : null}
 
-      <div className="flex flex-col gap-3 pt-1 sm:flex-row">
-        <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "sm:flex-1")}>
+      <div className="flex flex-col justify-center gap-4 pt-2 sm:flex-row">
+        <button type="submit" disabled={status === "sending"} className={cn(tactileButton({ tone: "primary" }), "sm:min-w-64")}>
           {status === "sending" ? "Sending…" : form.buttonLabel}
         </button>
         {whatsApp ? <WhatsAppButton whatsApp={whatsApp} /> : null}
@@ -222,7 +234,7 @@ function WhatsAppButton({ whatsApp }: { whatsApp: WhatsAppContent }) {
   const url = whatsAppUrl(whatsApp);
   if (!url) return null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={cn(tactileButton({ tone: "secondary" }), "sm:flex-1")}>
+    <a href={url} target="_blank" rel="noopener noreferrer" className={cn(tactileButton({ tone: "secondary" }), "sm:min-w-64")}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5 shrink-0 text-tl-success-text">
         <path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z" />
         <path d="M9 8.2c-.6 3.600 3.200 7.400 6.800 6.800l.4-1.700-2-1-1 .9c-1-.5-1.900-1.400-2.400-2.400l.9-1-1-2z" fill="currentColor" stroke="none" />
